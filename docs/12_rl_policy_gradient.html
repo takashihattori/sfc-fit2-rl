@@ -312,16 +312,26 @@ window.Quarto = {
    
   <ul>
   <li><a href="#本章のねらい" id="toc-本章のねらい" class="nav-link active" data-scroll-target="#本章のねらい"><span class="header-section-number">12.1</span> 本章のねらい</a></li>
-  <li><a href="#価値ベースと方策ベースの違い" id="toc-価値ベースと方策ベースの違い" class="nav-link" data-scroll-target="#価値ベースと方策ベースの違い"><span class="header-section-number">12.2</span> 「価値ベース」と「方策ベース」の違い</a></li>
-  <li><a href="#方策勾配法policy-gradientの直感的な仕組み" id="toc-方策勾配法policy-gradientの直感的な仕組み" class="nav-link" data-scroll-target="#方策勾配法policy-gradientの直感的な仕組み"><span class="header-section-number">12.3</span> 方策勾配法（Policy Gradient）の直感的な仕組み</a>
+  <li><a href="#価値ベースと方策ベースの違い" id="toc-価値ベースと方策ベースの違い" class="nav-link" data-scroll-target="#価値ベースと方策ベースの違い"><span class="header-section-number">12.2</span> 「価値ベース」と「方策ベース」の違い</a>
   <ul class="collapse">
-  <li><a href="#現代の主流actor-criticアクタークリティックと-ppo" id="toc-現代の主流actor-criticアクタークリティックと-ppo" class="nav-link" data-scroll-target="#現代の主流actor-criticアクタークリティックと-ppo"><span class="header-section-number">12.3.1</span> 現代の主流：Actor-Critic（アクター・クリティック）と PPO</a></li>
+  <li><a href="#確率を直接出力することのメリット" id="toc-確率を直接出力することのメリット" class="nav-link" data-scroll-target="#確率を直接出力することのメリット"><span class="header-section-number">12.2.1</span> 「確率」を直接出力することのメリット</a></li>
   </ul></li>
-  <li><a href="#vibe-coding方策勾配法または-ppoで-cart-pole-を学習する" id="toc-vibe-coding方策勾配法または-ppoで-cart-pole-を学習する" class="nav-link" data-scroll-target="#vibe-coding方策勾配法または-ppoで-cart-pole-を学習する"><span class="header-section-number">12.4</span> vibe coding：方策勾配法（または PPO）で Cart Pole を学習する</a></li>
+  <li><a href="#方策勾配法と-actor-criticppoの直感的な仕組み" id="toc-方策勾配法と-actor-criticppoの直感的な仕組み" class="nav-link" data-scroll-target="#方策勾配法と-actor-criticppoの直感的な仕組み"><span class="header-section-number">12.3</span> 方策勾配法と Actor-Critic（PPO）の直感的な仕組み</a>
+  <ul class="collapse">
+  <li><a href="#純粋な方策勾配法reinforceの基本アイデアと弱点" id="toc-純粋な方策勾配法reinforceの基本アイデアと弱点" class="nav-link" data-scroll-target="#純粋な方策勾配法reinforceの基本アイデアと弱点"><span class="header-section-number">12.3.1</span> 純粋な方策勾配法（REINFORCE）の基本アイデアと弱点</a></li>
+  <li><a href="#現代の主流actor-criticアクタークリティックと-ppo" id="toc-現代の主流actor-criticアクタークリティックと-ppo" class="nav-link" data-scroll-target="#現代の主流actor-criticアクタークリティックと-ppo"><span class="header-section-number">12.3.2</span> 現代の主流：Actor-Critic（アクター・クリティック）と PPO</a></li>
+  </ul></li>
+  <li><a href="#lunar-lander-環境と方策勾配法ppo-の比較実験" id="toc-lunar-lander-環境と方策勾配法ppo-の比較実験" class="nav-link" data-scroll-target="#lunar-lander-環境と方策勾配法ppo-の比較実験"><span class="header-section-number">12.4</span> Lunar Lander 環境と方策勾配法・PPO の比較実験</a>
+  <ul class="collapse">
+  <li><a href="#月面着陸ゲーム-lunarlander-v3-の仕組み状態行動報酬" id="toc-月面着陸ゲーム-lunarlander-v3-の仕組み状態行動報酬" class="nav-link" data-scroll-target="#月面着陸ゲーム-lunarlander-v3-の仕組み状態行動報酬"><span class="header-section-number">12.4.1</span> 月面着陸ゲーム <code>LunarLander-v3</code> の仕組み（状態・行動・報酬）</a></li>
+  <li><a href="#実験プログラム-lunarlander_pg.py-のダウンロードと実行手順" id="toc-実験プログラム-lunarlander_pg.py-のダウンロードと実行手順" class="nav-link" data-scroll-target="#実験プログラム-lunarlander_pg.py-のダウンロードと実行手順"><span class="header-section-number">12.4.2</span> 実験プログラム <code>lunarlander_pg.py</code> のダウンロードと実行手順</a></li>
+  <li><a href="#実行結果と考察" id="toc-実行結果と考察" class="nav-link" data-scroll-target="#実行結果と考察"><span class="header-section-number">12.4.3</span> 実行結果と考察</a></li>
+  </ul></li>
   <li><a href="#ミニプロジェクト3自作ゲームでのai訓練と報酬設計の改善" id="toc-ミニプロジェクト3自作ゲームでのai訓練と報酬設計の改善" class="nav-link" data-scroll-target="#ミニプロジェクト3自作ゲームでのai訓練と報酬設計の改善"><span class="header-section-number">12.5</span> ミニプロジェクト(3)：自作ゲームでのAI訓練と報酬設計の改善</a>
   <ul class="collapse">
-  <li><a href="#ステップ1自分のゲームに合ったアルゴリズムを選んで初回訓練を行う" id="toc-ステップ1自分のゲームに合ったアルゴリズムを選んで初回訓練を行う" class="nav-link" data-scroll-target="#ステップ1自分のゲームに合ったアルゴリズムを選んで初回訓練を行う"><span class="header-section-number">12.5.1</span> ステップ1：自分のゲームに合ったアルゴリズムを選んで初回訓練を行う</a></li>
-  <li><a href="#ステップ2aiの振る舞いを観察し報酬設計reward-shapingを改善する" id="toc-ステップ2aiの振る舞いを観察し報酬設計reward-shapingを改善する" class="nav-link" data-scroll-target="#ステップ2aiの振る舞いを観察し報酬設計reward-shapingを改善する"><span class="header-section-number">12.5.2</span> ステップ2：AIの振る舞いを観察し、「報酬設計（Reward Shaping）」を改善する</a></li>
+  <li><a href="#自分のゲームに合ったアルゴリズムを選んで初回訓練を行う" id="toc-自分のゲームに合ったアルゴリズムを選んで初回訓練を行う" class="nav-link" data-scroll-target="#自分のゲームに合ったアルゴリズムを選んで初回訓練を行う"><span class="header-section-number">12.5.1</span> 自分のゲームに合ったアルゴリズムを選んで初回訓練を行う</a></li>
+  <li><a href="#aiの振る舞いを観察し報酬設計reward-shapingを改善する" id="toc-aiの振る舞いを観察し報酬設計reward-shapingを改善する" class="nav-link" data-scroll-target="#aiの振る舞いを観察し報酬設計reward-shapingを改善する"><span class="header-section-number">12.5.2</span> AIの振る舞いを観察し、「報酬設計（Reward Shaping）」を改善する</a></li>
+  <li><a href="#vibe-coding-具体例斜めボールキャッチaiの訓練と報酬設計の改善" id="toc-vibe-coding-具体例斜めボールキャッチaiの訓練と報酬設計の改善" class="nav-link" data-scroll-target="#vibe-coding-具体例斜めボールキャッチaiの訓練と報酬設計の改善"><span class="header-section-number">12.5.3</span> vibe coding 具体例：「斜めボールキャッチ」AIの訓練と報酬設計の改善</a></li>
   </ul></li>
   <li><a href="#まとめ" id="toc-まとめ" class="nav-link" data-scroll-target="#まとめ"><span class="header-section-number">12.6</span> まとめ</a></li>
   </ul>
@@ -352,7 +362,7 @@ window.Quarto = {
 <section id="本章のねらい" class="level2" data-number="12.1">
 <h2 data-number="12.1" class="anchored" data-anchor-id="本章のねらい"><span class="header-section-number">12.1</span> 本章のねらい</h2>
 <p>前章で学んだ DQN（および Q-learning）は、まず「各行動の価値（Q値）」を計算し、その中から一番価値が高い行動を選ぶという<strong>「価値ベース（Value-based）」</strong>の手法でした。</p>
-<p>本章の前半では、もう1つの大きな柱である<strong>「方策ベース（Policy-based）」</strong>の手法――すなわち、Q値を計算する代わりに<strong>「どの行動を何%の確率で選ぶか（方策 <span class="math inline">\(\pi\)</span>）」そのものをニューラルネットワークで直接学習する「方策勾配法（Policy Gradient）」</strong>と、現代の強化学習で最も広く使われている <strong>Actor-Critic / PPO</strong> の考え方を学びます。</p>
+<p>本章の前半では、もう1つの大きな柱である<strong>「方策ベース（Policy-based）」</strong>の手法――すなわち、Q値を計算する代わりに<strong>「どの行動を何%の確率で選ぶか（方策 <span class="math inline">\(\pi\)</span>）」そのものをニューラルネットワークで直接学習する「方策勾配法（Policy Gradient）」</strong>と、現代の強化学習で最も広く使われている <strong>Actor-Critic / PPO</strong> の考え方を学びます。そのうえで、Gymnasium の代表的な物理制御ゲームである <strong><code>"LunarLander-v3"</code>（月面着陸船の制御）</strong> を題材として、実験プログラムをダウンロードして実行し、純粋な方策勾配法と Actor-Critic（PPO）の学習の違いを体験します。</p>
 <p>後半の<strong>ミニプロジェクト(3)</strong>では、前回完成させた自作ゲームの Gymnasium 環境に強化学習アルゴリズムを接続してAIプレーヤーの訓練を開始し、<strong>報酬設計（Reward Shaping）の工夫</strong>によってAIをより賢く育てる試行錯誤を行います。</p>
 <hr>
 </section>
@@ -362,7 +372,7 @@ window.Quarto = {
 <ol type="1">
 <li><strong>価値ベース（Value-based）：Q-learning、DQN</strong>
 <ul>
-<li><strong>考え方</strong>：まず各行動の「見込み点数（Q値）」を予測し、「点数が一番高い行動」を選ぶ（例：左のQ値が <code>12.5</code>、右のQ値が <code>45.0</code> だから、右を100%選ぶ）。</li>
+<li><strong>考え方</strong>：まず各行動の「見込み点数（Q値）」を予測し、「点数が一番高い行動」を1つ選ぶ（例：メインエンジン噴射のQ値が <code>+42.5</code> で最大だから、それを100%選ぶ）。</li>
 <li><strong>弱点</strong>：
 <ul>
 <li>じゃんけんや駆け引きのあるゲームのように「あえて30%と70%の確率で行動を混ぜる（確率的方策）」ことができない。</li>
@@ -371,73 +381,529 @@ window.Quarto = {
 </ul></li>
 <li><strong>方策ベース（Policy-based）：方策勾配法（Policy Gradient）</strong>
 <ul>
-<li><strong>考え方</strong>：Q値を計算せず、ニューラルネットワークに状態 <span class="math inline">\(s\)</span> を入力したら、<strong>各行動を選ぶ確率（例：<code>[左を選ぶ確率 15%, 右を選ぶ確率 85%]</code>）を直接出力させる</strong>。</li>
+<li><strong>考え方</strong>：Q値を計算せず、ニューラルネットワークに状態 <span class="math inline">\(s\)</span> を入力したら、<strong>各行動を選ぶ確率 <span class="math inline">\(\pi(a \mid s)\)</span>（例：<code>[何もしない 6%, 左噴射 10%, メイン噴射 78%, 右噴射 6%]</code>）を直接出力させる</strong>。</li>
 </ul></li>
 </ol>
+<svg viewbox="0 0 740 420" width="100%" height="420" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="pg-arrow-orange" viewbox="0 0 10 10" refx="7" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c"></path>
+    </marker>
+    <marker id="pg-arrow-blue" viewbox="0 0 10 10" refx="7" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb"></path>
+    </marker>
+    <marker id="pg-arrow-green" viewbox="0 0 10 10" refx="7" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a"></path>
+    </marker>
+  </defs>
+
+  <text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【価値ベース（DQN）と方策ベース（方策勾配法）の違い】月面着陸船における行動決定の比較</text>
+
+  <!-- ==================== Top Panel: Value-based (DQN) ==================== -->
+  <rect x="18" y="42" width="704" height="170" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.6"></rect>
+  <rect x="18" y="42" width="704" height="26" rx="8" fill="#fed7aa"></rect>
+  <rect x="18" y="60" width="704" height="8" fill="#fed7aa"></rect>
+  <text x="32" y="60" font-size="12" font-weight="bold" fill="#9a3412">① 価値ベース（DQN / Q-learning）：まず「見込み点数（Q値）」を予測して最大値を選ぶ</text>
+
+  <!-- State Input -->
+  <rect x="30" y="82" width="145" height="92" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"></rect>
+  <text x="102" y="100" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155">現在の状態 s（8次元）</text>
+  <line x1="40" y1="106" x2="165" y2="106" stroke="#e2e8f0" stroke-width="1"></line>
+  <text x="42" y="122" font-size="9.2" fill="#0f172a">座標 (x, y) = (0.05, 0.42)</text>
+  <text x="42" y="137" font-size="9.2" fill="#0f172a">速度 (vx, vy) = (-0.1, -0.8)</text>
+  <text x="42" y="152" font-size="9.2" fill="#0f172a">角度 θ, 角速度 ω</text>
+  <text x="42" y="167" font-size="9.2" fill="#0f172a">左右の脚の接地 (0, 0)</text>
+
+  <line x1="175" y1="128" x2="206" y2="128" stroke="#ea580c" stroke-width="2.2" marker-end="url(#pg-arrow-orange)"></line>
+
+  <!-- Q-Network -->
+  <rect x="212" y="88" width="148" height="80" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"></rect>
+  <text x="286" y="112" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412">Q ネットワーク</text>
+  <text x="286" y="131" text-anchor="middle" font-size="9.2" fill="#7c2d12">各行動の将来の収益の</text>
+  <text x="286" y="146" text-anchor="middle" font-size="9.2" fill="#7c2d12">予測値 Q(s, a) を計算</text>
+
+  <line x1="360" y1="128" x2="391" y2="128" stroke="#ea580c" stroke-width="2.2" marker-end="url(#pg-arrow-orange)"></line>
+
+  <!-- Q-Values Output -->
+  <rect x="397" y="78" width="166" height="100" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.6"></rect>
+  <text x="480" y="95" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#9a3412">出力：各行動の Q値（点数）</text>
+  <text x="410" y="113" font-size="9.3" fill="#475569">0: 何もしない　 +12.4 点</text>
+  <text x="410" y="129" font-size="9.3" fill="#475569">1: 左エンジン　  +8.1 点</text>
+  <rect x="405" y="135" width="150" height="18" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"></rect>
+  <text x="410" y="148" font-size="9.5" font-weight="bold" fill="#b45309">2: メイン噴射　 +42.5 点 ★</text>
+  <text x="410" y="166" font-size="9.3" fill="#475569">3: 右エンジン　  +5.0 点</text>
+
+  <line x1="563" y1="128" x2="592" y2="128" stroke="#ea580c" stroke-width="2.2" marker-end="url(#pg-arrow-orange)"></line>
+
+  <!-- Action Selection -->
+  <rect x="598" y="86" width="112" height="84" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"></rect>
+  <text x="654" y="107" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#9a3412">最大値を1つ選ぶ</text>
+  <text x="654" y="127" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#c2410c">行動 2 を選択</text>
+  <text x="654" y="145" text-anchor="middle" font-size="8.6" fill="#7c2d12">※探索には別途</text>
+  <text x="654" y="158" text-anchor="middle" font-size="8.6" fill="#7c2d12">ε-greedy 法が必要</text>
+
+  <text x="370" y="200" text-anchor="middle" font-size="9.3" fill="#b91c1c">弱点：確率的に行動を混ぜる戦略が作れず、ハンドル角度などの「連続値の行動」では最大値を探せない</text>
+
+  <!-- ==================== Bottom Panel: Policy-based (Policy Gradient) ==================== -->
+  <rect x="18" y="226" width="704" height="180" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"></rect>
+  <rect x="18" y="226" width="704" height="26" rx="8" fill="#bfdbfe"></rect>
+  <rect x="18" y="244" width="704" height="8" fill="#bfdbfe"></rect>
+  <text x="32" y="244" font-size="12" font-weight="bold" fill="#1e3a8a">② 方策ベース（方策勾配法 / Actor）：Q値を使わず「各行動を選ぶ確率 π(a|s)」を直接出力する</text>
+
+  <!-- State Input -->
+  <rect x="30" y="268" width="145" height="92" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"></rect>
+  <text x="102" y="286" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e40af">現在の状態 s（8次元）</text>
+  <line x1="40" y1="292" x2="165" y2="292" stroke="#dbeafe" stroke-width="1"></line>
+  <text x="42" y="308" font-size="9.2" fill="#0f172a">座標 (x, y) = (0.05, 0.42)</text>
+  <text x="42" y="323" font-size="9.2" fill="#0f172a">速度 (vx, vy) = (-0.1, -0.8)</text>
+  <text x="42" y="338" font-size="9.2" fill="#0f172a">角度 θ, 角速度 ω</text>
+  <text x="42" y="353" font-size="9.2" fill="#0f172a">左右の脚の接地 (0, 0)</text>
+
+  <line x1="175" y1="314" x2="206" y2="314" stroke="#2563eb" stroke-width="2.2" marker-end="url(#pg-arrow-blue)"></line>
+
+  <!-- Policy Network -->
+  <rect x="212" y="274" width="148" height="80" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"></rect>
+  <text x="286" y="296" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e40af">方策ネットワーク</text>
+  <text x="286" y="313" text-anchor="middle" font-size="9.2" fill="#1e3a8a">（Actor）</text>
+  <text x="286" y="331" text-anchor="middle" font-size="9" fill="#334155">出力層で合計 100% の</text>
+  <text x="286" y="344" text-anchor="middle" font-size="9" fill="#334155">確率（Softmax）に変換</text>
+
+  <line x1="360" y1="314" x2="391" y2="314" stroke="#2563eb" stroke-width="2.2" marker-end="url(#pg-arrow-blue)"></line>
+
+  <!-- Probabilities Output -->
+  <rect x="397" y="264" width="166" height="100" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"></rect>
+  <text x="480" y="281" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#15803d">出力：選択確率 π(a|s)</text>
+  <text x="407" y="299" font-size="9.1" fill="#475569">0: なし　　   6%</text>
+  <rect x="492" y="290" width="60" height="9" rx="2" fill="#e2e8f0"></rect><rect x="492" y="290" width="5" height="9" rx="2" fill="#94a3b8"></rect>
+  <text x="407" y="316" font-size="9.1" fill="#475569">1: 左噴射　  10%</text>
+  <rect x="492" y="307" width="60" height="9" rx="2" fill="#e2e8f0"></rect><rect x="492" y="307" width="8" height="9" rx="2" fill="#f97316"></rect>
+  <text x="407" y="334" font-size="9.3" font-weight="bold" fill="#15803d">2: メイン　  78%</text>
+  <rect x="492" y="325" width="60" height="9" rx="2" fill="#e2e8f0"></rect><rect x="492" y="325" width="47" height="9" rx="2" fill="#2563eb"></rect>
+  <text x="407" y="352" font-size="9.1" fill="#475569">3: 右噴射　   6%</text>
+  <rect x="492" y="343" width="60" height="9" rx="2" fill="#e2e8f0"></rect><rect x="492" y="343" width="5" height="9" rx="2" fill="#a855f7"></rect>
+
+  <line x1="563" y1="314" x2="592" y2="314" stroke="#16a34a" stroke-width="2.2" marker-end="url(#pg-arrow-green)"></line>
+
+  <!-- Probabilistic Sampling -->
+  <rect x="598" y="272" width="112" height="84" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"></rect>
+  <text x="654" y="292" text-anchor="middle" font-size="9.6" font-weight="bold" fill="#15803d">確率に従って抽選</text>
+  <text x="654" y="312" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#14532d">78%で行動2を選択</text>
+  <text x="654" y="330" text-anchor="middle" font-size="8.6" fill="#166534">初期は均等(25%)で探索し</text>
+  <text x="654" y="343" text-anchor="middle" font-size="8.6" fill="#166534">成長とともに確信度UP！</text>
+
+  <text x="370" y="392" text-anchor="middle" font-size="9.3" font-weight="bold" fill="#1d4ed8">✔ 探索から活用へ滑らかに移行でき、確率的な駆け引きや連続値制御（ロボット・自動運転）にもそのまま拡張可能！</text>
+</svg>
+<section id="確率を直接出力することのメリット" class="level3" data-number="12.2.1">
+<h3 data-number="12.2.1" class="anchored" data-anchor-id="確率を直接出力することのメリット"><span class="header-section-number">12.2.1</span> 「確率」を直接出力することのメリット</h3>
+<p>方策ベースのネットワークでは、学習が始まったばかりの頃は4つの行動の確率がほぼ <code>[25%, 25%, 25%, 25%]</code> と均等に出力されるため、<span class="math inline">\(\varepsilon\)</span>-greedy 法のような仕組みを別途作らなくても<strong>自然にいろいろな行動を試す「探索」</strong>が行われます。そして学習が進むにつれて、自信のある場面では <code>[1%, 1%, 97%, 1%]</code> のように確率が絞り込まれ、<strong>自然に「活用」へと滑らかに移行</strong>していきます。</p>
 <hr>
 </section>
-<section id="方策勾配法policy-gradientの直感的な仕組み" class="level2" data-number="12.3">
-<h2 data-number="12.3" class="anchored" data-anchor-id="方策勾配法policy-gradientの直感的な仕組み"><span class="header-section-number">12.3</span> 方策勾配法（Policy Gradient）の直感的な仕組み</h2>
-<p>方策勾配法がどのようにして行動の確率を調整していくのか、そのアイデアは驚くほどシンプルです。</p>
+</section>
+<section id="方策勾配法と-actor-criticppoの直感的な仕組み" class="level2" data-number="12.3">
+<h2 data-number="12.3" class="anchored" data-anchor-id="方策勾配法と-actor-criticppoの直感的な仕組み"><span class="header-section-number">12.3</span> 方策勾配法と Actor-Critic（PPO）の直感的な仕組み</h2>
+<section id="純粋な方策勾配法reinforceの基本アイデアと弱点" class="level3" data-number="12.3.1">
+<h3 data-number="12.3.1" class="anchored" data-anchor-id="純粋な方策勾配法reinforceの基本アイデアと弱点"><span class="header-section-number">12.3.1</span> 純粋な方策勾配法（REINFORCE）の基本アイデアと弱点</h3>
+<p>方策勾配法がどのようにして行動の確率を調整していくのか、最も基本的な手法である <strong>REINFORCE</strong> のアイデアは驚くほどシンプルです。</p>
 <ol type="1">
-<li>まず現在のネットワークが出力する確率に従って、実際にゲームをプレイしてみます。</li>
-<li><strong>「結果として高い報酬（良い収益）が得られたとき」</strong>は、そのとき選んだ行動の<strong>選択確率が次回から少し上がるように</strong>ネットワークを調整します。</li>
-<li><strong>「結果として低い報酬（悪い収益）しか得られなかったとき」</strong>は、そのとき選んだ行動の<strong>選択確率が次回から少し下がるように</strong>ネットワークを調整します。</li>
+<li>まず現在のネットワークが出力する確率に従って、エピソード終了までゲームをプレイしてみます。</li>
+<li><strong>「結果として高い収益が得られたとき」</strong>は、そのエピソードで選んだ行動の<strong>選択確率が次回から少し上がるように</strong>ネットワークの重みを調整します。</li>
+<li><strong>「結果として低い収益しか得られなかったとき」</strong>は、そのエピソードで選んだ行動の<strong>選択確率が次回から少し下がるように</strong>ネットワークの重みを調整します。</li>
 </ol>
-<p>これを繰り返すことで、良い結果につながる行動の確率がどんどん高まり、最終的には最適な行動をほぼ100%（あるいは状況に応じた最適な確率配分で）選べるようになります。</p>
-<section id="現代の主流actor-criticアクタークリティックと-ppo" class="level3" data-number="12.3.1">
-<h3 data-number="12.3.1" class="anchored" data-anchor-id="現代の主流actor-criticアクタークリティックと-ppo"><span class="header-section-number">12.3.1</span> 現代の主流：Actor-Critic（アクター・クリティック）と PPO</h3>
-<p>純粋な方策勾配法（REINFORCEなど）は、モンテカルロ法と同じく「エピソードが最後まで終わらないと結果が分からず、運による結果のばらつきが大きい」という弱点がありました。</p>
-<p>そこで現代の強化学習では、これまで学んだ2つのアプローチを合体させた <strong>Actor-Critic（アクター・クリティック）</strong> という仕組みが標準として使われています：</p>
+<p>しかし、この純粋な方策勾配法には、第10回の Cart Pole で見た<strong>「モンテカルロ法」とまったく同じ弱点</strong>があります。エピソードが最後まで終わらないと結果が分からないうえ、「途中までは完璧な姿勢で降下していたのに、着地直前の1ミスで墜落して <span class="math inline">\(-100\)</span> 点を食らった」という場合、<strong>途中の素晴らしかった行動まですべてまとめて「悪い結果だった」として確率が引き下げられてしまう</strong>のです。このように運や最後のミスによる結果のばらつき（分散）が大きいため、ステップ数の長い制御問題では学習が非常に遅く不安定になります。</p>
+</section>
+<section id="現代の主流actor-criticアクタークリティックと-ppo" class="level3" data-number="12.3.2">
+<h3 data-number="12.3.2" class="anchored" data-anchor-id="現代の主流actor-criticアクタークリティックと-ppo"><span class="header-section-number">12.3.2</span> 現代の主流：Actor-Critic（アクター・クリティック）と PPO</h3>
+<p>そこで現代の強化学習では、「方策ベース」と「価値ベース」の2つのアプローチを合体させて弱点を補い合う <strong>Actor-Critic（アクター・クリティック）</strong> という仕組みが標準として使われています。</p>
 <ul>
-<li><strong>Actor（俳優＝方策ネットワーク）</strong>：方策勾配法によって「どの行動を選ぶか（確率）」を決めて演技する役。</li>
-<li><strong>Critic（批評家＝価値ネットワーク）</strong>：価値関数（<span class="math inline">\(V(s)\)</span> や <span class="math inline">\(Q(s, a)\)</span>）を使って、「いまの Actor の行動は、平均的な見込みと比べてどれだけ良かったか／悪かったか」を1ステップごとにその場で採点・批評する役。</li>
+<li><strong>Actor（俳優＝方策ネットワーク）</strong>：状態 <span class="math inline">\(s\)</span> を見て、「どの行動を何%の確率で選ぶか <span class="math inline">\(\pi(a \mid s)\)</span>」を決めて実際にプレイ（演技）する役。</li>
+<li><strong>Critic（批評家＝価値ネットワーク）</strong>：状態価値関数 <span class="math inline">\(V(s)\)</span> を予測し、「いまの Actor の1手は、普段の平均的な見込み <span class="math inline">\(V(s)\)</span> と比べて<strong>どれだけ予想以上に良かったか／悪かったか（アドバンテージ）</strong>」を<strong>1ステップごとにその場で採点・批評</strong>する役。</li>
 </ul>
-<p>この Actor-Critic をさらに安定させて使いやすくした代表的なアルゴリズムが <strong>PPO（Proximal Policy Optimization：近接方策最適化）</strong> です（OpenAI が開発し、ロボット制御からゲームのAI、さらには ChatGPT の調整に至るまで、現在の強化学習で最もよく使われている手法の1つです）。</p>
+<svg viewbox="0 0 740 295" width="100%" height="295" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="ac-arrow-blue" viewbox="0 0 10 10" refx="7" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb"></path>
+    </marker>
+    <marker id="ac-arrow-purple" viewbox="0 0 10 10" refx="7" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#7c3aed"></path>
+    </marker>
+    <marker id="ac-arrow-green" viewbox="0 0 10 10" refx="7" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a"></path>
+    </marker>
+    <marker id="ac-arrow-slate" viewbox="0 0 10 10" refx="7" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#475569"></path>
+    </marker>
+  </defs>
+
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【Actor-Critic と PPO の仕組み】俳優（Actor）と批評家（Critic）の二人三脚による学習</text>
+
+  <!-- Environment Box -->
+  <rect x="28" y="96" width="154" height="118" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"></rect>
+  <rect x="28" y="96" width="154" height="28" rx="8" fill="#334155"></rect>
+  <rect x="28" y="116" width="154" height="8" fill="#334155"></rect>
+  <text x="105" y="115" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#ffffff">ゲーム環境</text>
+  <text x="105" y="142" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e293b">LunarLander-v3 等</text>
+  <text x="105" y="164" text-anchor="middle" font-size="9.2" fill="#475569">行動 a を受け取り</text>
+  <text x="105" y="180" text-anchor="middle" font-size="9.2" fill="#475569">次状態 s' と直後の報酬 r</text>
+  <text x="105" y="196" text-anchor="middle" font-size="9.2" fill="#475569">を1歩ごとに返す</text>
+
+  <!-- State s to Actor & Critic -->
+  <path d="M 182,126 L 266,86" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ac-arrow-slate)"></path>
+  <path d="M 182,176 L 266,210" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ac-arrow-slate)"></path>
+  <text x="220" y="94" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155">状態 s</text>
+  <text x="222" y="212" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155">s, s', 報酬 r</text>
+
+  <!-- Actor Box -->
+  <rect x="274" y="48" width="212" height="84" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"></rect>
+  <text x="380" y="69" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1d4ed8">Actor（俳優：方策ネット）</text>
+  <text x="380" y="88" text-anchor="middle" font-size="9.6" fill="#1e3a8a">各行動を選ぶ確率 π(a|s) を出力し</text>
+  <text x="380" y="104" text-anchor="middle" font-size="9.6" fill="#1e3a8a">実際にゲームをプレイする</text>
+  <text x="380" y="121" text-anchor="middle" font-size="9" font-weight="bold" fill="#2563eb">出力例：[ 6%, 10%, 78%, 6% ]</text>
+
+  <!-- Action Arrow back to Env -->
+  <path d="M 274,64 Q 175,38 108,89" fill="none" stroke="#2563eb" stroke-width="2.3" marker-end="url(#ac-arrow-blue)"></path>
+  <rect x="145" y="42" width="96" height="20" rx="4" fill="#dbeafe" stroke="#60a5fa" stroke-width="1"></rect>
+  <text x="193" y="56" text-anchor="middle" font-size="9.3" font-weight="bold" fill="#1d4ed8">選んだ行動 a</text>
+
+  <!-- Critic Box -->
+  <rect x="274" y="176" width="212" height="86" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"></rect>
+  <text x="380" y="197" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#6d28d9">Critic（批評家：価値ネット）</text>
+  <text x="380" y="216" text-anchor="middle" font-size="9.6" fill="#4c1d95">状態価値 V(s) を予測し、1歩ごとに</text>
+  <text x="380" y="232" text-anchor="middle" font-size="9.6" fill="#4c1d95">「見込みより良かったか？」を採点</text>
+  <text x="380" y="250" text-anchor="middle" font-size="9" font-weight="bold" fill="#7c3aed">採点値（アドバンテージ）：r + γV(s') - V(s)</text>
+
+  <!-- Critic Feedback + PPO Clip Box -->
+  <path d="M 486,218 L 526,218 L 526,184" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#ac-arrow-purple)"></path>
+  <rect x="506" y="80" width="212" height="100" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"></rect>
+  <text x="612" y="101" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">PPO の安定化ブレーキ</text>
+  <text x="612" y="119" text-anchor="middle" font-size="9.3" fill="#14532d">・採点がプラス → 確率を上げる</text>
+  <text x="612" y="135" text-anchor="middle" font-size="9.3" fill="#14532d">・採点がマイナス → 確率を下げる</text>
+  <rect x="518" y="144" width="188" height="26" rx="4" fill="#dcfce7" stroke="#4ade80" stroke-width="1"></rect>
+  <text x="612" y="161" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#15803d">★ 1回の変化幅を ±20% 以内に制限！</text>
+
+  <path d="M 526,80 L 526,68 L 493,68" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#ac-arrow-green)"></path>
+
+  <text x="370" y="282" text-anchor="middle" font-size="9.5" fill="#475569">Critic が1歩ごとに素早く的確な採点を行い、PPO のクリッピングが「1回の学習で操縦が壊れる事故」を防ぎます。</text>
+</svg>
+<p>さらに、この Actor-Critic を飛躍的に安定させて使いやすくした代表的なアルゴリズムが <strong>PPO（Proximal Policy Optimization：近接方策最適化）</strong> です。</p>
+<p>方策ネットワークの学習では、「たまたま大きな報酬が出たからといって、<strong>1回の更新で行動確率を急激に変えすぎる（例：25%だった行動を一気に99%に変える）と、それまで身につけた操縦バランスが一瞬で崩壊して二度と立ち直れなくなる</strong>」という事故がよく起きます。そこで PPO は、更新前と更新後の確率の比が一定の範囲（標準では <span class="math inline">\(0.8 \sim 1.2\)</span> 倍、すなわち <strong><span class="math inline">\(\pm 20\%\)</span> 以内</strong>）を超えないように<strong>変化幅にブレーキ（クリッピング）をかける</strong>工夫を導入しました。このシンプルかつ強力な安定化によって、PPO はロボット制御からゲームAI、さらには ChatGPT などの大規模言語モデルの調整（RLHF）に至るまで、現代の強化学習で最も広く使われる手法となっています。</p>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">ノート</span>練習問題 12-01：DQN と方策勾配法・Actor-Critic の比較
+<span class="screen-reader-only">ノート</span>練習問題 12-01：DQN と方策勾配法・Actor-Critic（PPO）の比較
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li>ニューラルネットワークに状態を入力したとき、「DQN」が出力するものと、「方策勾配法」が出力するものは、それぞれ何ですか？</li>
-<li>Actor-Critic において、「Actor（俳優）」と「Critic（批評家）」はそれぞれどのような役割を分担していますか？</li>
+<li>Actor-Critic において、「Actor（俳優）」と「Critic（批評家）」はそれぞれどのような役割を分担していますか？また、PPO が1回の更新で確率の変化幅に制限（クリッピング）をかけているのはなぜですか？</li>
 </ol>
 </div>
 </div>
 <hr>
 </section>
 </section>
-<section id="vibe-coding方策勾配法または-ppoで-cart-pole-を学習する" class="level2" data-number="12.4">
-<h2 data-number="12.4" class="anchored" data-anchor-id="vibe-coding方策勾配法または-ppoで-cart-pole-を学習する"><span class="header-section-number">12.4</span> vibe coding：方策勾配法（または PPO）で Cart Pole を学習する</h2>
-<p><strong>vibe coding</strong> によって、<code>CartPole-v1</code> を方策勾配法（または Stable-Baselines3 の <code>PPO</code>）で学習させるプログラムを作成し、行動の選択確率がどのように学習されるかを確認しましょう。</p>
+<section id="lunar-lander-環境と方策勾配法ppo-の比較実験" class="level2" data-number="12.4">
+<h2 data-number="12.4" class="anchored" data-anchor-id="lunar-lander-環境と方策勾配法ppo-の比較実験"><span class="header-section-number">12.4</span> Lunar Lander 環境と方策勾配法・PPO の比較実験</h2>
+<section id="月面着陸ゲーム-lunarlander-v3-の仕組み状態行動報酬" class="level3" data-number="12.4.1">
+<h3 data-number="12.4.1" class="anchored" data-anchor-id="月面着陸ゲーム-lunarlander-v3-の仕組み状態行動報酬"><span class="header-section-number">12.4.1</span> 月面着陸ゲーム <code>LunarLander-v3</code> の仕組み（状態・行動・報酬）</h3>
+<p>本章の前半では、Gymnasium に収録されている人気の物理制御ゲーム <strong><code>"LunarLander-v3"</code>（月面着陸船の制御）</strong> を実験題材に使います。画面上部からランダムな初速で降下してくる宇宙船のエンジンを噴射し、月面中央の2本の黄色い旗の間（着陸パッド）に、船体を傾けず静かに着陸させる課題です。</p>
+<p>前章までの <code>CartPole-v1</code>（4状態・2行動・毎ステップ <span class="math inline">\(+1\)</span> 点）と比べて状態も行動も複雑になっており、さらに後半のミニプロジェクトのお手本にもなる<strong>非常に巧みな「報酬設計（Reward Shaping）」</strong>が組み込まれています。</p>
+<svg viewbox="0 0 740 330" width="100%" height="330" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【LunarLander-v3 の環境設計】8次元の状態・4つのエンジン行動・お手本となる報酬設計</text>
+
+  <!-- Left: Visual Scene of Lunar Lander -->
+  <rect x="22" y="44" width="256" height="242" rx="8" fill="#0f172a" stroke="#334155" stroke-width="2"></rect>
+  <!-- Stars -->
+  <circle cx="52" cy="68" r="1.3" fill="#e2e8f0"></circle><circle cx="110" cy="60" r="1.1" fill="#94a3b8"></circle>
+  <circle cx="212" cy="74" r="1.4" fill="#e2e8f0"></circle><circle cx="248" cy="112" r="1.1" fill="#cbd5e1"></circle>
+  <circle cx="66" cy="134" r="1.2" fill="#94a3b8"></circle>
+
+  <!-- Moon Terrain -->
+  <polygon points="22,286 22,232 62,212 98,242 198,242 236,206 278,226 278,286" fill="#f1f5f9"></polygon>
+  <!-- Landing Pad Line & Flags -->
+  <line x1="106" y1="242" x2="190" y2="242" stroke="#4f46e5" stroke-width="3.5"></line>
+  <line x1="106" y1="242" x2="106" y2="202" stroke="#ffffff" stroke-width="2"></line>
+  <polygon points="106,202 106,212 126,207" fill="#eab308"></polygon>
+  <line x1="190" y1="242" x2="190" y2="202" stroke="#ffffff" stroke-width="2"></line>
+  <polygon points="190,202 190,212 210,207" fill="#eab308"></polygon>
+  <text x="148" y="264" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e293b">着陸パッド (0, 0)</text>
+
+  <!-- Lander (slightly tilted) -->
+  <g transform="translate(148, 126) rotate(-10)">
+    <!-- Main Engine Flame -->
+    <polygon points="-7,12 7,12 0,36" fill="#f97316" opacity="0.9"></polygon>
+    <polygon points="-4,12 4,12 0,25" fill="#fde047"></polygon>
+    <!-- Left Booster Flame -->
+    <polygon points="-18,-6 -32,-2 -18,2" fill="#fb923c"></polygon>
+    <!-- Legs -->
+    <line x1="-12" y1="8" x2="-22" y2="22" stroke="#818cf8" stroke-width="3.5"></line>
+    <line x1="-26" y1="22" x2="-18" y2="22" stroke="#818cf8" stroke-width="3.5"></line>
+    <line x1="12" y1="8" x2="22" y2="22" stroke="#818cf8" stroke-width="3.5"></line>
+    <line x1="18" y1="22" x2="26" y2="22" stroke="#818cf8" stroke-width="3.5"></line>
+    <!-- Body -->
+    <polygon points="-14,-16 -18,0 -18,10 18,10 18,0 14,-16" fill="#8b5cf6" stroke="#4c1d95" stroke-width="1.8"></polygon>
+  </g>
+
+  <!-- Annotations inside Scene -->
+  <text x="148" y="88" text-anchor="middle" font-size="9.3" fill="#93c5fd">角度 θ・角速度 ω</text>
+  <text x="82" y="128" text-anchor="end" font-size="9" fill="#fdba74">1: 左噴射</text>
+  <text x="214" y="122" text-anchor="start" font-size="9" fill="#c084fc">3: 右噴射</text>
+  <text x="154" y="180" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#fde047">2: メイン噴射</text>
+
+  <!-- Right Column Box 1: State & Action -->
+  <rect x="294" y="44" width="424" height="114" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"></rect>
+  <text x="308" y="64" font-size="11" font-weight="bold" fill="#1e3a8a">■ 状態（8次元の連続値）と 行動（4択の離散値）</text>
+  <text x="308" y="83" font-size="9.5" fill="#334155">・<tspan font-weight="bold">状態 s（8個）</tspan>：パッドからの相対座標 (x, y)、速度 (vx, vy)、船体の角度 θ、</text>
+  <text x="386" y="98" font-size="9.5" fill="#334155">角速度 ω、左脚の接地 (0/1)、右脚の接地 (0/1)</text>
+  <line x1="308" y1="108" x2="704" y2="108" stroke="#e2e8f0" stroke-width="1"></line>
+  <text x="308" y="125" font-size="9.5" fill="#334155">・<tspan font-weight="bold">行動 a（4択）</tspan>：<tspan font-weight="bold" fill="#475569">0: 何もしない</tspan> ／ <tspan font-weight="bold" fill="#ea580c">1: 左エンジン</tspan> ／ <tspan font-weight="bold" fill="#2563eb">2: メイン（下）噴射</tspan> ／ <tspan font-weight="bold" fill="#7c3aed">3: 右エンジン</tspan></text>
+  <text x="308" y="144" font-size="9" fill="#64748b">※ 8個もの連続値があるため、仮に10区間ずつ離散化すると 10⁶×4 = 400万状態になりQテーブルでは困難！</text>
+
+  <!-- Right Column Box 2: Reward Design -->
+  <rect x="294" y="168" width="424" height="118" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"></rect>
+  <text x="308" y="188" font-size="11" font-weight="bold" fill="#15803d">■ お手本となる3段構えの報酬設計（合計 +200 点以上でクリア水準）</text>
+  <text x="308" y="208" font-size="9.5" fill="#14532d">① <tspan font-weight="bold">最終結果の報酬</tspan>：無事着陸して静止すれば <tspan font-weight="bold" fill="#15803d">+100 点</tspan> ／ 墜落・画面外離脱は <tspan font-weight="bold" fill="#dc2626">-100 点</tspan></text>
+  <text x="308" y="227" font-size="9.5" fill="#14532d">② <tspan font-weight="bold">途中の誘導報酬</tspan>：パッドに近づく・減速する・水平に保つとプラス（逆ならマイナス）、</text>
+  <text x="388" y="243" font-size="9.5" fill="#14532d">さらに左右の脚が地面に接地するとそれぞれ <tspan font-weight="bold">+10 点</tspan></text>
+  <text x="308" y="262" font-size="9.5" fill="#14532d">③ <tspan font-weight="bold">燃料の節約コスト</tspan>：メイン噴射ごとに <tspan font-weight="bold" fill="#b91c1c">-0.3 点</tspan>、左右噴射ごとに <tspan font-weight="bold" fill="#b91c1c">-0.03 点</tspan>（無駄撃ち防止）</text>
+  <text x="308" y="278" font-size="8.8" fill="#166534">→「近づいた分だけプラス・離れたらマイナス」の差分方式のため、空中で居座って稼ぐ抜け穴がない！</text>
+
+  <text x="370" y="313" text-anchor="middle" font-size="9.5" fill="#475569">この「最終目標 ＋ 途中の誘導ヒント ＋ 無駄な動きへの微小コスト」の設計は、後半の自作ゲームAI育成でもそのまま応用できます。</text>
+</svg>
+</section>
+<section id="実験プログラム-lunarlander_pg.py-のダウンロードと実行手順" class="level3" data-number="12.4.2">
+<h3 data-number="12.4.2" class="anchored" data-anchor-id="実験プログラム-lunarlander_pg.py-のダウンロードと実行手順"><span class="header-section-number">12.4.2</span> 実験プログラム <code>lunarlander_pg.py</code> のダウンロードと実行手順</h3>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>実験プログラムをダウンロードして実行しよう（追加インストール不要・Quota 温存）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>後半のミニプロジェクト（自作ゲームAIの訓練と報酬設計の改善）で Antigravity を活用するため、前半の Lunar Lander 実験では自分で vibe coding を行うのではなく、<strong>あらかじめ用意された実験プログラムをダウンロードして手元のパソコンで実行</strong>します。</p>
+<p>なお、公式の <code>"LunarLander-v3"</code> は物理エンジン <code>Box2D</code> を利用しますが、最新の Python（3.14 / 3.15 等）ではパソコンに C++ 開発ツールが入っていないと <code>Box2D</code> の導入でエラーになることがあります。そこで本プログラムは、<strong><code>Box2D</code> が導入済みなら公式環境を優先使用し、未導入のパソコンでは内蔵の互換物理環境へ自動的に切り替わる</strong>ようになっています。ニューラルネットワークも NumPy のみで構築されているため、これまでの授業環境のまま追加インストールなしですぐに実行できます。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>（任意）公式の Box2D 版 <code>LunarLander-v3</code> を導入したい場合
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>C++ ビルド環境（macOS の Xcode Command Line Tools や Windows の Visual C++ Build Tools）が入っているパソコンでは、ターミナルで <code>pip install swig</code> に続けて <code>pip install "gymnasium[box2d]"</code>（macOS は <code>pip3</code>）を実行すると公式 Box2D 版が有効になります。もしエラーが出る場合は無理に入れる必要はありません（そのまま内蔵の互換環境でまったく同じ実験が行えます）。</p>
+</div>
+</div>
+<ol type="1">
+<li><strong>プログラムのダウンロード</strong>: 以下のリンクをクリック（または右クリックして「リンク先を別名で保存」）し、作業フォルダに <code>lunarlander_pg.py</code> を保存してください。
+<ul>
+<li>📥 <strong><a href="lunarlander_pg.py" download="lunarlander_pg.py"><code>lunarlander_pg.py</code> をダウンロードする</a></strong></li>
+</ul></li>
+<li><strong>プログラムが行う処理</strong>: <code>lunarlander_pg.py</code> は、月面着陸環境に対して次の<strong>3つの手法</strong>をそれぞれ <strong>600 エピソード</strong> 実行して学習効率と安定性を比較します：
+<ul>
+<li><strong>① ランダム方策（学習なし）</strong>：4つの行動（何もしない・左エンジン・メイン噴射・右エンジン）を毎回 25% ずつの確率でデタラメに選ぶ。</li>
+<li><strong>② 純粋な方策勾配法（REINFORCE）</strong>：Critic（批評家）を持たず、Actor（方策ネット：入力8 → 中間64 → 中間64 → 出力4確率）だけで1エピソード終了後の収益 <span class="math inline">\(G_t\)</span> を使って行動確率を更新する。</li>
+<li><strong>③ Actor-Critic / PPO</strong>：Actor（方策ネット）と Critic（価値ネット）を併用して1ステップごとに採点（アドバンテージ計算）を行い、さらに1回の更新で確率が急変しすぎないよう PPO のクリッピング（<span class="math inline">\(\pm 20\%\)</span> 制限）をかけて学習する。</li>
+<li><strong>グラフ描画と行動確率つき Pygame 実演</strong>：学習完了後、テスト成績（100エピソードの平均総報酬・着陸成功率・<span class="math inline">\(+200\)</span>点クリア率）を表示し、学習曲線グラフ <code>lunarlander_pg_result.png</code> を保存・表示します。さらに Pygame ウィンドウを開き、<strong>Actor がリアルタイムに出力している4行動の選択確率バー <span class="math inline">\(\pi(a \mid s)\)</span> を画面下部に表示しながら</strong>月面に着陸する様子を3エピソード実演します。</li>
+</ul></li>
+<li><strong>ターミナルからの実行方法</strong>: ファイルが保存されているフォルダでターミナル（コマンドプロンプト / PowerShell）を開き、以下のコマンドを実行します：
+<ul>
+<li><p><strong>Windows の場合</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="ex">python</span> lunarlander_pg.py</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p><strong>macOS の場合</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a><span class="ex">python3</span> lunarlander_pg.py</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div></li>
+</ul></li>
+</ol>
+</section>
+<section id="実行結果と考察" class="level3" data-number="12.4.3">
+<h3 data-number="12.4.3" class="anchored" data-anchor-id="実行結果と考察"><span class="header-section-number">12.4.3</span> 実行結果と考察</h3>
+<p><code>lunarlander_pg.py</code> を実行すると、10〜15秒ほどで3手法の学習が完了し、ターミナルに以下のようなテスト結果が表示されます：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb3-1"><a href="#cb3-1" aria-label="1"></a>========================================================================</span>
+<span id="cb3-2"><a href="#cb3-2" aria-label="2"></a>  学習完了後のテスト評価 (100 エピソード / 環境: LunarLander-v3 (内蔵互換環境))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-label="3"></a>========================================================================</span>
+<span id="cb3-4"><a href="#cb3-4" aria-label="4"></a>手法                                    平均総報酬        着陸成功率      +200点クリア率</span>
+<span id="cb3-5"><a href="#cb3-5" aria-label="5"></a>------------------------------------------------------------------------</span>
+<span id="cb3-6"><a href="#cb3-6" aria-label="6"></a>① ランダム方策 (学習なし)                -176.6 点         0.0%           0.0%</span>
+<span id="cb3-7"><a href="#cb3-7" aria-label="7"></a>② 方策勾配法 (REINFORCE)             -13.0 点         0.0%           0.0%</span>
+<span id="cb3-8"><a href="#cb3-8" aria-label="8"></a>③ Actor-Critic (PPO)             +232.7 点        99.0%          92.0%</span>
+<span id="cb3-9"><a href="#cb3-9" aria-label="9"></a>------------------------------------------------------------------------</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>また、エピソード数に伴う平均総報酬（直近25エピソード平均）の推移は以下のようになります：</p>
+<svg viewbox="0 0 740 390" width="100%" height="390" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">LunarLander-v3 における学習比較：ランダム vs REINFORCE vs Actor-Critic (PPO)</text>
+
+  <!-- Plot Area Background (x: 75..715, y: 45 (+300) .. 320 (-250), 0.5px per point, y=195 is 0) -->
+  <rect x="75" y="45" width="640" height="275" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"></rect>
+
+  <!-- Horizontal Grid Lines -->
+  <line x1="75" y1="95" x2="715" y2="95" stroke="#047857" stroke-width="1.6" stroke-dasharray="6,4"></line>
+  <line x1="75" y1="145" x2="715" y2="145" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="75" y1="195" x2="715" y2="195" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="2,3"></line>
+  <line x1="75" y1="245" x2="715" y2="245" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="75" y1="295" x2="715" y2="295" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+
+  <!-- Vertical Grid Lines (100: 182, 200: 288, 300: 395, 400: 502, 500: 608) -->
+  <line x1="182" y1="45" x2="182" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="288" y1="45" x2="288" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="395" y1="45" x2="395" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="502" y1="45" x2="502" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="608" y1="45" x2="608" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+
+  <!-- Y Axis Labels -->
+  <text x="67" y="50" text-anchor="end" font-size="10.5" fill="#475569">+300</text>
+  <text x="67" y="99" text-anchor="end" font-size="10.5" font-weight="bold" fill="#047857">+200</text>
+  <text x="67" y="149" text-anchor="end" font-size="10.5" fill="#475569">+100</text>
+  <text x="67" y="199" text-anchor="end" font-size="10.5" fill="#475569">0</text>
+  <text x="67" y="249" text-anchor="end" font-size="10.5" fill="#475569">-100</text>
+  <text x="67" y="299" text-anchor="end" font-size="10.5" fill="#475569">-200</text>
+  <text x="22" y="182" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155" transform="rotate(-90 22,182)">直近 25 エピソードの平均総報酬（点）</text>
+
+  <!-- X Axis Labels -->
+  <text x="75" y="338" text-anchor="middle" font-size="10.5" fill="#475569">0</text>
+  <text x="182" y="338" text-anchor="middle" font-size="10.5" fill="#475569">100</text>
+  <text x="288" y="338" text-anchor="middle" font-size="10.5" fill="#475569">200</text>
+  <text x="395" y="338" text-anchor="middle" font-size="10.5" fill="#475569">300</text>
+  <text x="502" y="338" text-anchor="middle" font-size="10.5" fill="#475569">400</text>
+  <text x="608" y="338" text-anchor="middle" font-size="10.5" fill="#475569">500</text>
+  <text x="715" y="338" text-anchor="middle" font-size="10.5" fill="#475569">600</text>
+  <text x="395" y="362" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155">学習エピソード数</text>
+
+  <!-- Curve 1: Random Policy (Red Dashed) -->
+  <polyline fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="6,4" points="102,297 128,290 155,282 182,312 208,284 235,291 262,292 288,295 315,304 342,299 368,288 395,293 422,317 448,288 475,291 502,281 528,288 555,283 582,285 608,295 635,286 662,286 688,297 715,290"></polyline>
+
+  <!-- Curve 2: REINFORCE (Orange) -->
+  <polyline fill="none" stroke="#ea580c" stroke-width="2.4" points="102,300 128,282 155,279 182,285 208,284 235,301 262,266 288,277 315,274 342,293 368,289 395,284 422,277 448,262 475,281 502,278 528,271 555,253 582,242 608,235 635,250 662,230 688,220 715,217"></polyline>
+
+  <!-- Curve 3: Actor-Critic / PPO (Blue) -->
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.9" points="102,304 128,266 155,248 182,205 208,145 235,86 262,86 288,91 315,81 342,120 368,103 395,89 422,81 448,86 475,80 502,97 528,82 555,97 582,89 608,83 635,87 662,82 688,84 715,88"></polyline>
+
+  <!-- Legend Box (Placed in clean middle-right blank region y=130..212) -->
+  <rect x="276" y="130" width="428" height="82" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" opacity="0.96"></rect>
+  <line x1="288" y1="146" x2="316" y2="146" stroke="#2563eb" stroke-width="3"></line>
+  <text x="324" y="150" font-size="10" font-weight="bold" fill="#1d4ed8">③ Actor-Critic / PPO（テスト平均 +232.7 点・着陸成功率 99%・クリア率 92%）</text>
+  <line x1="288" y1="166" x2="316" y2="166" stroke="#ea580c" stroke-width="2.4"></line>
+  <text x="324" y="170" font-size="10" font-weight="bold" fill="#c2410c">② 純粋な方策勾配法 REINFORCE（Critic なし / テスト平均 -13.0 点・着陸 0%）</text>
+  <line x1="288" y1="186" x2="316" y2="186" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="5,3"></line>
+  <text x="324" y="190" font-size="10" fill="#b91c1c">① ランダム方策（学習なし / テスト平均 -176.6 点で墜落）</text>
+  <line x1="288" y1="203" x2="316" y2="203" stroke="#047857" stroke-width="1.5" stroke-dasharray="5,3"></line>
+  <text x="324" y="206" font-size="9.4" fill="#047857">クリア基準（+200 点以上）</text>
+</svg>
+<p>この実験結果と Pygame の実演画面から、方策ベースの強化学習における重要な特徴が読み取れます：</p>
+<ol type="1">
+<li><strong>純粋な方策勾配法（REINFORCE）と Actor-Critic（PPO）の圧倒的な学習スピードの差</strong>:
+<ul>
+<li><strong>② REINFORCE</strong> も、400エピソードを過ぎる頃にはメインエンジンを噴射して落下速度を落とすことを覚え、ランダム方策（<span class="math inline">\(-176.6\)</span> 点）から <strong><span class="math inline">\(-13.0\)</span> 点</strong> までは改善しています。しかしエピソード全体の最終結果だけで大雑把に反省するため、「どの瞬間の姿勢制御が良くて、どの噴射が悪かったか」の切り分けに時間がかかり、600エピソードではまだ安全に着陸できません。</li>
+<li>一方、<strong>③ Actor-Critic（PPO）</strong> は Critic が1ステップごとに「いまの噴射で姿勢や速度が改善したか」を採点し、さらにクリッピングで学習の暴走を抑えるため、<strong>わずか 150 エピソード付近で一気に <span class="math inline">\(+200\)</span> 点のクリア基準を突破</strong>し、テスト100回中 <strong>99回で安全な軟着陸に成功</strong>しています。</li>
+</ul></li>
+<li><strong>状況に応じてリアルタイムに切り替わる行動選択確率 <span class="math inline">\(\pi(a \mid s)\)</span></strong>:
+<ul>
+<li>Pygame ウィンドウ下部の確率バーを観察すると、降下中に船体が傾いた瞬間だけ左右エンジンの確率が跳ね上がり、パッド直前で落下速度を殺すときは <code>2: メイン噴射</code> がほぼ100%になり、<strong>両脚が接地した瞬間に燃料コスト（<span class="math inline">\(-0.3\)</span> 点）を避けるため <code>0: 何もしない</code> の確率が一気に高まってエンジンを切る</strong>という見事な操縦を自力で獲得していることが分かります。</li>
+</ul></li>
+</ol>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>練習問題 12-02：<code>lunarlander_pg.py</code> の実行と PPO の設定変更実験
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><a href="lunarlander_pg.py" download="lunarlander_pg.py"><code>lunarlander_pg.py</code></a> をダウンロードして実行し、3つの手法のテスト成績（平均総報酬・着陸成功率）と、Pygame 実演画面で着陸船が接地する前後に4つの行動確率バーがどう変化するかを確認してみましょう。</li>
+<li><code>lunarlander_pg.py</code> をエディタで開き、51〜53行目付近にある ③ PPO の設定を次のように1つずつ変更して再実行し（変更後は元に戻してから次を試す）、③ PPO の学習曲線やテスト成績がどう変化するか観察してみましょう。
+<ul>
+<li><strong>実験 A（PPO のクリッピングを無効化）</strong>：<code>USE_PPO_CLIP = False</code> に変更する</li>
+<li><strong>実験 B（割引率を小さくする）</strong>：<code>USE_PPO_CLIP = True</code> に戻したうえで、<code>GAMMA = 0.70</code> に変更する</li>
+</ul></li>
+<li>実験 A と実験 B でそれぞれ性能が大きく低下した理由を、「確率の急激な変化」「将来の着陸報酬（<span class="math inline">\(+100\)</span> 点）と目先の燃料コスト（<span class="math inline">\(-0.3\)</span> 点）のバランス」という観点から考えてみましょう。</li>
+</ol>
+</div>
+</div>
 <hr>
+</section>
 </section>
 <section id="ミニプロジェクト3自作ゲームでのai訓練と報酬設計の改善" class="level2" data-number="12.5">
 <h2 data-number="12.5" class="anchored" data-anchor-id="ミニプロジェクト3自作ゲームでのai訓練と報酬設計の改善"><span class="header-section-number">12.5</span> ミニプロジェクト(3)：自作ゲームでのAI訓練と報酬設計の改善</h2>
-<p>後半では、いよいよ前回作成したあなたの自作ゲーム環境（<code>gymnasium.Env</code>）に強化学習アルゴリズムを適用し、AIプレーヤーを訓練します！</p>
-<section id="ステップ1自分のゲームに合ったアルゴリズムを選んで初回訓練を行う" class="level3" data-number="12.5.1">
-<h3 data-number="12.5.1" class="anchored" data-anchor-id="ステップ1自分のゲームに合ったアルゴリズムを選んで初回訓練を行う"><span class="header-section-number">12.5.1</span> ステップ1：自分のゲームに合ったアルゴリズムを選んで初回訓練を行う</h3>
-<p>あなたのゲームの「状態」と「行動」の性質に合わせて、以下のいずれかの手法を選んで Antigravity に訓練プログラムを作成してもらいます：</p>
+<p>後半では、いよいよ前回（第11回）作成したあなたの自作ゲーム環境（<code>gymnasium.Env</code>）に強化学習アルゴリズムを適用し、AIプレーヤーを訓練します！</p>
+<section id="自分のゲームに合ったアルゴリズムを選んで初回訓練を行う" class="level3" data-number="12.5.1">
+<h3 data-number="12.5.1" class="anchored" data-anchor-id="自分のゲームに合ったアルゴリズムを選んで初回訓練を行う"><span class="header-section-number">12.5.1</span> 自分のゲームに合ったアルゴリズムを選んで初回訓練を行う</h3>
+<p>あなたのゲームの「状態（<code>observation_space</code>）」と「行動（<code>action_space</code>）」の性質に合わせて、以下のいずれかの手法を選んで Antigravity に訓練プログラムを作成してもらいます：</p>
 <ul>
 <li><strong>マス目（離散状態）で状態数が少ない（数百通り以下）ゲーム</strong>：
 <ul>
-<li><strong>表形式 Q-learning</strong>（シンプルで学習の中身＝Qテーブルがそのまま見える）</li>
+<li><strong>表形式 Q-learning</strong>（第9回・第10回の手法。シンプルで学習が速く、Qテーブルの中身をそのまま観察できる）</li>
 </ul></li>
-<li><strong>座標や速度などの連続状態、または状態数が多いゲーム</strong>：
+<li><strong>座標や速度などの連続状態（<code>spaces.Box</code>）、または状態数が多いゲーム</strong>：
 <ul>
-<li><strong>DQN</strong> または <strong>PPO（Actor-Critic）</strong>（ニューラルネットワークで滑らかに学習できる。<code>stable-baselines3</code> ライブラリを使うと数行のコードで強力な DQN や PPO を呼び出すことができます）</li>
+<li><strong>DQN（第11回）</strong> または <strong>Actor-Critic / PPO（本章）</strong>（ニューラルネットワークで滑らかに汎化できる。前半のサンプルのように追加インストール不要の NumPy で実装してもらうことも、PyTorch や <code>stable-baselines3</code> を導入して使うことも可能です）</li>
+<li>※ もし行動自体も連続値（<code>action_space = spaces.Box</code>）にした場合は、DQN は使えないため <strong>PPO（方策勾配法）</strong> を選びます。</li>
 </ul></li>
 </ul>
 </section>
-<section id="ステップ2aiの振る舞いを観察し報酬設計reward-shapingを改善する" class="level3" data-number="12.5.2">
-<h3 data-number="12.5.2" class="anchored" data-anchor-id="ステップ2aiの振る舞いを観察し報酬設計reward-shapingを改善する"><span class="header-section-number">12.5.2</span> ステップ2：AIの振る舞いを観察し、「報酬設計（Reward Shaping）」を改善する</h3>
-<p>最初の訓練を実行して学習曲線やAIのプレイ画面を見ると、たいていの場合、AIは人間が予想もしなかった「おかしな行動」をとります。これはプログラムのバグではなく、<strong>「人間が設定した報酬のルールに抜け穴がある」</strong>ために起こる強化学習ならではの現象です。</p>
+<section id="aiの振る舞いを観察し報酬設計reward-shapingを改善する" class="level3" data-number="12.5.2">
+<h3 data-number="12.5.2" class="anchored" data-anchor-id="aiの振る舞いを観察し報酬設計reward-shapingを改善する"><span class="header-section-number">12.5.2</span> AIの振る舞いを観察し、「報酬設計（Reward Shaping）」を改善する</h3>
+<p>最初の訓練を実行して学習曲線やAIのプレイ画面を見ると、たいていの場合、AIは人間が予想もしなかった「おかしな行動」をとります。これはプログラムのバグではなく、<strong>「人間が設定した報酬のルールに情報不足や抜け穴がある」</strong>ために起こる強化学習ならではの現象です。</p>
+<svg viewbox="0 0 740 225" width="100%" height="225" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="rs-arrow" viewbox="0 0 10 10" refx="7" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb"></path>
+    </marker>
+    <marker id="rs-arrow-loop" viewbox="0 0 10 10" refx="7" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c"></path>
+    </marker>
+  </defs>
+
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【ミニプロジェクトにおける AI 育成サイクル】観察と報酬設計（Reward Shaping）の改善</text>
+
+  <!-- Step 1 -->
+  <rect x="24" y="52" width="156" height="106" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.8"></rect>
+  <text x="102" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">① 初回訓練を実行</text>
+  <text x="102" y="96" text-anchor="middle" font-size="9.3" fill="#475569">元のシンプルな報酬</text>
+  <text x="102" y="112" text-anchor="middle" font-size="9.3" fill="#475569">（クリア +1 / ミス -1 等）</text>
+  <text x="102" y="128" text-anchor="middle" font-size="9.3" fill="#475569">でまず学習させてみる</text>
+
+  <line x1="180" y1="105" x2="206" y2="105" stroke="#2563eb" stroke-width="2.2" marker-end="url(#rs-arrow)"></line>
+
+  <!-- Step 2 -->
+  <rect x="212" y="52" width="162" height="106" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"></rect>
+  <text x="293" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#9a3412">② 動きと曲線を診断</text>
+  <text x="293" y="96" text-anchor="middle" font-size="9.3" fill="#7c2d12">・報酬が全然上がらない？</text>
+  <text x="293" y="112" text-anchor="middle" font-size="9.3" fill="#7c2d12">・端で固まる / 自滅する？</text>
+  <text x="293" y="128" text-anchor="middle" font-size="9.3" fill="#7c2d12">・抜け穴で点稼ぎしてる？</text>
+
+  <line x1="374" y1="105" x2="400" y2="105" stroke="#2563eb" stroke-width="2.2" marker-end="url(#rs-arrow)"></line>
+
+  <!-- Step 3 -->
+  <rect x="406" y="52" width="162" height="106" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"></rect>
+  <text x="487" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">③ 報酬・状態を改善</text>
+  <text x="487" y="96" text-anchor="middle" font-size="9.3" fill="#1e3a8a">・目標への接近差分ヒント</text>
+  <text x="487" y="112" text-anchor="middle" font-size="9.3" fill="#1e3a8a">・ペナルティ重みの調整</text>
+  <text x="487" y="128" text-anchor="middle" font-size="9.3" fill="#1e3a8a">・不足している状態の追加</text>
+
+  <line x1="568" y1="105" x2="594" y2="105" stroke="#2563eb" stroke-width="2.2" marker-end="url(#rs-arrow)"></line>
+
+  <!-- Step 4 -->
+  <rect x="600" y="52" width="118" height="106" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"></rect>
+  <text x="659" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">④ 公平に比較</text>
+  <text x="659" y="96" text-anchor="middle" font-size="9.2" fill="#14532d">元のゲーム得点や</text>
+  <text x="659" y="112" text-anchor="middle" font-size="9.2" fill="#14532d">クリア率で改善前後</text>
+  <text x="659" y="128" text-anchor="middle" font-size="9.2" fill="#14532d">をテスト評価！</text>
+
+  <!-- Feedback Loop Arrow -->
+  <path d="M 487,158 Q 390,198 293,164" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#rs-arrow-loop)"></path>
+  <text x="390" y="206" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">試行錯誤のプロセス（失敗例と改善前後の変化）を必ず記録しておこう！（次回の分析・成果発表の主役になります）</text>
+</svg>
+<p>自分のAIに以下のような症状が出ていないか観察し、処方箋を参考に改善してみましょう。</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -454,51 +920,199 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;"><strong>何百回学習しても報酬がまったく上がらない</strong></td>
-<td style="text-align: left;">ゴールや得点の条件が厳しすぎて、ランダム探索では一度もプラス報酬に届いていない（<strong>疎報酬問題</strong>）。</td>
-<td style="text-align: left;">ゴールに近づいたときや、生き残っているステップごとに小さなプラス報酬（誘導用のヒント）を追加する。</td>
+<td style="text-align: left;">ゴールや得点の条件が遠く、ランダム探索ではプラス報酬になかなか届かない（<strong>疎報酬問題</strong>）。</td>
+<td style="text-align: left;">前半の <code>LunarLander-v3</code> のように、「前回より目標に近づいたら微小プラス、離れたら微小マイナス」という<strong>誘導用のヒント報酬</strong>を追加する。</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>ゴールに向かわず、安全な場所でずっとウロウロし続ける</strong></td>
-<td style="text-align: left;">移動コストがない一方、罠や敵に当たるペナルティが大きすぎて「何もしないのが一番得」と学習している。</td>
-<td style="text-align: left;">1ステップごとにわずかなマイナス報酬（時間コスト）を入れるか、生存報酬がゴール報酬を超えないように調整する。</td>
+<td style="text-align: left;">移動コストがない一方、罠や敵に当たるペナルティが大きすぎて「何もしないのが一番安全」と学習している。また、「目標の近くにいるだけで毎歩プラス」を与えると、ゴールせずに手前で居座って稼ぐ<strong>報酬ハッキング</strong>が起きる。</td>
+<td style="text-align: left;">1ステップごとにわずかな時間コスト（例：<span class="math inline">\(-0.01\)</span>）を入れる。誘導報酬は「近くにいるだけで毎回プラス」ではなく<strong>「近づいた差分だけプラス」</strong>にする。</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>スタート直後にわざと罠や壁に突っ込んで即死する</strong></td>
 <td style="text-align: left;">1ステップごとのマイナス報酬が重すぎて、「長生きしてマイナスを積み重ねるより、すぐ死んだ方がマシ」と判断している。</td>
-<td style="text-align: left;">1ステップごとのマイナスを小さくする、またはゲームオーバー時のペナルティを十分に大きくする。</td>
+<td style="text-align: left;">1ステップごとのマイナスをずっと小さくする、またはゲームオーバー時のペナルティを十分に大きくする。</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>敵や弾が来ているのに全く避けられない</strong></td>
 <td style="text-align: left;">そもそも <code>observation</code>（状態）の中に「敵や弾の座標・速度」が含まれておらず、AIから敵が見えていない。</td>
-<td style="text-align: left;">状態（<code>_get_obs()</code>）に敵の相対位置や距離などの必要な情報を追加する。</td>
+<td style="text-align: left;">状態（<code>_get_obs()</code>）に敵の相対位置や速度などの必要な情報を追加する。</td>
 </tr>
 </tbody>
 </table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">警告</span>改善前後の成績は「元のゲームのスコア・クリア率」で公平に比べよう！
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>訓練中に誘導報酬（ヒントの点数）を足すと、訓練中の「報酬合計」の数値自体が変わるため、単純に訓練報酬の合計だけを比べると公平な比較になりません。テスト評価を行うときは、<strong>「クリア率（%）」「元のゲームでのスコア（キャッチ数や生存ステップ数）」</strong>といった共通の物差しで、①ランダム方策・②改善前・③改善後を比較するようにしましょう。</p>
+</div>
+</div>
+</section>
+<section id="vibe-coding-具体例斜めボールキャッチaiの訓練と報酬設計の改善" class="level3" data-number="12.5.3">
+<h3 data-number="12.5.3" class="anchored" data-anchor-id="vibe-coding-具体例斜めボールキャッチaiの訓練と報酬設計の改善"><span class="header-section-number">12.5.3</span> vibe coding 具体例：「斜めボールキャッチ」AIの訓練と報酬設計の改善</h3>
+<p>ここでは具体例として、第10回（<a href="ball_catch_game.py" download="ball_catch_game.py"><code>ball_catch_game.py</code></a>）・第11回（<a href="ball_catch_env.py" download="ball_catch_env.py"><code>ball_catch_env.py</code></a>）で作成した「斜めボールキャッチ」環境を使って、Actor-Critic（PPO）による初回訓練と報酬設計（Reward Shaping）の改善を比較してみましょう。</p>
+<p>第11回の <code>BallCatchEnv</code> では、ボールが上から落ちてくる約85フレームの間はずっと報酬が <code>0.0</code> で、最後に受け止めた瞬間だけ <code>+1.0</code>、落とした瞬間だけ <code>-1.0</code> が与えられるシンプルな設計でした。これに対し、前半の <code>LunarLander-v3</code> で学んだ<strong>ポテンシャル差分方式</strong>を応用し、</p>
+<ul>
+<li><strong>パッド中央とボールの横位置の距離</strong>を測り、1ステップ前より<strong>ボールの横位置に近づいたら微小なプラス、離れたら微小なマイナス</strong>を与える誘導報酬ラッパー</li>
+</ul>
+<p>を追加して、同じ <strong>80 エピソード</strong> の訓練でどれほど成長スピードとテスト成績が変わるかを実験します。</p>
+<section id="エージェントへの指示プロンプト例" class="level4" data-number="12.5.3.1">
+<h4 data-number="12.5.3.1" class="anchored" data-anchor-id="エージェントへの指示プロンプト例"><span class="header-section-number">12.5.3.1</span> エージェントへの指示（プロンプト例）</h4>
+<p>Antigravity のチャット欄に、<code>ball_catch_game.py</code> と <code>ball_catch_env.py</code> があるフォルダを開いた状態で次のように指示します。</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>プロンプト入力例
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>前回作成した <code>ball_catch_env.py</code>（<code>BallCatchEnv</code>）に Actor-Critic（PPO）アルゴリズムを接続して AI プレーヤーを訓練し、「報酬設計（Reward Shaping）」の改善前後で学習スピードとテスト成績を比較するプログラム <code>ball_catch_train.py</code> を作成してください（追加ライブラリ不要の NumPy のみで実装してください）。</p>
+<p>【比較する3つのエージェント（訓練は各 80 エピソード）】</p>
+<ol type="1">
+<li>ランダム方策（前回のベースライン）</li>
+<li>初回訓練（元の報酬のみ：キャッチ <code>+1.0</code> / ミス <code>-1.0</code>、途中はすべて <code>0.0</code>）</li>
+<li>報酬改善後（Reward Shaping あり）：元の環境クラスは壊さずにラッパーで包み、パッド中央の正規化X座標がボールの正規化X座標に近づいた差分だけ微小プラス・離れた差分だけ微小マイナス（係数 <code>0.8</code>）を与える誘導報酬を追加する（キャッチまたはミスで新しいボールが出現したフレームでは基準距離をリセットし、報酬ハッキングが起きないようにする）。</li>
+</ol>
+<p>【出力と実演】</p>
+<ul>
+<li>10エピソードごとの平均キャッチ数の推移をグラフ <code>ball_catch_train_result.png</code> に保存・表示する。</li>
+<li>学習完了後、誘導報酬を含めない「元のゲームルール」で各エージェントを 100 エピソードずつ公平にテストし、元の平均総報酬・平均キャッチ数（10個満点）・クリア率を表形式で表示する。</li>
+<li>最後に <code>render_mode="human"</code> で報酬改善後の学習済み AI のプレイを Pygame ウィンドウで 2 エピソード実演する。</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="生成されたプログラムのダウンロードと実行結果" class="level4" data-number="12.5.3.2">
+<h4 data-number="12.5.3.2" class="anchored" data-anchor-id="生成されたプログラムのダウンロードと実行結果"><span class="header-section-number">12.5.3.2</span> 生成されたプログラムのダウンロードと実行結果</h4>
+<p>上記のプロンプトによって作成された訓練・比較プログラムは、以下からダウンロードできます。第10回の <a href="ball_catch_game.py" download="ball_catch_game.py"><code>ball_catch_game.py</code></a>・第11回の <a href="ball_catch_env.py" download="ball_catch_env.py"><code>ball_catch_env.py</code></a> と同じフォルダに保存して実行してください。</p>
+<ul>
+<li>📥 <strong><a href="ball_catch_train.py" download="ball_catch_train.py"><code>ball_catch_train.py</code> をダウンロードする</a></strong></li>
+</ul>
+<p>ターミナルで <code>python ball_catch_train.py</code>（macOS は <code>python3 ball_catch_train.py</code>）を実行すると、数秒で訓練とテスト評価が完了し、以下のような結果が表示されます：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a>======================================================================</span>
+<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a>  テスト評価結果 (100 エピソード / 元のゲームルールで公平比較)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-label="3"></a>======================================================================</span>
+<span id="cb4-4"><a href="#cb4-4" aria-label="4"></a>エージェント                                元の平均総報酬        平均キャッチ数       クリア率</span>
+<span id="cb4-5"><a href="#cb4-5" aria-label="5"></a>----------------------------------------------------------------------</span>
+<span id="cb4-6"><a href="#cb4-6" aria-label="6"></a>① ランダム方策 (第11回ベースライン)             -2.04        0.96 / 10 個       0.0%</span>
+<span id="cb4-7"><a href="#cb4-7" aria-label="7"></a>② 初回訓練 (元の報酬のみ・80回)                +4.95        7.38 / 10 個      36.0%</span>
+<span id="cb4-8"><a href="#cb4-8" aria-label="8"></a>③ 報酬改善後 (Reward Shaping・80回)        +9.85       10.00 / 10 個     100.0%</span>
+<span id="cb4-9"><a href="#cb4-9" aria-label="9"></a>----------------------------------------------------------------------</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>また、訓練中の平均キャッチ数（上限10個）の成長曲線は以下のようになります：</p>
+<svg viewbox="0 0 740 375" width="100%" height="375" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">斜めボールキャッチ AI の訓練比較：元の疎報酬 vs 報酬設計の改善（Reward Shaping）</text>
+
+  <!-- Plot Area Background (x: 75..715 for ep 0..80, y: 52..322 where y=322 is 0 and y=62 is 10) -->
+  <rect x="75" y="48" width="640" height="274" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"></rect>
+
+  <!-- Horizontal Grid Lines (26px per 1 catch) -->
+  <line x1="75" y1="270" x2="715" y2="270" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="75" y1="218" x2="715" y2="218" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="75" y1="166" x2="715" y2="166" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="75" y1="114" x2="715" y2="114" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="75" y1="62" x2="715" y2="62" stroke="#047857" stroke-width="1.6" stroke-dasharray="6,4"></line>
+
+  <!-- Vertical Grid Lines (every 10 eps = 80px) -->
+  <line x1="155" y1="48" x2="155" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="235" y1="48" x2="235" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="315" y1="48" x2="315" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="395" y1="48" x2="395" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="475" y1="48" x2="475" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="555" y1="48" x2="555" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+  <line x1="635" y1="48" x2="635" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"></line>
+
+  <!-- Y Axis Labels -->
+  <text x="67" y="326" text-anchor="end" font-size="10.5" fill="#475569">0</text>
+  <text x="67" y="274" text-anchor="end" font-size="10.5" fill="#475569">2</text>
+  <text x="67" y="222" text-anchor="end" font-size="10.5" fill="#475569">4</text>
+  <text x="67" y="170" text-anchor="end" font-size="10.5" fill="#475569">6</text>
+  <text x="67" y="118" text-anchor="end" font-size="10.5" fill="#475569">8</text>
+  <text x="67" y="66" text-anchor="end" font-size="10.5" font-weight="bold" fill="#047857">10</text>
+  <text x="24" y="185" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155" transform="rotate(-90 24,185)">直近 10 回の平均キャッチ数（上限 10 個）</text>
+
+  <!-- X Axis Labels -->
+  <text x="75" y="340" text-anchor="middle" font-size="10.5" fill="#475569">0</text>
+  <text x="155" y="340" text-anchor="middle" font-size="10.5" fill="#475569">10</text>
+  <text x="235" y="340" text-anchor="middle" font-size="10.5" fill="#475569">20</text>
+  <text x="315" y="340" text-anchor="middle" font-size="10.5" fill="#475569">30</text>
+  <text x="395" y="340" text-anchor="middle" font-size="10.5" fill="#475569">40</text>
+  <text x="475" y="340" text-anchor="middle" font-size="10.5" fill="#475569">50</text>
+  <text x="555" y="340" text-anchor="middle" font-size="10.5" fill="#475569">60</text>
+  <text x="635" y="340" text-anchor="middle" font-size="10.5" fill="#475569">70</text>
+  <text x="715" y="340" text-anchor="middle" font-size="10.5" fill="#475569">80</text>
+  <text x="395" y="362" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155">学習エピソード数</text>
+
+  <!-- Baseline 1: Random Policy (0.96 -> y=297) -->
+  <line x1="75" y1="297" x2="715" y2="297" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,3"></line>
+
+  <!-- Curve 2: Initial Sparse Reward ([1.2, 0.5, 1.0, 1.4, 1.3, 1.3, 2.2, 4.8]) -->
+  <polyline fill="none" stroke="#ea580c" stroke-width="2.5" points="155,291 235,309 315,296 395,286 475,288 555,288 635,265 715,197"></polyline>
+  <g fill="#ea580c">
+    <rect x="152" y="288" width="6" height="6"></rect><rect x="232" y="306" width="6" height="6"></rect>
+    <rect x="312" y="293" width="6" height="6"></rect><rect x="392" y="283" width="6" height="6"></rect>
+    <rect x="472" y="285" width="6" height="6"></rect><rect x="552" y="285" width="6" height="6"></rect>
+    <rect x="632" y="262" width="6" height="6"></rect><rect x="712" y="194" width="6" height="6"></rect>
+  </g>
+
+  <!-- Curve 3: Improved Reward Shaping ([1.5, 1.7, 2.8, 4.4, 6.3, 7.9, 9.0, 10.0]) -->
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.9" points="155,283 235,278 315,249 395,208 475,158 555,117 635,88 715,62"></polyline>
+  <g fill="#2563eb">
+    <circle cx="155" cy="283" r="4"></circle><circle cx="235" cy="278" r="4"></circle>
+    <circle cx="315" cy="249" r="4"></circle><circle cx="395" cy="208" r="4"></circle>
+    <circle cx="475" cy="158" r="4"></circle><circle cx="555" cy="117" r="4"></circle>
+    <circle cx="635" cy="88" r="4"></circle><circle cx="715" cy="62" r="4"></circle>
+  </g>
+
+  <!-- Legend Box (Top-Left open region) -->
+  <rect x="88" y="74" width="368" height="86" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" opacity="0.96"></rect>
+  <line x1="100" y1="90" x2="128" y2="90" stroke="#2563eb" stroke-width="3"></line>
+  <circle cx="114" cy="90" r="3.5" fill="#2563eb"></circle>
+  <text x="136" y="94" font-size="9.8" font-weight="bold" fill="#1d4ed8">③ 報酬改善後（Reward Shaping / クリア率 100.0%）</text>
+  <line x1="100" y1="110" x2="128" y2="110" stroke="#ea580c" stroke-width="2.4"></line>
+  <rect x="111" y="107" width="6" height="6" fill="#ea580c"></rect>
+  <text x="136" y="114" font-size="9.8" font-weight="bold" fill="#c2410c">② 初回訓練（元の報酬のみ / クリア率 36.0%）</text>
+  <line x1="100" y1="130" x2="128" y2="130" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,3"></line>
+  <text x="136" y="134" font-size="9.8" fill="#b91c1c">① ランダム方策ベースライン（平均 0.96 個・クリア率 0%）</text>
+  <line x1="100" y1="148" x2="128" y2="148" stroke="#047857" stroke-width="1.5" stroke-dasharray="5,3"></line>
+  <text x="136" y="151" font-size="9.3" fill="#047857">ゲームクリア（10 個キャッチ満点）</text>
+</svg>
+<p>結果を見ると、元の報酬のみの <strong>② 初回訓練</strong> では最初の60エピソード近くまでランダム方策と変わらない約1個前後に停滞し、80エピソード時点のテストクリア率も <strong>36.0%</strong> にとどまっています。これに対し、「ボールの横位置に近づいたら微小プラス・離れたら微小マイナス」という誘導報酬を加えた <strong>③ 報酬改善後</strong> は、序盤から着実にボールを追いかける動きを身につけ、同じ80エピソードで<strong>テスト100回すべて10個連続キャッチ（クリア率 100.0%）</strong>を達成しています。</p>
+<p>自分のミニプロジェクトでも、この例を参考にして自分のゲーム環境でAIを訓練し、動きを観察しながら報酬設計や状態の改善に挑戦してみましょう！</p>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">ノート</span>練習問題 12-02：自作ゲームAIの初回訓練と改善の記録
+<span class="screen-reader-only">ノート</span>練習問題 12-03：自作ゲームAIの初回訓練と報酬設計の改善の記録
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>あなたの自作ゲーム環境でAIを訓練したとき、最初の設定では学習曲線やAIの動きはどうなりましたか？ランダム方策（前回のベースライン）と比べて平均報酬は上がりましたか？</li>
-<li>AIをさらに賢く動かすために、報酬の配分や状態の項目、学習エピソード数などをどのように変更（改善）しましたか？また、変更前後でAIの振る舞いがどう変わったかを記録しておきましょう（次回の分析・考察で使います）。</li>
+<li>あなたの自作ゲーム環境でAIを訓練したとき、最初の設定では学習曲線やAIの動きはどうなりましたか？ランダム方策（前回のベースライン）と比べて平均報酬やクリア率は上がりましたか？</li>
+<li>AIをさらに賢く動かすために、報酬の配分（誘導報酬の追加やペナルティの調整など）や状態の項目、学習エピソード数をどのように変更（改善）しましたか？また、変更前後でAIの振る舞いとテスト成績がどう変わったかを記録しておきましょう（次回の分析・考察で使います）。</li>
 </ol>
 </div>
 </div>
 <hr>
 </section>
 </section>
+</section>
 <section id="まとめ" class="level2" data-number="12.6">
 <h2 data-number="12.6" class="anchored" data-anchor-id="まとめ"><span class="header-section-number">12.6</span> まとめ</h2>
 <ul>
-<li><strong>方策勾配法（Policy Gradient）</strong>: 価値関数（Q値）を経由せず、状態から各行動を選ぶ確率（方策）を直接ニューラルネットワークで出力し、高い報酬が得られた行動の確率を高めるように学習する手法。</li>
-<li><strong>Actor-Critic と PPO</strong>: 行動を選ぶ「Actor（方策）」と、その良さを採点する「Critic（価値関数）」を組み合わせることで、安定かつ高速に学習を進める現代の標準的な深層強化学習手法。</li>
-<li><strong>報酬設計（Reward Shaping）の重要性</strong>: AIは「与えられた報酬の合計」だけを忠実に最大化する。AIの実際のプレイを観察し、疎報酬の解消やペナルティのバランス調整を繰り返すことが賢いAIを育てる鍵となる。</li>
+<li><strong>方策勾配法（Policy Gradient）</strong>: 価値関数（Q値）を経由せず、状態から各行動を選ぶ確率 <span class="math inline">\(\pi(a \mid s)\)</span> を直接ニューラルネットワークで出力し、高い収益が得られた行動の確率を高めるように学習する手法。</li>
+<li><strong>Actor-Critic と PPO</strong>: 行動を選ぶ「Actor（方策ネット）」と、1ステップごとに見込みとの差を採点する「Critic（価値ネット）」を組み合わせ、さらに1回の更新での急激な確率変化をクリッピングで防ぐことで、複雑な物理制御（<code>LunarLander-v3</code> など）も安定かつ高速に学習できる現代の標準手法。</li>
+<li><strong>報酬設計（Reward Shaping）の重要性</strong>: AIは与えられた報酬の合計だけを忠実に最大化する。疎報酬による停滞や報酬ハッキング（抜け穴）を診断し、「目標に近づいた差分だけプラスを与える」といった誘導報酬を設計・検証することが賢いAIを育てる鍵となる。</li>
 </ul>
 
 
@@ -970,105 +1584,697 @@ window.Quarto = {
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">ソースコード</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu"># 方策勾配法とAIプレーヤーの訓練</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-label="3"></a><span class="fu">## 本章のねらい</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-label="4"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-label="5"></a>前章で学んだ DQN（および Q-learning）は、まず「各行動の価値（Q値）」を計算し、その中から一番価値が高い行動を選ぶという**「価値ベース（Value-based）」**の手法でした。</span>
-<span id="cb1-6"><a href="#cb1-6" aria-label="6"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-label="7"></a>本章の前半では、もう1つの大きな柱である**「方策ベース（Policy-based）」**の手法――すなわち、Q値を計算する代わりに**「どの行動を何%の確率で選ぶか（方策 $\pi$）」そのものをニューラルネットワークで直接学習する「方策勾配法（Policy Gradient）」**と、現代の強化学習で最も広く使われている **Actor-Critic / PPO** の考え方を学びます。</span>
-<span id="cb1-8"><a href="#cb1-8" aria-label="8"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-label="9"></a>後半の**ミニプロジェクト(3)**では、前回完成させた自作ゲームの Gymnasium 環境に強化学習アルゴリズムを接続してAIプレーヤーの訓練を開始し、**報酬設計（Reward Shaping）の工夫**によってAIをより賢く育てる試行錯誤を行います。</span>
-<span id="cb1-10"><a href="#cb1-10" aria-label="10"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-label="11"></a>---</span>
-<span id="cb1-12"><a href="#cb1-12" aria-label="12"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-label="13"></a><span class="fu">## 「価値ベース」と「方策ベース」の違い</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-label="14"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-label="15"></a>これまで学んできた強化学習アルゴリズムと、本章で学ぶアルゴリズムの違いを整理しましょう。</span>
-<span id="cb1-16"><a href="#cb1-16" aria-label="16"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-label="17"></a><span class="ss">1. </span>**価値ベース（Value-based）：Q-learning、DQN**</span>
-<span id="cb1-18"><a href="#cb1-18" aria-label="18"></a><span class="ss">   - </span>**考え方**：まず各行動の「見込み点数（Q値）」を予測し、「点数が一番高い行動」を選ぶ（例：左のQ値が <span class="in">`12.5`</span>、右のQ値が <span class="in">`45.0`</span> だから、右を100%選ぶ）。</span>
-<span id="cb1-19"><a href="#cb1-19" aria-label="19"></a><span class="ss">   - </span>**弱点**：</span>
-<span id="cb1-20"><a href="#cb1-20" aria-label="20"></a><span class="ss">     - </span>じゃんけんや駆け引きのあるゲームのように「あえて30%と70%の確率で行動を混ぜる（確率的方策）」ことができない。</span>
-<span id="cb1-21"><a href="#cb1-21" aria-label="21"></a><span class="ss">     - </span>車のハンドル角度（$-30^\circ \sim +30^\circ$ の任意の小数）やロボットのモーター出力のように、**行動自体が連続値**である場合、「すべての行動のQ値を並べて最大値を探す」ことができない。</span>
-<span id="cb1-22"><a href="#cb1-22" aria-label="22"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-label="23"></a><span class="ss">2. </span>**方策ベース（Policy-based）：方策勾配法（Policy Gradient）**</span>
-<span id="cb1-24"><a href="#cb1-24" aria-label="24"></a><span class="ss">   - </span>**考え方**：Q値を計算せず、ニューラルネットワークに状態 $s$ を入力したら、**各行動を選ぶ確率（例：`[左を選ぶ確率 15%, 右を選ぶ確率 85%]`）を直接出力させる**。</span>
-<span id="cb1-25"><a href="#cb1-25" aria-label="25"></a></span>
-<span id="cb1-26"><a href="#cb1-26" aria-label="26"></a>---</span>
-<span id="cb1-27"><a href="#cb1-27" aria-label="27"></a></span>
-<span id="cb1-28"><a href="#cb1-28" aria-label="28"></a><span class="fu">## 方策勾配法（Policy Gradient）の直感的な仕組み</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-label="29"></a></span>
-<span id="cb1-30"><a href="#cb1-30" aria-label="30"></a>方策勾配法がどのようにして行動の確率を調整していくのか、そのアイデアは驚くほどシンプルです。</span>
-<span id="cb1-31"><a href="#cb1-31" aria-label="31"></a></span>
-<span id="cb1-32"><a href="#cb1-32" aria-label="32"></a><span class="ss">1. </span>まず現在のネットワークが出力する確率に従って、実際にゲームをプレイしてみます。</span>
-<span id="cb1-33"><a href="#cb1-33" aria-label="33"></a><span class="ss">2. </span>**「結果として高い報酬（良い収益）が得られたとき」**は、そのとき選んだ行動の**選択確率が次回から少し上がるように**ネットワークを調整します。</span>
-<span id="cb1-34"><a href="#cb1-34" aria-label="34"></a><span class="ss">3. </span>**「結果として低い報酬（悪い収益）しか得られなかったとき」**は、そのとき選んだ行動の**選択確率が次回から少し下がるように**ネットワークを調整します。</span>
-<span id="cb1-35"><a href="#cb1-35" aria-label="35"></a></span>
-<span id="cb1-36"><a href="#cb1-36" aria-label="36"></a>これを繰り返すことで、良い結果につながる行動の確率がどんどん高まり、最終的には最適な行動をほぼ100%（あるいは状況に応じた最適な確率配分で）選べるようになります。</span>
-<span id="cb1-37"><a href="#cb1-37" aria-label="37"></a></span>
-<span id="cb1-38"><a href="#cb1-38" aria-label="38"></a><span class="fu">### 現代の主流：Actor-Critic（アクター・クリティック）と PPO</span></span>
-<span id="cb1-39"><a href="#cb1-39" aria-label="39"></a></span>
-<span id="cb1-40"><a href="#cb1-40" aria-label="40"></a>純粋な方策勾配法（REINFORCEなど）は、モンテカルロ法と同じく「エピソードが最後まで終わらないと結果が分からず、運による結果のばらつきが大きい」という弱点がありました。</span>
-<span id="cb1-41"><a href="#cb1-41" aria-label="41"></a></span>
-<span id="cb1-42"><a href="#cb1-42" aria-label="42"></a>そこで現代の強化学習では、これまで学んだ2つのアプローチを合体させた **Actor-Critic（アクター・クリティック）** という仕組みが標準として使われています：</span>
-<span id="cb1-43"><a href="#cb1-43" aria-label="43"></a></span>
-<span id="cb1-44"><a href="#cb1-44" aria-label="44"></a><span class="ss">- </span>**Actor（俳優＝方策ネットワーク）**：方策勾配法によって「どの行動を選ぶか（確率）」を決めて演技する役。</span>
-<span id="cb1-45"><a href="#cb1-45" aria-label="45"></a><span class="ss">- </span>**Critic（批評家＝価値ネットワーク）**：価値関数（$V(s)$ や $Q(s, a)$）を使って、「いまの Actor の行動は、平均的な見込みと比べてどれだけ良かったか／悪かったか」を1ステップごとにその場で採点・批評する役。</span>
-<span id="cb1-46"><a href="#cb1-46" aria-label="46"></a></span>
-<span id="cb1-47"><a href="#cb1-47" aria-label="47"></a>この Actor-Critic をさらに安定させて使いやすくした代表的なアルゴリズムが **PPO（Proximal Policy Optimization：近接方策最適化）** です（OpenAI が開発し、ロボット制御からゲームのAI、さらには ChatGPT の調整に至るまで、現在の強化学習で最もよく使われている手法の1つです）。</span>
-<span id="cb1-48"><a href="#cb1-48" aria-label="48"></a></span>
-<span id="cb1-49"><a href="#cb1-49" aria-label="49"></a>::: {.callout-note icon=false}</span>
-<span id="cb1-50"><a href="#cb1-50" aria-label="50"></a><span class="fu">### 練習問題 12-01：DQN と方策勾配法・Actor-Critic の比較</span></span>
-<span id="cb1-51"><a href="#cb1-51" aria-label="51"></a><span class="ss">1. </span>ニューラルネットワークに状態を入力したとき、「DQN」が出力するものと、「方策勾配法」が出力するものは、それぞれ何ですか？</span>
-<span id="cb1-52"><a href="#cb1-52" aria-label="52"></a><span class="ss">2. </span>Actor-Critic において、「Actor（俳優）」と「Critic（批評家）」はそれぞれどのような役割を分担していますか？</span>
-<span id="cb1-53"><a href="#cb1-53" aria-label="53"></a>:::</span>
-<span id="cb1-54"><a href="#cb1-54" aria-label="54"></a></span>
-<span id="cb1-55"><a href="#cb1-55" aria-label="55"></a>---</span>
-<span id="cb1-56"><a href="#cb1-56" aria-label="56"></a></span>
-<span id="cb1-57"><a href="#cb1-57" aria-label="57"></a><span class="fu">## vibe coding：方策勾配法（または PPO）で Cart Pole を学習する</span></span>
-<span id="cb1-58"><a href="#cb1-58" aria-label="58"></a></span>
-<span id="cb1-59"><a href="#cb1-59" aria-label="59"></a>**vibe coding** によって、<span class="in">`CartPole-v1`</span> を方策勾配法（または Stable-Baselines3 の <span class="in">`PPO`</span>）で学習させるプログラムを作成し、行動の選択確率がどのように学習されるかを確認しましょう。</span>
-<span id="cb1-60"><a href="#cb1-60" aria-label="60"></a></span>
-<span id="cb1-61"><a href="#cb1-61" aria-label="61"></a>---</span>
-<span id="cb1-62"><a href="#cb1-62" aria-label="62"></a></span>
-<span id="cb1-63"><a href="#cb1-63" aria-label="63"></a><span class="fu">## ミニプロジェクト(3)：自作ゲームでのAI訓練と報酬設計の改善</span></span>
-<span id="cb1-64"><a href="#cb1-64" aria-label="64"></a></span>
-<span id="cb1-65"><a href="#cb1-65" aria-label="65"></a>後半では、いよいよ前回作成したあなたの自作ゲーム環境（<span class="in">`gymnasium.Env`</span>）に強化学習アルゴリズムを適用し、AIプレーヤーを訓練します！</span>
-<span id="cb1-66"><a href="#cb1-66" aria-label="66"></a></span>
-<span id="cb1-67"><a href="#cb1-67" aria-label="67"></a><span class="fu">### ステップ1：自分のゲームに合ったアルゴリズムを選んで初回訓練を行う</span></span>
-<span id="cb1-68"><a href="#cb1-68" aria-label="68"></a></span>
-<span id="cb1-69"><a href="#cb1-69" aria-label="69"></a>あなたのゲームの「状態」と「行動」の性質に合わせて、以下のいずれかの手法を選んで Antigravity に訓練プログラムを作成してもらいます：</span>
-<span id="cb1-70"><a href="#cb1-70" aria-label="70"></a></span>
-<span id="cb1-71"><a href="#cb1-71" aria-label="71"></a><span class="ss">- </span>**マス目（離散状態）で状態数が少ない（数百通り以下）ゲーム**：</span>
-<span id="cb1-72"><a href="#cb1-72" aria-label="72"></a><span class="ss">  - </span>**表形式 Q-learning**（シンプルで学習の中身＝Qテーブルがそのまま見える）</span>
-<span id="cb1-73"><a href="#cb1-73" aria-label="73"></a><span class="ss">- </span>**座標や速度などの連続状態、または状態数が多いゲーム**：</span>
-<span id="cb1-74"><a href="#cb1-74" aria-label="74"></a><span class="ss">  - </span>**DQN** または **PPO（Actor-Critic）**（ニューラルネットワークで滑らかに学習できる。<span class="in">`stable-baselines3`</span> ライブラリを使うと数行のコードで強力な DQN や PPO を呼び出すことができます）</span>
-<span id="cb1-75"><a href="#cb1-75" aria-label="75"></a></span>
-<span id="cb1-76"><a href="#cb1-76" aria-label="76"></a><span class="fu">### ステップ2：AIの振る舞いを観察し、「報酬設計（Reward Shaping）」を改善する</span></span>
-<span id="cb1-77"><a href="#cb1-77" aria-label="77"></a></span>
-<span id="cb1-78"><a href="#cb1-78" aria-label="78"></a>最初の訓練を実行して学習曲線やAIのプレイ画面を見ると、たいていの場合、AIは人間が予想もしなかった「おかしな行動」をとります。これはプログラムのバグではなく、**「人間が設定した報酬のルールに抜け穴がある」**ために起こる強化学習ならではの現象です。</span>
-<span id="cb1-79"><a href="#cb1-79" aria-label="79"></a></span>
-<span id="cb1-80"><a href="#cb1-80" aria-label="80"></a><span class="pp">|</span> AIによく起きる問題症状 <span class="pp">|</span> 原因の診断 <span class="pp">|</span> 改善の処方箋（Reward Shaping 等） <span class="pp">|</span></span>
-<span id="cb1-81"><a href="#cb1-81" aria-label="81"></a><span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">|</span></span>
-<span id="cb1-82"><a href="#cb1-82" aria-label="82"></a><span class="pp">|</span> **何百回学習しても報酬がまったく上がらない** | ゴールや得点の条件が厳しすぎて、ランダム探索では一度もプラス報酬に届いていない（**疎報酬問題**）。 <span class="pp">|</span> ゴールに近づいたときや、生き残っているステップごとに小さなプラス報酬（誘導用のヒント）を追加する。 <span class="pp">|</span></span>
-<span id="cb1-83"><a href="#cb1-83" aria-label="83"></a><span class="pp">|</span> **ゴールに向かわず、安全な場所でずっとウロウロし続ける** <span class="pp">|</span> 移動コストがない一方、罠や敵に当たるペナルティが大きすぎて「何もしないのが一番得」と学習している。 <span class="pp">|</span> 1ステップごとにわずかなマイナス報酬（時間コスト）を入れるか、生存報酬がゴール報酬を超えないように調整する。 <span class="pp">|</span></span>
-<span id="cb1-84"><a href="#cb1-84" aria-label="84"></a><span class="pp">|</span> **スタート直後にわざと罠や壁に突っ込んで即死する** <span class="pp">|</span> 1ステップごとのマイナス報酬が重すぎて、「長生きしてマイナスを積み重ねるより、すぐ死んだ方がマシ」と判断している。 <span class="pp">|</span> 1ステップごとのマイナスを小さくする、またはゲームオーバー時のペナルティを十分に大きくする。 <span class="pp">|</span></span>
-<span id="cb1-85"><a href="#cb1-85" aria-label="85"></a><span class="pp">|</span> **敵や弾が来ているのに全く避けられない** <span class="pp">|</span> そもそも <span class="in">`observation`</span>（状態）の中に「敵や弾の座標・速度」が含まれておらず、AIから敵が見えていない。 <span class="pp">|</span> 状態（<span class="in">`_get_obs()`</span>）に敵の相対位置や距離などの必要な情報を追加する。 <span class="pp">|</span></span>
-<span id="cb1-86"><a href="#cb1-86" aria-label="86"></a></span>
-<span id="cb1-87"><a href="#cb1-87" aria-label="87"></a>::: {.callout-note icon=false}</span>
-<span id="cb1-88"><a href="#cb1-88" aria-label="88"></a><span class="fu">### 練習問題 12-02：自作ゲームAIの初回訓練と改善の記録</span></span>
-<span id="cb1-89"><a href="#cb1-89" aria-label="89"></a><span class="ss">1. </span>あなたの自作ゲーム環境でAIを訓練したとき、最初の設定では学習曲線やAIの動きはどうなりましたか？ランダム方策（前回のベースライン）と比べて平均報酬は上がりましたか？</span>
-<span id="cb1-90"><a href="#cb1-90" aria-label="90"></a><span class="ss">2. </span>AIをさらに賢く動かすために、報酬の配分や状態の項目、学習エピソード数などをどのように変更（改善）しましたか？また、変更前後でAIの振る舞いがどう変わったかを記録しておきましょう（次回の分析・考察で使います）。</span>
-<span id="cb1-91"><a href="#cb1-91" aria-label="91"></a>:::</span>
-<span id="cb1-92"><a href="#cb1-92" aria-label="92"></a></span>
-<span id="cb1-93"><a href="#cb1-93" aria-label="93"></a>---</span>
-<span id="cb1-94"><a href="#cb1-94" aria-label="94"></a></span>
-<span id="cb1-95"><a href="#cb1-95" aria-label="95"></a><span class="fu">## まとめ</span></span>
-<span id="cb1-96"><a href="#cb1-96" aria-label="96"></a></span>
-<span id="cb1-97"><a href="#cb1-97" aria-label="97"></a><span class="ss">- </span>**方策勾配法（Policy Gradient）**: 価値関数（Q値）を経由せず、状態から各行動を選ぶ確率（方策）を直接ニューラルネットワークで出力し、高い報酬が得られた行動の確率を高めるように学習する手法。</span>
-<span id="cb1-98"><a href="#cb1-98" aria-label="98"></a><span class="ss">- </span>**Actor-Critic と PPO**: 行動を選ぶ「Actor（方策）」と、その良さを採点する「Critic（価値関数）」を組み合わせることで、安定かつ高速に学習を進める現代の標準的な深層強化学習手法。</span>
-<span id="cb1-99"><a href="#cb1-99" aria-label="99"></a><span class="ss">- </span>**報酬設計（Reward Shaping）の重要性**: AIは「与えられた報酬の合計」だけを忠実に最大化する。AIの実際のプレイを観察し、疎報酬の解消やペナルティのバランス調整を繰り返すことが賢いAIを育てる鍵となる。</span></code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-label="1"></a><span class="fu"># 方策勾配法とAIプレーヤーの訓練</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-label="2"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-label="3"></a><span class="fu">## 本章のねらい</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-label="4"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-label="5"></a>前章で学んだ DQN（および Q-learning）は、まず「各行動の価値（Q値）」を計算し、その中から一番価値が高い行動を選ぶという**「価値ベース（Value-based）」**の手法でした。</span>
+<span id="cb5-6"><a href="#cb5-6" aria-label="6"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-label="7"></a>本章の前半では、もう1つの大きな柱である**「方策ベース（Policy-based）」**の手法――すなわち、Q値を計算する代わりに**「どの行動を何%の確率で選ぶか（方策 $\pi$）」そのものをニューラルネットワークで直接学習する「方策勾配法（Policy Gradient）」**と、現代の強化学習で最も広く使われている **Actor-Critic / PPO** の考え方を学びます。そのうえで、Gymnasium の代表的な物理制御ゲームである **`"LunarLander-v3"`（月面着陸船の制御）** を題材として、実験プログラムをダウンロードして実行し、純粋な方策勾配法と Actor-Critic（PPO）の学習の違いを体験します。</span>
+<span id="cb5-8"><a href="#cb5-8" aria-label="8"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-label="9"></a>後半の**ミニプロジェクト(3)**では、前回完成させた自作ゲームの Gymnasium 環境に強化学習アルゴリズムを接続してAIプレーヤーの訓練を開始し、**報酬設計（Reward Shaping）の工夫**によってAIをより賢く育てる試行錯誤を行います。</span>
+<span id="cb5-10"><a href="#cb5-10" aria-label="10"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-label="11"></a>---</span>
+<span id="cb5-12"><a href="#cb5-12" aria-label="12"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-label="13"></a><span class="fu">## 「価値ベース」と「方策ベース」の違い</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-label="14"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-label="15"></a>これまで学んできた強化学習アルゴリズムと、本章で学ぶアルゴリズムの違いを整理しましょう。</span>
+<span id="cb5-16"><a href="#cb5-16" aria-label="16"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-label="17"></a><span class="ss">1. </span>**価値ベース（Value-based）：Q-learning、DQN**</span>
+<span id="cb5-18"><a href="#cb5-18" aria-label="18"></a><span class="ss">   - </span>**考え方**：まず各行動の「見込み点数（Q値）」を予測し、「点数が一番高い行動」を1つ選ぶ（例：メインエンジン噴射のQ値が <span class="in">`+42.5`</span> で最大だから、それを100%選ぶ）。</span>
+<span id="cb5-19"><a href="#cb5-19" aria-label="19"></a><span class="ss">   - </span>**弱点**：</span>
+<span id="cb5-20"><a href="#cb5-20" aria-label="20"></a><span class="ss">     - </span>じゃんけんや駆け引きのあるゲームのように「あえて30%と70%の確率で行動を混ぜる（確率的方策）」ことができない。</span>
+<span id="cb5-21"><a href="#cb5-21" aria-label="21"></a><span class="ss">     - </span>車のハンドル角度（$-30^\circ \sim +30^\circ$ の任意の小数）やロボットのモーター出力のように、**行動自体が連続値**である場合、「すべての行動のQ値を並べて最大値を探す」ことができない。</span>
+<span id="cb5-22"><a href="#cb5-22" aria-label="22"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-label="23"></a><span class="ss">2. </span>**方策ベース（Policy-based）：方策勾配法（Policy Gradient）**</span>
+<span id="cb5-24"><a href="#cb5-24" aria-label="24"></a><span class="ss">   - </span>**考え方**：Q値を計算せず、ニューラルネットワークに状態 $s$ を入力したら、**各行動を選ぶ確率 $\pi(a \mid s)$（例：`[何もしない 6%, 左噴射 10%, メイン噴射 78%, 右噴射 6%]`）を直接出力させる**。</span>
+<span id="cb5-25"><a href="#cb5-25" aria-label="25"></a></span>
+<span id="cb5-26"><a href="#cb5-26" aria-label="26"></a><span class="in">```{=html}</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-label="27"></a><span class="in">&lt;svg viewBox="0 0 740 420" width="100%" height="420" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-label="28"></a><span class="in">  &lt;defs&gt;</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-label="29"></a><span class="in">    &lt;marker id="pg-arrow-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-label="30"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c" /&gt;</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-label="31"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-label="32"></a><span class="in">    &lt;marker id="pg-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-label="33"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" /&gt;</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-label="34"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-label="35"></a><span class="in">    &lt;marker id="pg-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-label="36"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" /&gt;</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-label="37"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-label="38"></a><span class="in">  &lt;/defs&gt;</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-label="39"></a></span>
+<span id="cb5-40"><a href="#cb5-40" aria-label="40"></a><span class="in">  &lt;text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;【価値ベース（DQN）と方策ベース（方策勾配法）の違い】月面着陸船における行動決定の比較&lt;/text&gt;</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-label="41"></a></span>
+<span id="cb5-42"><a href="#cb5-42" aria-label="42"></a><span class="in">  &lt;!-- ==================== Top Panel: Value-based (DQN) ==================== --&gt;</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-label="43"></a><span class="in">  &lt;rect x="18" y="42" width="704" height="170" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.6"/&gt;</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-label="44"></a><span class="in">  &lt;rect x="18" y="42" width="704" height="26" rx="8" fill="#fed7aa"/&gt;</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-label="45"></a><span class="in">  &lt;rect x="18" y="60" width="704" height="8" fill="#fed7aa"/&gt;</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-label="46"></a><span class="in">  &lt;text x="32" y="60" font-size="12" font-weight="bold" fill="#9a3412"&gt;① 価値ベース（DQN / Q-learning）：まず「見込み点数（Q値）」を予測して最大値を選ぶ&lt;/text&gt;</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-label="47"></a></span>
+<span id="cb5-48"><a href="#cb5-48" aria-label="48"></a><span class="in">  &lt;!-- State Input --&gt;</span></span>
+<span id="cb5-49"><a href="#cb5-49" aria-label="49"></a><span class="in">  &lt;rect x="30" y="82" width="145" height="92" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/&gt;</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-label="50"></a><span class="in">  &lt;text x="102" y="100" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155"&gt;現在の状態 s（8次元）&lt;/text&gt;</span></span>
+<span id="cb5-51"><a href="#cb5-51" aria-label="51"></a><span class="in">  &lt;line x1="40" y1="106" x2="165" y2="106" stroke="#e2e8f0" stroke-width="1"/&gt;</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-label="52"></a><span class="in">  &lt;text x="42" y="122" font-size="9.2" fill="#0f172a"&gt;座標 (x, y) = (0.05, 0.42)&lt;/text&gt;</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-label="53"></a><span class="in">  &lt;text x="42" y="137" font-size="9.2" fill="#0f172a"&gt;速度 (vx, vy) = (-0.1, -0.8)&lt;/text&gt;</span></span>
+<span id="cb5-54"><a href="#cb5-54" aria-label="54"></a><span class="in">  &lt;text x="42" y="152" font-size="9.2" fill="#0f172a"&gt;角度 θ, 角速度 ω&lt;/text&gt;</span></span>
+<span id="cb5-55"><a href="#cb5-55" aria-label="55"></a><span class="in">  &lt;text x="42" y="167" font-size="9.2" fill="#0f172a"&gt;左右の脚の接地 (0, 0)&lt;/text&gt;</span></span>
+<span id="cb5-56"><a href="#cb5-56" aria-label="56"></a></span>
+<span id="cb5-57"><a href="#cb5-57" aria-label="57"></a><span class="in">  &lt;line x1="175" y1="128" x2="206" y2="128" stroke="#ea580c" stroke-width="2.2" marker-end="url(#pg-arrow-orange)"/&gt;</span></span>
+<span id="cb5-58"><a href="#cb5-58" aria-label="58"></a></span>
+<span id="cb5-59"><a href="#cb5-59" aria-label="59"></a><span class="in">  &lt;!-- Q-Network --&gt;</span></span>
+<span id="cb5-60"><a href="#cb5-60" aria-label="60"></a><span class="in">  &lt;rect x="212" y="88" width="148" height="80" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/&gt;</span></span>
+<span id="cb5-61"><a href="#cb5-61" aria-label="61"></a><span class="in">  &lt;text x="286" y="112" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412"&gt;Q ネットワーク&lt;/text&gt;</span></span>
+<span id="cb5-62"><a href="#cb5-62" aria-label="62"></a><span class="in">  &lt;text x="286" y="131" text-anchor="middle" font-size="9.2" fill="#7c2d12"&gt;各行動の将来の収益の&lt;/text&gt;</span></span>
+<span id="cb5-63"><a href="#cb5-63" aria-label="63"></a><span class="in">  &lt;text x="286" y="146" text-anchor="middle" font-size="9.2" fill="#7c2d12"&gt;予測値 Q(s, a) を計算&lt;/text&gt;</span></span>
+<span id="cb5-64"><a href="#cb5-64" aria-label="64"></a></span>
+<span id="cb5-65"><a href="#cb5-65" aria-label="65"></a><span class="in">  &lt;line x1="360" y1="128" x2="391" y2="128" stroke="#ea580c" stroke-width="2.2" marker-end="url(#pg-arrow-orange)"/&gt;</span></span>
+<span id="cb5-66"><a href="#cb5-66" aria-label="66"></a></span>
+<span id="cb5-67"><a href="#cb5-67" aria-label="67"></a><span class="in">  &lt;!-- Q-Values Output --&gt;</span></span>
+<span id="cb5-68"><a href="#cb5-68" aria-label="68"></a><span class="in">  &lt;rect x="397" y="78" width="166" height="100" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.6"/&gt;</span></span>
+<span id="cb5-69"><a href="#cb5-69" aria-label="69"></a><span class="in">  &lt;text x="480" y="95" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#9a3412"&gt;出力：各行動の Q値（点数）&lt;/text&gt;</span></span>
+<span id="cb5-70"><a href="#cb5-70" aria-label="70"></a><span class="in">  &lt;text x="410" y="113" font-size="9.3" fill="#475569"&gt;0: 何もしない　 +12.4 点&lt;/text&gt;</span></span>
+<span id="cb5-71"><a href="#cb5-71" aria-label="71"></a><span class="in">  &lt;text x="410" y="129" font-size="9.3" fill="#475569"&gt;1: 左エンジン　  +8.1 点&lt;/text&gt;</span></span>
+<span id="cb5-72"><a href="#cb5-72" aria-label="72"></a><span class="in">  &lt;rect x="405" y="135" width="150" height="18" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/&gt;</span></span>
+<span id="cb5-73"><a href="#cb5-73" aria-label="73"></a><span class="in">  &lt;text x="410" y="148" font-size="9.5" font-weight="bold" fill="#b45309"&gt;2: メイン噴射　 +42.5 点 ★&lt;/text&gt;</span></span>
+<span id="cb5-74"><a href="#cb5-74" aria-label="74"></a><span class="in">  &lt;text x="410" y="166" font-size="9.3" fill="#475569"&gt;3: 右エンジン　  +5.0 点&lt;/text&gt;</span></span>
+<span id="cb5-75"><a href="#cb5-75" aria-label="75"></a></span>
+<span id="cb5-76"><a href="#cb5-76" aria-label="76"></a><span class="in">  &lt;line x1="563" y1="128" x2="592" y2="128" stroke="#ea580c" stroke-width="2.2" marker-end="url(#pg-arrow-orange)"/&gt;</span></span>
+<span id="cb5-77"><a href="#cb5-77" aria-label="77"></a></span>
+<span id="cb5-78"><a href="#cb5-78" aria-label="78"></a><span class="in">  &lt;!-- Action Selection --&gt;</span></span>
+<span id="cb5-79"><a href="#cb5-79" aria-label="79"></a><span class="in">  &lt;rect x="598" y="86" width="112" height="84" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/&gt;</span></span>
+<span id="cb5-80"><a href="#cb5-80" aria-label="80"></a><span class="in">  &lt;text x="654" y="107" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#9a3412"&gt;最大値を1つ選ぶ&lt;/text&gt;</span></span>
+<span id="cb5-81"><a href="#cb5-81" aria-label="81"></a><span class="in">  &lt;text x="654" y="127" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#c2410c"&gt;行動 2 を選択&lt;/text&gt;</span></span>
+<span id="cb5-82"><a href="#cb5-82" aria-label="82"></a><span class="in">  &lt;text x="654" y="145" text-anchor="middle" font-size="8.6" fill="#7c2d12"&gt;※探索には別途&lt;/text&gt;</span></span>
+<span id="cb5-83"><a href="#cb5-83" aria-label="83"></a><span class="in">  &lt;text x="654" y="158" text-anchor="middle" font-size="8.6" fill="#7c2d12"&gt;ε-greedy 法が必要&lt;/text&gt;</span></span>
+<span id="cb5-84"><a href="#cb5-84" aria-label="84"></a></span>
+<span id="cb5-85"><a href="#cb5-85" aria-label="85"></a><span class="in">  &lt;text x="370" y="200" text-anchor="middle" font-size="9.3" fill="#b91c1c"&gt;弱点：確率的に行動を混ぜる戦略が作れず、ハンドル角度などの「連続値の行動」では最大値を探せない&lt;/text&gt;</span></span>
+<span id="cb5-86"><a href="#cb5-86" aria-label="86"></a></span>
+<span id="cb5-87"><a href="#cb5-87" aria-label="87"></a><span class="in">  &lt;!-- ==================== Bottom Panel: Policy-based (Policy Gradient) ==================== --&gt;</span></span>
+<span id="cb5-88"><a href="#cb5-88" aria-label="88"></a><span class="in">  &lt;rect x="18" y="226" width="704" height="180" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/&gt;</span></span>
+<span id="cb5-89"><a href="#cb5-89" aria-label="89"></a><span class="in">  &lt;rect x="18" y="226" width="704" height="26" rx="8" fill="#bfdbfe"/&gt;</span></span>
+<span id="cb5-90"><a href="#cb5-90" aria-label="90"></a><span class="in">  &lt;rect x="18" y="244" width="704" height="8" fill="#bfdbfe"/&gt;</span></span>
+<span id="cb5-91"><a href="#cb5-91" aria-label="91"></a><span class="in">  &lt;text x="32" y="244" font-size="12" font-weight="bold" fill="#1e3a8a"&gt;② 方策ベース（方策勾配法 / Actor）：Q値を使わず「各行動を選ぶ確率 π(a|s)」を直接出力する&lt;/text&gt;</span></span>
+<span id="cb5-92"><a href="#cb5-92" aria-label="92"></a></span>
+<span id="cb5-93"><a href="#cb5-93" aria-label="93"></a><span class="in">  &lt;!-- State Input --&gt;</span></span>
+<span id="cb5-94"><a href="#cb5-94" aria-label="94"></a><span class="in">  &lt;rect x="30" y="268" width="145" height="92" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/&gt;</span></span>
+<span id="cb5-95"><a href="#cb5-95" aria-label="95"></a><span class="in">  &lt;text x="102" y="286" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e40af"&gt;現在の状態 s（8次元）&lt;/text&gt;</span></span>
+<span id="cb5-96"><a href="#cb5-96" aria-label="96"></a><span class="in">  &lt;line x1="40" y1="292" x2="165" y2="292" stroke="#dbeafe" stroke-width="1"/&gt;</span></span>
+<span id="cb5-97"><a href="#cb5-97" aria-label="97"></a><span class="in">  &lt;text x="42" y="308" font-size="9.2" fill="#0f172a"&gt;座標 (x, y) = (0.05, 0.42)&lt;/text&gt;</span></span>
+<span id="cb5-98"><a href="#cb5-98" aria-label="98"></a><span class="in">  &lt;text x="42" y="323" font-size="9.2" fill="#0f172a"&gt;速度 (vx, vy) = (-0.1, -0.8)&lt;/text&gt;</span></span>
+<span id="cb5-99"><a href="#cb5-99" aria-label="99"></a><span class="in">  &lt;text x="42" y="338" font-size="9.2" fill="#0f172a"&gt;角度 θ, 角速度 ω&lt;/text&gt;</span></span>
+<span id="cb5-100"><a href="#cb5-100" aria-label="100"></a><span class="in">  &lt;text x="42" y="353" font-size="9.2" fill="#0f172a"&gt;左右の脚の接地 (0, 0)&lt;/text&gt;</span></span>
+<span id="cb5-101"><a href="#cb5-101" aria-label="101"></a></span>
+<span id="cb5-102"><a href="#cb5-102" aria-label="102"></a><span class="in">  &lt;line x1="175" y1="314" x2="206" y2="314" stroke="#2563eb" stroke-width="2.2" marker-end="url(#pg-arrow-blue)"/&gt;</span></span>
+<span id="cb5-103"><a href="#cb5-103" aria-label="103"></a></span>
+<span id="cb5-104"><a href="#cb5-104" aria-label="104"></a><span class="in">  &lt;!-- Policy Network --&gt;</span></span>
+<span id="cb5-105"><a href="#cb5-105" aria-label="105"></a><span class="in">  &lt;rect x="212" y="274" width="148" height="80" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/&gt;</span></span>
+<span id="cb5-106"><a href="#cb5-106" aria-label="106"></a><span class="in">  &lt;text x="286" y="296" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e40af"&gt;方策ネットワーク&lt;/text&gt;</span></span>
+<span id="cb5-107"><a href="#cb5-107" aria-label="107"></a><span class="in">  &lt;text x="286" y="313" text-anchor="middle" font-size="9.2" fill="#1e3a8a"&gt;（Actor）&lt;/text&gt;</span></span>
+<span id="cb5-108"><a href="#cb5-108" aria-label="108"></a><span class="in">  &lt;text x="286" y="331" text-anchor="middle" font-size="9" fill="#334155"&gt;出力層で合計 100% の&lt;/text&gt;</span></span>
+<span id="cb5-109"><a href="#cb5-109" aria-label="109"></a><span class="in">  &lt;text x="286" y="344" text-anchor="middle" font-size="9" fill="#334155"&gt;確率（Softmax）に変換&lt;/text&gt;</span></span>
+<span id="cb5-110"><a href="#cb5-110" aria-label="110"></a></span>
+<span id="cb5-111"><a href="#cb5-111" aria-label="111"></a><span class="in">  &lt;line x1="360" y1="314" x2="391" y2="314" stroke="#2563eb" stroke-width="2.2" marker-end="url(#pg-arrow-blue)"/&gt;</span></span>
+<span id="cb5-112"><a href="#cb5-112" aria-label="112"></a></span>
+<span id="cb5-113"><a href="#cb5-113" aria-label="113"></a><span class="in">  &lt;!-- Probabilities Output --&gt;</span></span>
+<span id="cb5-114"><a href="#cb5-114" aria-label="114"></a><span class="in">  &lt;rect x="397" y="264" width="166" height="100" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/&gt;</span></span>
+<span id="cb5-115"><a href="#cb5-115" aria-label="115"></a><span class="in">  &lt;text x="480" y="281" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#15803d"&gt;出力：選択確率 π(a|s)&lt;/text&gt;</span></span>
+<span id="cb5-116"><a href="#cb5-116" aria-label="116"></a><span class="in">  &lt;text x="407" y="299" font-size="9.1" fill="#475569"&gt;0: なし　　   6%&lt;/text&gt;</span></span>
+<span id="cb5-117"><a href="#cb5-117" aria-label="117"></a><span class="in">  &lt;rect x="492" y="290" width="60" height="9" rx="2" fill="#e2e8f0"/&gt;&lt;rect x="492" y="290" width="5" height="9" rx="2" fill="#94a3b8"/&gt;</span></span>
+<span id="cb5-118"><a href="#cb5-118" aria-label="118"></a><span class="in">  &lt;text x="407" y="316" font-size="9.1" fill="#475569"&gt;1: 左噴射　  10%&lt;/text&gt;</span></span>
+<span id="cb5-119"><a href="#cb5-119" aria-label="119"></a><span class="in">  &lt;rect x="492" y="307" width="60" height="9" rx="2" fill="#e2e8f0"/&gt;&lt;rect x="492" y="307" width="8" height="9" rx="2" fill="#f97316"/&gt;</span></span>
+<span id="cb5-120"><a href="#cb5-120" aria-label="120"></a><span class="in">  &lt;text x="407" y="334" font-size="9.3" font-weight="bold" fill="#15803d"&gt;2: メイン　  78%&lt;/text&gt;</span></span>
+<span id="cb5-121"><a href="#cb5-121" aria-label="121"></a><span class="in">  &lt;rect x="492" y="325" width="60" height="9" rx="2" fill="#e2e8f0"/&gt;&lt;rect x="492" y="325" width="47" height="9" rx="2" fill="#2563eb"/&gt;</span></span>
+<span id="cb5-122"><a href="#cb5-122" aria-label="122"></a><span class="in">  &lt;text x="407" y="352" font-size="9.1" fill="#475569"&gt;3: 右噴射　   6%&lt;/text&gt;</span></span>
+<span id="cb5-123"><a href="#cb5-123" aria-label="123"></a><span class="in">  &lt;rect x="492" y="343" width="60" height="9" rx="2" fill="#e2e8f0"/&gt;&lt;rect x="492" y="343" width="5" height="9" rx="2" fill="#a855f7"/&gt;</span></span>
+<span id="cb5-124"><a href="#cb5-124" aria-label="124"></a></span>
+<span id="cb5-125"><a href="#cb5-125" aria-label="125"></a><span class="in">  &lt;line x1="563" y1="314" x2="592" y2="314" stroke="#16a34a" stroke-width="2.2" marker-end="url(#pg-arrow-green)"/&gt;</span></span>
+<span id="cb5-126"><a href="#cb5-126" aria-label="126"></a></span>
+<span id="cb5-127"><a href="#cb5-127" aria-label="127"></a><span class="in">  &lt;!-- Probabilistic Sampling --&gt;</span></span>
+<span id="cb5-128"><a href="#cb5-128" aria-label="128"></a><span class="in">  &lt;rect x="598" y="272" width="112" height="84" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/&gt;</span></span>
+<span id="cb5-129"><a href="#cb5-129" aria-label="129"></a><span class="in">  &lt;text x="654" y="292" text-anchor="middle" font-size="9.6" font-weight="bold" fill="#15803d"&gt;確率に従って抽選&lt;/text&gt;</span></span>
+<span id="cb5-130"><a href="#cb5-130" aria-label="130"></a><span class="in">  &lt;text x="654" y="312" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#14532d"&gt;78%で行動2を選択&lt;/text&gt;</span></span>
+<span id="cb5-131"><a href="#cb5-131" aria-label="131"></a><span class="in">  &lt;text x="654" y="330" text-anchor="middle" font-size="8.6" fill="#166534"&gt;初期は均等(25%)で探索し&lt;/text&gt;</span></span>
+<span id="cb5-132"><a href="#cb5-132" aria-label="132"></a><span class="in">  &lt;text x="654" y="343" text-anchor="middle" font-size="8.6" fill="#166534"&gt;成長とともに確信度UP！&lt;/text&gt;</span></span>
+<span id="cb5-133"><a href="#cb5-133" aria-label="133"></a></span>
+<span id="cb5-134"><a href="#cb5-134" aria-label="134"></a><span class="in">  &lt;text x="370" y="392" text-anchor="middle" font-size="9.3" font-weight="bold" fill="#1d4ed8"&gt;✔ 探索から活用へ滑らかに移行でき、確率的な駆け引きや連続値制御（ロボット・自動運転）にもそのまま拡張可能！&lt;/text&gt;</span></span>
+<span id="cb5-135"><a href="#cb5-135" aria-label="135"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb5-136"><a href="#cb5-136" aria-label="136"></a><span class="in">```</span></span>
+<span id="cb5-137"><a href="#cb5-137" aria-label="137"></a></span>
+<span id="cb5-138"><a href="#cb5-138" aria-label="138"></a><span class="fu">### 「確率」を直接出力することのメリット</span></span>
+<span id="cb5-139"><a href="#cb5-139" aria-label="139"></a></span>
+<span id="cb5-140"><a href="#cb5-140" aria-label="140"></a>方策ベースのネットワークでは、学習が始まったばかりの頃は4つの行動の確率がほぼ <span class="in">`[25%, 25%, 25%, 25%]`</span> と均等に出力されるため、$\varepsilon$-greedy 法のような仕組みを別途作らなくても**自然にいろいろな行動を試す「探索」**が行われます。そして学習が進むにつれて、自信のある場面では `[1%, 1%, 97%, 1%]` のように確率が絞り込まれ、**自然に「活用」へと滑らかに移行**していきます。</span>
+<span id="cb5-141"><a href="#cb5-141" aria-label="141"></a></span>
+<span id="cb5-142"><a href="#cb5-142" aria-label="142"></a>---</span>
+<span id="cb5-143"><a href="#cb5-143" aria-label="143"></a></span>
+<span id="cb5-144"><a href="#cb5-144" aria-label="144"></a><span class="fu">## 方策勾配法と Actor-Critic（PPO）の直感的な仕組み</span></span>
+<span id="cb5-145"><a href="#cb5-145" aria-label="145"></a></span>
+<span id="cb5-146"><a href="#cb5-146" aria-label="146"></a><span class="fu">### 純粋な方策勾配法（REINFORCE）の基本アイデアと弱点</span></span>
+<span id="cb5-147"><a href="#cb5-147" aria-label="147"></a></span>
+<span id="cb5-148"><a href="#cb5-148" aria-label="148"></a>方策勾配法がどのようにして行動の確率を調整していくのか、最も基本的な手法である **REINFORCE** のアイデアは驚くほどシンプルです。</span>
+<span id="cb5-149"><a href="#cb5-149" aria-label="149"></a></span>
+<span id="cb5-150"><a href="#cb5-150" aria-label="150"></a><span class="ss">1. </span>まず現在のネットワークが出力する確率に従って、エピソード終了までゲームをプレイしてみます。</span>
+<span id="cb5-151"><a href="#cb5-151" aria-label="151"></a><span class="ss">2. </span>**「結果として高い収益が得られたとき」**は、そのエピソードで選んだ行動の**選択確率が次回から少し上がるように**ネットワークの重みを調整します。</span>
+<span id="cb5-152"><a href="#cb5-152" aria-label="152"></a><span class="ss">3. </span>**「結果として低い収益しか得られなかったとき」**は、そのエピソードで選んだ行動の**選択確率が次回から少し下がるように**ネットワークの重みを調整します。</span>
+<span id="cb5-153"><a href="#cb5-153" aria-label="153"></a></span>
+<span id="cb5-154"><a href="#cb5-154" aria-label="154"></a>しかし、この純粋な方策勾配法には、第10回の Cart Pole で見た**「モンテカルロ法」とまったく同じ弱点**があります。エピソードが最後まで終わらないと結果が分からないうえ、「途中までは完璧な姿勢で降下していたのに、着地直前の1ミスで墜落して $-100$ 点を食らった」という場合、**途中の素晴らしかった行動まですべてまとめて「悪い結果だった」として確率が引き下げられてしまう**のです。このように運や最後のミスによる結果のばらつき（分散）が大きいため、ステップ数の長い制御問題では学習が非常に遅く不安定になります。</span>
+<span id="cb5-155"><a href="#cb5-155" aria-label="155"></a></span>
+<span id="cb5-156"><a href="#cb5-156" aria-label="156"></a><span class="fu">### 現代の主流：Actor-Critic（アクター・クリティック）と PPO</span></span>
+<span id="cb5-157"><a href="#cb5-157" aria-label="157"></a></span>
+<span id="cb5-158"><a href="#cb5-158" aria-label="158"></a>そこで現代の強化学習では、「方策ベース」と「価値ベース」の2つのアプローチを合体させて弱点を補い合う **Actor-Critic（アクター・クリティック）** という仕組みが標準として使われています。</span>
+<span id="cb5-159"><a href="#cb5-159" aria-label="159"></a></span>
+<span id="cb5-160"><a href="#cb5-160" aria-label="160"></a><span class="ss">- </span>**Actor（俳優＝方策ネットワーク）**：状態 $s$ を見て、「どの行動を何%の確率で選ぶか $\pi(a \mid s)$」を決めて実際にプレイ（演技）する役。</span>
+<span id="cb5-161"><a href="#cb5-161" aria-label="161"></a><span class="ss">- </span>**Critic（批評家＝価値ネットワーク）**：状態価値関数 $V(s)$ を予測し、「いまの Actor の1手は、普段の平均的な見込み $V(s)$ と比べて**どれだけ予想以上に良かったか／悪かったか（アドバンテージ）**」を**1ステップごとにその場で採点・批評**する役。</span>
+<span id="cb5-162"><a href="#cb5-162" aria-label="162"></a></span>
+<span id="cb5-163"><a href="#cb5-163" aria-label="163"></a><span class="in">```{=html}</span></span>
+<span id="cb5-164"><a href="#cb5-164" aria-label="164"></a><span class="in">&lt;svg viewBox="0 0 740 295" width="100%" height="295" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb5-165"><a href="#cb5-165" aria-label="165"></a><span class="in">  &lt;defs&gt;</span></span>
+<span id="cb5-166"><a href="#cb5-166" aria-label="166"></a><span class="in">    &lt;marker id="ac-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb5-167"><a href="#cb5-167" aria-label="167"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" /&gt;</span></span>
+<span id="cb5-168"><a href="#cb5-168" aria-label="168"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb5-169"><a href="#cb5-169" aria-label="169"></a><span class="in">    &lt;marker id="ac-arrow-purple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb5-170"><a href="#cb5-170" aria-label="170"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#7c3aed" /&gt;</span></span>
+<span id="cb5-171"><a href="#cb5-171" aria-label="171"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb5-172"><a href="#cb5-172" aria-label="172"></a><span class="in">    &lt;marker id="ac-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb5-173"><a href="#cb5-173" aria-label="173"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" /&gt;</span></span>
+<span id="cb5-174"><a href="#cb5-174" aria-label="174"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb5-175"><a href="#cb5-175" aria-label="175"></a><span class="in">    &lt;marker id="ac-arrow-slate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb5-176"><a href="#cb5-176" aria-label="176"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#475569" /&gt;</span></span>
+<span id="cb5-177"><a href="#cb5-177" aria-label="177"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb5-178"><a href="#cb5-178" aria-label="178"></a><span class="in">  &lt;/defs&gt;</span></span>
+<span id="cb5-179"><a href="#cb5-179" aria-label="179"></a></span>
+<span id="cb5-180"><a href="#cb5-180" aria-label="180"></a><span class="in">  &lt;text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;【Actor-Critic と PPO の仕組み】俳優（Actor）と批評家（Critic）の二人三脚による学習&lt;/text&gt;</span></span>
+<span id="cb5-181"><a href="#cb5-181" aria-label="181"></a></span>
+<span id="cb5-182"><a href="#cb5-182" aria-label="182"></a><span class="in">  &lt;!-- Environment Box --&gt;</span></span>
+<span id="cb5-183"><a href="#cb5-183" aria-label="183"></a><span class="in">  &lt;rect x="28" y="96" width="154" height="118" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/&gt;</span></span>
+<span id="cb5-184"><a href="#cb5-184" aria-label="184"></a><span class="in">  &lt;rect x="28" y="96" width="154" height="28" rx="8" fill="#334155"/&gt;</span></span>
+<span id="cb5-185"><a href="#cb5-185" aria-label="185"></a><span class="in">  &lt;rect x="28" y="116" width="154" height="8" fill="#334155"/&gt;</span></span>
+<span id="cb5-186"><a href="#cb5-186" aria-label="186"></a><span class="in">  &lt;text x="105" y="115" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#ffffff"&gt;ゲーム環境&lt;/text&gt;</span></span>
+<span id="cb5-187"><a href="#cb5-187" aria-label="187"></a><span class="in">  &lt;text x="105" y="142" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e293b"&gt;LunarLander-v3 等&lt;/text&gt;</span></span>
+<span id="cb5-188"><a href="#cb5-188" aria-label="188"></a><span class="in">  &lt;text x="105" y="164" text-anchor="middle" font-size="9.2" fill="#475569"&gt;行動 a を受け取り&lt;/text&gt;</span></span>
+<span id="cb5-189"><a href="#cb5-189" aria-label="189"></a><span class="in">  &lt;text x="105" y="180" text-anchor="middle" font-size="9.2" fill="#475569"&gt;次状態 s' と直後の報酬 r&lt;/text&gt;</span></span>
+<span id="cb5-190"><a href="#cb5-190" aria-label="190"></a><span class="in">  &lt;text x="105" y="196" text-anchor="middle" font-size="9.2" fill="#475569"&gt;を1歩ごとに返す&lt;/text&gt;</span></span>
+<span id="cb5-191"><a href="#cb5-191" aria-label="191"></a></span>
+<span id="cb5-192"><a href="#cb5-192" aria-label="192"></a><span class="in">  &lt;!-- State s to Actor &amp; Critic --&gt;</span></span>
+<span id="cb5-193"><a href="#cb5-193" aria-label="193"></a><span class="in">  &lt;path d="M 182,126 L 266,86" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ac-arrow-slate)"/&gt;</span></span>
+<span id="cb5-194"><a href="#cb5-194" aria-label="194"></a><span class="in">  &lt;path d="M 182,176 L 266,210" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ac-arrow-slate)"/&gt;</span></span>
+<span id="cb5-195"><a href="#cb5-195" aria-label="195"></a><span class="in">  &lt;text x="220" y="94" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155"&gt;状態 s&lt;/text&gt;</span></span>
+<span id="cb5-196"><a href="#cb5-196" aria-label="196"></a><span class="in">  &lt;text x="222" y="212" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155"&gt;s, s', 報酬 r&lt;/text&gt;</span></span>
+<span id="cb5-197"><a href="#cb5-197" aria-label="197"></a></span>
+<span id="cb5-198"><a href="#cb5-198" aria-label="198"></a><span class="in">  &lt;!-- Actor Box --&gt;</span></span>
+<span id="cb5-199"><a href="#cb5-199" aria-label="199"></a><span class="in">  &lt;rect x="274" y="48" width="212" height="84" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/&gt;</span></span>
+<span id="cb5-200"><a href="#cb5-200" aria-label="200"></a><span class="in">  &lt;text x="380" y="69" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1d4ed8"&gt;Actor（俳優：方策ネット）&lt;/text&gt;</span></span>
+<span id="cb5-201"><a href="#cb5-201" aria-label="201"></a><span class="in">  &lt;text x="380" y="88" text-anchor="middle" font-size="9.6" fill="#1e3a8a"&gt;各行動を選ぶ確率 π(a|s) を出力し&lt;/text&gt;</span></span>
+<span id="cb5-202"><a href="#cb5-202" aria-label="202"></a><span class="in">  &lt;text x="380" y="104" text-anchor="middle" font-size="9.6" fill="#1e3a8a"&gt;実際にゲームをプレイする&lt;/text&gt;</span></span>
+<span id="cb5-203"><a href="#cb5-203" aria-label="203"></a><span class="in">  &lt;text x="380" y="121" text-anchor="middle" font-size="9" font-weight="bold" fill="#2563eb"&gt;出力例：[ 6%, 10%, 78%, 6% ]&lt;/text&gt;</span></span>
+<span id="cb5-204"><a href="#cb5-204" aria-label="204"></a></span>
+<span id="cb5-205"><a href="#cb5-205" aria-label="205"></a><span class="in">  &lt;!-- Action Arrow back to Env --&gt;</span></span>
+<span id="cb5-206"><a href="#cb5-206" aria-label="206"></a><span class="in">  &lt;path d="M 274,64 Q 175,38 108,89" fill="none" stroke="#2563eb" stroke-width="2.3" marker-end="url(#ac-arrow-blue)"/&gt;</span></span>
+<span id="cb5-207"><a href="#cb5-207" aria-label="207"></a><span class="in">  &lt;rect x="145" y="42" width="96" height="20" rx="4" fill="#dbeafe" stroke="#60a5fa" stroke-width="1"/&gt;</span></span>
+<span id="cb5-208"><a href="#cb5-208" aria-label="208"></a><span class="in">  &lt;text x="193" y="56" text-anchor="middle" font-size="9.3" font-weight="bold" fill="#1d4ed8"&gt;選んだ行動 a&lt;/text&gt;</span></span>
+<span id="cb5-209"><a href="#cb5-209" aria-label="209"></a></span>
+<span id="cb5-210"><a href="#cb5-210" aria-label="210"></a><span class="in">  &lt;!-- Critic Box --&gt;</span></span>
+<span id="cb5-211"><a href="#cb5-211" aria-label="211"></a><span class="in">  &lt;rect x="274" y="176" width="212" height="86" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/&gt;</span></span>
+<span id="cb5-212"><a href="#cb5-212" aria-label="212"></a><span class="in">  &lt;text x="380" y="197" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#6d28d9"&gt;Critic（批評家：価値ネット）&lt;/text&gt;</span></span>
+<span id="cb5-213"><a href="#cb5-213" aria-label="213"></a><span class="in">  &lt;text x="380" y="216" text-anchor="middle" font-size="9.6" fill="#4c1d95"&gt;状態価値 V(s) を予測し、1歩ごとに&lt;/text&gt;</span></span>
+<span id="cb5-214"><a href="#cb5-214" aria-label="214"></a><span class="in">  &lt;text x="380" y="232" text-anchor="middle" font-size="9.6" fill="#4c1d95"&gt;「見込みより良かったか？」を採点&lt;/text&gt;</span></span>
+<span id="cb5-215"><a href="#cb5-215" aria-label="215"></a><span class="in">  &lt;text x="380" y="250" text-anchor="middle" font-size="9" font-weight="bold" fill="#7c3aed"&gt;採点値（アドバンテージ）：r + γV(s') - V(s)&lt;/text&gt;</span></span>
+<span id="cb5-216"><a href="#cb5-216" aria-label="216"></a></span>
+<span id="cb5-217"><a href="#cb5-217" aria-label="217"></a><span class="in">  &lt;!-- Critic Feedback + PPO Clip Box --&gt;</span></span>
+<span id="cb5-218"><a href="#cb5-218" aria-label="218"></a><span class="in">  &lt;path d="M 486,218 L 526,218 L 526,184" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#ac-arrow-purple)"/&gt;</span></span>
+<span id="cb5-219"><a href="#cb5-219" aria-label="219"></a><span class="in">  &lt;rect x="506" y="80" width="212" height="100" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/&gt;</span></span>
+<span id="cb5-220"><a href="#cb5-220" aria-label="220"></a><span class="in">  &lt;text x="612" y="101" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d"&gt;PPO の安定化ブレーキ&lt;/text&gt;</span></span>
+<span id="cb5-221"><a href="#cb5-221" aria-label="221"></a><span class="in">  &lt;text x="612" y="119" text-anchor="middle" font-size="9.3" fill="#14532d"&gt;・採点がプラス → 確率を上げる&lt;/text&gt;</span></span>
+<span id="cb5-222"><a href="#cb5-222" aria-label="222"></a><span class="in">  &lt;text x="612" y="135" text-anchor="middle" font-size="9.3" fill="#14532d"&gt;・採点がマイナス → 確率を下げる&lt;/text&gt;</span></span>
+<span id="cb5-223"><a href="#cb5-223" aria-label="223"></a><span class="in">  &lt;rect x="518" y="144" width="188" height="26" rx="4" fill="#dcfce7" stroke="#4ade80" stroke-width="1"/&gt;</span></span>
+<span id="cb5-224"><a href="#cb5-224" aria-label="224"></a><span class="in">  &lt;text x="612" y="161" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#15803d"&gt;★ 1回の変化幅を ±20% 以内に制限！&lt;/text&gt;</span></span>
+<span id="cb5-225"><a href="#cb5-225" aria-label="225"></a></span>
+<span id="cb5-226"><a href="#cb5-226" aria-label="226"></a><span class="in">  &lt;path d="M 526,80 L 526,68 L 493,68" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#ac-arrow-green)"/&gt;</span></span>
+<span id="cb5-227"><a href="#cb5-227" aria-label="227"></a></span>
+<span id="cb5-228"><a href="#cb5-228" aria-label="228"></a><span class="in">  &lt;text x="370" y="282" text-anchor="middle" font-size="9.5" fill="#475569"&gt;Critic が1歩ごとに素早く的確な採点を行い、PPO のクリッピングが「1回の学習で操縦が壊れる事故」を防ぎます。&lt;/text&gt;</span></span>
+<span id="cb5-229"><a href="#cb5-229" aria-label="229"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb5-230"><a href="#cb5-230" aria-label="230"></a><span class="in">```</span></span>
+<span id="cb5-231"><a href="#cb5-231" aria-label="231"></a></span>
+<span id="cb5-232"><a href="#cb5-232" aria-label="232"></a>さらに、この Actor-Critic を飛躍的に安定させて使いやすくした代表的なアルゴリズムが **PPO（Proximal Policy Optimization：近接方策最適化）** です。</span>
+<span id="cb5-233"><a href="#cb5-233" aria-label="233"></a></span>
+<span id="cb5-234"><a href="#cb5-234" aria-label="234"></a>方策ネットワークの学習では、「たまたま大きな報酬が出たからといって、**1回の更新で行動確率を急激に変えすぎる（例：25%だった行動を一気に99%に変える）と、それまで身につけた操縦バランスが一瞬で崩壊して二度と立ち直れなくなる**」という事故がよく起きます。そこで PPO は、更新前と更新後の確率の比が一定の範囲（標準では $0.8 \sim 1.2$ 倍、すなわち **$\pm 20\%$ 以内**）を超えないように**変化幅にブレーキ（クリッピング）をかける**工夫を導入しました。このシンプルかつ強力な安定化によって、PPO はロボット制御からゲームAI、さらには ChatGPT などの大規模言語モデルの調整（RLHF）に至るまで、現代の強化学習で最も広く使われる手法となっています。</span>
+<span id="cb5-235"><a href="#cb5-235" aria-label="235"></a></span>
+<span id="cb5-236"><a href="#cb5-236" aria-label="236"></a>::: {.callout-note icon=false}</span>
+<span id="cb5-237"><a href="#cb5-237" aria-label="237"></a><span class="fu">### 練習問題 12-01：DQN と方策勾配法・Actor-Critic（PPO）の比較</span></span>
+<span id="cb5-238"><a href="#cb5-238" aria-label="238"></a><span class="ss">1. </span>ニューラルネットワークに状態を入力したとき、「DQN」が出力するものと、「方策勾配法」が出力するものは、それぞれ何ですか？</span>
+<span id="cb5-239"><a href="#cb5-239" aria-label="239"></a><span class="ss">2. </span>Actor-Critic において、「Actor（俳優）」と「Critic（批評家）」はそれぞれどのような役割を分担していますか？また、PPO が1回の更新で確率の変化幅に制限（クリッピング）をかけているのはなぜですか？</span>
+<span id="cb5-240"><a href="#cb5-240" aria-label="240"></a>:::</span>
+<span id="cb5-241"><a href="#cb5-241" aria-label="241"></a></span>
+<span id="cb5-242"><a href="#cb5-242" aria-label="242"></a>---</span>
+<span id="cb5-243"><a href="#cb5-243" aria-label="243"></a></span>
+<span id="cb5-244"><a href="#cb5-244" aria-label="244"></a><span class="fu">## Lunar Lander 環境と方策勾配法・PPO の比較実験</span></span>
+<span id="cb5-245"><a href="#cb5-245" aria-label="245"></a></span>
+<span id="cb5-246"><a href="#cb5-246" aria-label="246"></a><span class="fu">### 月面着陸ゲーム `LunarLander-v3` の仕組み（状態・行動・報酬）</span></span>
+<span id="cb5-247"><a href="#cb5-247" aria-label="247"></a></span>
+<span id="cb5-248"><a href="#cb5-248" aria-label="248"></a>本章の前半では、Gymnasium に収録されている人気の物理制御ゲーム **`"LunarLander-v3"`（月面着陸船の制御）** を実験題材に使います。画面上部からランダムな初速で降下してくる宇宙船のエンジンを噴射し、月面中央の2本の黄色い旗の間（着陸パッド）に、船体を傾けず静かに着陸させる課題です。</span>
+<span id="cb5-249"><a href="#cb5-249" aria-label="249"></a></span>
+<span id="cb5-250"><a href="#cb5-250" aria-label="250"></a>前章までの <span class="in">`CartPole-v1`</span>（4状態・2行動・毎ステップ $+1$ 点）と比べて状態も行動も複雑になっており、さらに後半のミニプロジェクトのお手本にもなる**非常に巧みな「報酬設計（Reward Shaping）」**が組み込まれています。</span>
+<span id="cb5-251"><a href="#cb5-251" aria-label="251"></a></span>
+<span id="cb5-252"><a href="#cb5-252" aria-label="252"></a><span class="in">```{=html}</span></span>
+<span id="cb5-253"><a href="#cb5-253" aria-label="253"></a><span class="in">&lt;svg viewBox="0 0 740 330" width="100%" height="330" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb5-254"><a href="#cb5-254" aria-label="254"></a><span class="in">  &lt;text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;【LunarLander-v3 の環境設計】8次元の状態・4つのエンジン行動・お手本となる報酬設計&lt;/text&gt;</span></span>
+<span id="cb5-255"><a href="#cb5-255" aria-label="255"></a></span>
+<span id="cb5-256"><a href="#cb5-256" aria-label="256"></a><span class="in">  &lt;!-- Left: Visual Scene of Lunar Lander --&gt;</span></span>
+<span id="cb5-257"><a href="#cb5-257" aria-label="257"></a><span class="in">  &lt;rect x="22" y="44" width="256" height="242" rx="8" fill="#0f172a" stroke="#334155" stroke-width="2"/&gt;</span></span>
+<span id="cb5-258"><a href="#cb5-258" aria-label="258"></a><span class="in">  &lt;!-- Stars --&gt;</span></span>
+<span id="cb5-259"><a href="#cb5-259" aria-label="259"></a><span class="in">  &lt;circle cx="52" cy="68" r="1.3" fill="#e2e8f0"/&gt;&lt;circle cx="110" cy="60" r="1.1" fill="#94a3b8"/&gt;</span></span>
+<span id="cb5-260"><a href="#cb5-260" aria-label="260"></a><span class="in">  &lt;circle cx="212" cy="74" r="1.4" fill="#e2e8f0"/&gt;&lt;circle cx="248" cy="112" r="1.1" fill="#cbd5e1"/&gt;</span></span>
+<span id="cb5-261"><a href="#cb5-261" aria-label="261"></a><span class="in">  &lt;circle cx="66" cy="134" r="1.2" fill="#94a3b8"/&gt;</span></span>
+<span id="cb5-262"><a href="#cb5-262" aria-label="262"></a></span>
+<span id="cb5-263"><a href="#cb5-263" aria-label="263"></a><span class="in">  &lt;!-- Moon Terrain --&gt;</span></span>
+<span id="cb5-264"><a href="#cb5-264" aria-label="264"></a><span class="in">  &lt;polygon points="22,286 22,232 62,212 98,242 198,242 236,206 278,226 278,286" fill="#f1f5f9"/&gt;</span></span>
+<span id="cb5-265"><a href="#cb5-265" aria-label="265"></a><span class="in">  &lt;!-- Landing Pad Line &amp; Flags --&gt;</span></span>
+<span id="cb5-266"><a href="#cb5-266" aria-label="266"></a><span class="in">  &lt;line x1="106" y1="242" x2="190" y2="242" stroke="#4f46e5" stroke-width="3.5"/&gt;</span></span>
+<span id="cb5-267"><a href="#cb5-267" aria-label="267"></a><span class="in">  &lt;line x1="106" y1="242" x2="106" y2="202" stroke="#ffffff" stroke-width="2"/&gt;</span></span>
+<span id="cb5-268"><a href="#cb5-268" aria-label="268"></a><span class="in">  &lt;polygon points="106,202 106,212 126,207" fill="#eab308"/&gt;</span></span>
+<span id="cb5-269"><a href="#cb5-269" aria-label="269"></a><span class="in">  &lt;line x1="190" y1="242" x2="190" y2="202" stroke="#ffffff" stroke-width="2"/&gt;</span></span>
+<span id="cb5-270"><a href="#cb5-270" aria-label="270"></a><span class="in">  &lt;polygon points="190,202 190,212 210,207" fill="#eab308"/&gt;</span></span>
+<span id="cb5-271"><a href="#cb5-271" aria-label="271"></a><span class="in">  &lt;text x="148" y="264" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e293b"&gt;着陸パッド (0, 0)&lt;/text&gt;</span></span>
+<span id="cb5-272"><a href="#cb5-272" aria-label="272"></a></span>
+<span id="cb5-273"><a href="#cb5-273" aria-label="273"></a><span class="in">  &lt;!-- Lander (slightly tilted) --&gt;</span></span>
+<span id="cb5-274"><a href="#cb5-274" aria-label="274"></a><span class="in">  &lt;g transform="translate(148, 126) rotate(-10)"&gt;</span></span>
+<span id="cb5-275"><a href="#cb5-275" aria-label="275"></a><span class="in">    &lt;!-- Main Engine Flame --&gt;</span></span>
+<span id="cb5-276"><a href="#cb5-276" aria-label="276"></a><span class="in">    &lt;polygon points="-7,12 7,12 0,36" fill="#f97316" opacity="0.9"/&gt;</span></span>
+<span id="cb5-277"><a href="#cb5-277" aria-label="277"></a><span class="in">    &lt;polygon points="-4,12 4,12 0,25" fill="#fde047"/&gt;</span></span>
+<span id="cb5-278"><a href="#cb5-278" aria-label="278"></a><span class="in">    &lt;!-- Left Booster Flame --&gt;</span></span>
+<span id="cb5-279"><a href="#cb5-279" aria-label="279"></a><span class="in">    &lt;polygon points="-18,-6 -32,-2 -18,2" fill="#fb923c"/&gt;</span></span>
+<span id="cb5-280"><a href="#cb5-280" aria-label="280"></a><span class="in">    &lt;!-- Legs --&gt;</span></span>
+<span id="cb5-281"><a href="#cb5-281" aria-label="281"></a><span class="in">    &lt;line x1="-12" y1="8" x2="-22" y2="22" stroke="#818cf8" stroke-width="3.5"/&gt;</span></span>
+<span id="cb5-282"><a href="#cb5-282" aria-label="282"></a><span class="in">    &lt;line x1="-26" y1="22" x2="-18" y2="22" stroke="#818cf8" stroke-width="3.5"/&gt;</span></span>
+<span id="cb5-283"><a href="#cb5-283" aria-label="283"></a><span class="in">    &lt;line x1="12" y1="8" x2="22" y2="22" stroke="#818cf8" stroke-width="3.5"/&gt;</span></span>
+<span id="cb5-284"><a href="#cb5-284" aria-label="284"></a><span class="in">    &lt;line x1="18" y1="22" x2="26" y2="22" stroke="#818cf8" stroke-width="3.5"/&gt;</span></span>
+<span id="cb5-285"><a href="#cb5-285" aria-label="285"></a><span class="in">    &lt;!-- Body --&gt;</span></span>
+<span id="cb5-286"><a href="#cb5-286" aria-label="286"></a><span class="in">    &lt;polygon points="-14,-16 -18,0 -18,10 18,10 18,0 14,-16" fill="#8b5cf6" stroke="#4c1d95" stroke-width="1.8"/&gt;</span></span>
+<span id="cb5-287"><a href="#cb5-287" aria-label="287"></a><span class="in">  &lt;/g&gt;</span></span>
+<span id="cb5-288"><a href="#cb5-288" aria-label="288"></a></span>
+<span id="cb5-289"><a href="#cb5-289" aria-label="289"></a><span class="in">  &lt;!-- Annotations inside Scene --&gt;</span></span>
+<span id="cb5-290"><a href="#cb5-290" aria-label="290"></a><span class="in">  &lt;text x="148" y="88" text-anchor="middle" font-size="9.3" fill="#93c5fd"&gt;角度 θ・角速度 ω&lt;/text&gt;</span></span>
+<span id="cb5-291"><a href="#cb5-291" aria-label="291"></a><span class="in">  &lt;text x="82" y="128" text-anchor="end" font-size="9" fill="#fdba74"&gt;1: 左噴射&lt;/text&gt;</span></span>
+<span id="cb5-292"><a href="#cb5-292" aria-label="292"></a><span class="in">  &lt;text x="214" y="122" text-anchor="start" font-size="9" fill="#c084fc"&gt;3: 右噴射&lt;/text&gt;</span></span>
+<span id="cb5-293"><a href="#cb5-293" aria-label="293"></a><span class="in">  &lt;text x="154" y="180" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#fde047"&gt;2: メイン噴射&lt;/text&gt;</span></span>
+<span id="cb5-294"><a href="#cb5-294" aria-label="294"></a></span>
+<span id="cb5-295"><a href="#cb5-295" aria-label="295"></a><span class="in">  &lt;!-- Right Column Box 1: State &amp; Action --&gt;</span></span>
+<span id="cb5-296"><a href="#cb5-296" aria-label="296"></a><span class="in">  &lt;rect x="294" y="44" width="424" height="114" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/&gt;</span></span>
+<span id="cb5-297"><a href="#cb5-297" aria-label="297"></a><span class="in">  &lt;text x="308" y="64" font-size="11" font-weight="bold" fill="#1e3a8a"&gt;■ 状態（8次元の連続値）と 行動（4択の離散値）&lt;/text&gt;</span></span>
+<span id="cb5-298"><a href="#cb5-298" aria-label="298"></a><span class="in">  &lt;text x="308" y="83" font-size="9.5" fill="#334155"&gt;・&lt;tspan font-weight="bold"&gt;状態 s（8個）&lt;/tspan&gt;：パッドからの相対座標 (x, y)、速度 (vx, vy)、船体の角度 θ、&lt;/text&gt;</span></span>
+<span id="cb5-299"><a href="#cb5-299" aria-label="299"></a><span class="in">  &lt;text x="386" y="98" font-size="9.5" fill="#334155"&gt;角速度 ω、左脚の接地 (0/1)、右脚の接地 (0/1)&lt;/text&gt;</span></span>
+<span id="cb5-300"><a href="#cb5-300" aria-label="300"></a><span class="in">  &lt;line x1="308" y1="108" x2="704" y2="108" stroke="#e2e8f0" stroke-width="1"/&gt;</span></span>
+<span id="cb5-301"><a href="#cb5-301" aria-label="301"></a><span class="in">  &lt;text x="308" y="125" font-size="9.5" fill="#334155"&gt;・&lt;tspan font-weight="bold"&gt;行動 a（4択）&lt;/tspan&gt;：&lt;tspan font-weight="bold" fill="#475569"&gt;0: 何もしない&lt;/tspan&gt; ／ &lt;tspan font-weight="bold" fill="#ea580c"&gt;1: 左エンジン&lt;/tspan&gt; ／ &lt;tspan font-weight="bold" fill="#2563eb"&gt;2: メイン（下）噴射&lt;/tspan&gt; ／ &lt;tspan font-weight="bold" fill="#7c3aed"&gt;3: 右エンジン&lt;/tspan&gt;&lt;/text&gt;</span></span>
+<span id="cb5-302"><a href="#cb5-302" aria-label="302"></a><span class="in">  &lt;text x="308" y="144" font-size="9" fill="#64748b"&gt;※ 8個もの連続値があるため、仮に10区間ずつ離散化すると 10⁶×4 = 400万状態になりQテーブルでは困難！&lt;/text&gt;</span></span>
+<span id="cb5-303"><a href="#cb5-303" aria-label="303"></a></span>
+<span id="cb5-304"><a href="#cb5-304" aria-label="304"></a><span class="in">  &lt;!-- Right Column Box 2: Reward Design --&gt;</span></span>
+<span id="cb5-305"><a href="#cb5-305" aria-label="305"></a><span class="in">  &lt;rect x="294" y="168" width="424" height="118" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/&gt;</span></span>
+<span id="cb5-306"><a href="#cb5-306" aria-label="306"></a><span class="in">  &lt;text x="308" y="188" font-size="11" font-weight="bold" fill="#15803d"&gt;■ お手本となる3段構えの報酬設計（合計 +200 点以上でクリア水準）&lt;/text&gt;</span></span>
+<span id="cb5-307"><a href="#cb5-307" aria-label="307"></a><span class="in">  &lt;text x="308" y="208" font-size="9.5" fill="#14532d"&gt;① &lt;tspan font-weight="bold"&gt;最終結果の報酬&lt;/tspan&gt;：無事着陸して静止すれば &lt;tspan font-weight="bold" fill="#15803d"&gt;+100 点&lt;/tspan&gt; ／ 墜落・画面外離脱は &lt;tspan font-weight="bold" fill="#dc2626"&gt;-100 点&lt;/tspan&gt;&lt;/text&gt;</span></span>
+<span id="cb5-308"><a href="#cb5-308" aria-label="308"></a><span class="in">  &lt;text x="308" y="227" font-size="9.5" fill="#14532d"&gt;② &lt;tspan font-weight="bold"&gt;途中の誘導報酬&lt;/tspan&gt;：パッドに近づく・減速する・水平に保つとプラス（逆ならマイナス）、&lt;/text&gt;</span></span>
+<span id="cb5-309"><a href="#cb5-309" aria-label="309"></a><span class="in">  &lt;text x="388" y="243" font-size="9.5" fill="#14532d"&gt;さらに左右の脚が地面に接地するとそれぞれ &lt;tspan font-weight="bold"&gt;+10 点&lt;/tspan&gt;&lt;/text&gt;</span></span>
+<span id="cb5-310"><a href="#cb5-310" aria-label="310"></a><span class="in">  &lt;text x="308" y="262" font-size="9.5" fill="#14532d"&gt;③ &lt;tspan font-weight="bold"&gt;燃料の節約コスト&lt;/tspan&gt;：メイン噴射ごとに &lt;tspan font-weight="bold" fill="#b91c1c"&gt;-0.3 点&lt;/tspan&gt;、左右噴射ごとに &lt;tspan font-weight="bold" fill="#b91c1c"&gt;-0.03 点&lt;/tspan&gt;（無駄撃ち防止）&lt;/text&gt;</span></span>
+<span id="cb5-311"><a href="#cb5-311" aria-label="311"></a><span class="in">  &lt;text x="308" y="278" font-size="8.8" fill="#166534"&gt;→「近づいた分だけプラス・離れたらマイナス」の差分方式のため、空中で居座って稼ぐ抜け穴がない！&lt;/text&gt;</span></span>
+<span id="cb5-312"><a href="#cb5-312" aria-label="312"></a></span>
+<span id="cb5-313"><a href="#cb5-313" aria-label="313"></a><span class="in">  &lt;text x="370" y="313" text-anchor="middle" font-size="9.5" fill="#475569"&gt;この「最終目標 ＋ 途中の誘導ヒント ＋ 無駄な動きへの微小コスト」の設計は、後半の自作ゲームAI育成でもそのまま応用できます。&lt;/text&gt;</span></span>
+<span id="cb5-314"><a href="#cb5-314" aria-label="314"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb5-315"><a href="#cb5-315" aria-label="315"></a><span class="in">```</span></span>
+<span id="cb5-316"><a href="#cb5-316" aria-label="316"></a></span>
+<span id="cb5-317"><a href="#cb5-317" aria-label="317"></a><span class="fu">### 実験プログラム `lunarlander_pg.py` のダウンロードと実行手順</span></span>
+<span id="cb5-318"><a href="#cb5-318" aria-label="318"></a></span>
+<span id="cb5-319"><a href="#cb5-319" aria-label="319"></a>::: {.callout-important icon=true}</span>
+<span id="cb5-320"><a href="#cb5-320" aria-label="320"></a><span class="fu">### 実験プログラムをダウンロードして実行しよう（追加インストール不要・Quota 温存）</span></span>
+<span id="cb5-321"><a href="#cb5-321" aria-label="321"></a>後半のミニプロジェクト（自作ゲームAIの訓練と報酬設計の改善）で Antigravity を活用するため、前半の Lunar Lander 実験では自分で vibe coding を行うのではなく、**あらかじめ用意された実験プログラムをダウンロードして手元のパソコンで実行**します。</span>
+<span id="cb5-322"><a href="#cb5-322" aria-label="322"></a></span>
+<span id="cb5-323"><a href="#cb5-323" aria-label="323"></a>なお、公式の <span class="in">`"LunarLander-v3"`</span> は物理エンジン <span class="in">`Box2D`</span> を利用しますが、最新の Python（3.14 / 3.15 等）ではパソコンに C++ 開発ツールが入っていないと <span class="in">`Box2D`</span> の導入でエラーになることがあります。そこで本プログラムは、**`Box2D` が導入済みなら公式環境を優先使用し、未導入のパソコンでは内蔵の互換物理環境へ自動的に切り替わる**ようになっています。ニューラルネットワークも NumPy のみで構築されているため、これまでの授業環境のまま追加インストールなしですぐに実行できます。</span>
+<span id="cb5-324"><a href="#cb5-324" aria-label="324"></a>:::</span>
+<span id="cb5-325"><a href="#cb5-325" aria-label="325"></a></span>
+<span id="cb5-326"><a href="#cb5-326" aria-label="326"></a>::: {.callout-tip icon=true}</span>
+<span id="cb5-327"><a href="#cb5-327" aria-label="327"></a><span class="fu">### （任意）公式の Box2D 版 `LunarLander-v3` を導入したい場合</span></span>
+<span id="cb5-328"><a href="#cb5-328" aria-label="328"></a>C++ ビルド環境（macOS の Xcode Command Line Tools や Windows の Visual C++ Build Tools）が入っているパソコンでは、ターミナルで <span class="in">`pip install swig`</span> に続けて <span class="in">`pip install "gymnasium[box2d]"`</span>（macOS は <span class="in">`pip3`</span>）を実行すると公式 Box2D 版が有効になります。もしエラーが出る場合は無理に入れる必要はありません（そのまま内蔵の互換環境でまったく同じ実験が行えます）。</span>
+<span id="cb5-329"><a href="#cb5-329" aria-label="329"></a>:::</span>
+<span id="cb5-330"><a href="#cb5-330" aria-label="330"></a></span>
+<span id="cb5-331"><a href="#cb5-331" aria-label="331"></a><span class="ss">1. </span>**プログラムのダウンロード**:</span>
+<span id="cb5-332"><a href="#cb5-332" aria-label="332"></a>   以下のリンクをクリック（または右クリックして「リンク先を別名で保存」）し、作業フォルダに <span class="in">`lunarlander_pg.py`</span> を保存してください。</span>
+<span id="cb5-333"><a href="#cb5-333" aria-label="333"></a><span class="ss">   - </span>📥 **[`lunarlander_pg.py` をダウンロードする](lunarlander_pg.py){download="lunarlander_pg.py"}**</span>
+<span id="cb5-334"><a href="#cb5-334" aria-label="334"></a></span>
+<span id="cb5-335"><a href="#cb5-335" aria-label="335"></a><span class="ss">2. </span>**プログラムが行う処理**:</span>
+<span id="cb5-336"><a href="#cb5-336" aria-label="336"></a>   <span class="in">`lunarlander_pg.py`</span> は、月面着陸環境に対して次の**3つの手法**をそれぞれ **600 エピソード** 実行して学習効率と安定性を比較します：</span>
+<span id="cb5-337"><a href="#cb5-337" aria-label="337"></a><span class="ss">   - </span>**① ランダム方策（学習なし）**：4つの行動（何もしない・左エンジン・メイン噴射・右エンジン）を毎回 25% ずつの確率でデタラメに選ぶ。</span>
+<span id="cb5-338"><a href="#cb5-338" aria-label="338"></a><span class="ss">   - </span>**② 純粋な方策勾配法（REINFORCE）**：Critic（批評家）を持たず、Actor（方策ネット：入力8 → 中間64 → 中間64 → 出力4確率）だけで1エピソード終了後の収益 $G_t$ を使って行動確率を更新する。</span>
+<span id="cb5-339"><a href="#cb5-339" aria-label="339"></a><span class="ss">   - </span>**③ Actor-Critic / PPO**：Actor（方策ネット）と Critic（価値ネット）を併用して1ステップごとに採点（アドバンテージ計算）を行い、さらに1回の更新で確率が急変しすぎないよう PPO のクリッピング（$\pm 20\%$ 制限）をかけて学習する。</span>
+<span id="cb5-340"><a href="#cb5-340" aria-label="340"></a><span class="ss">   - </span>**グラフ描画と行動確率つき Pygame 実演**：学習完了後、テスト成績（100エピソードの平均総報酬・着陸成功率・$+200$点クリア率）を表示し、学習曲線グラフ `lunarlander_pg_result.png` を保存・表示します。さらに Pygame ウィンドウを開き、**Actor がリアルタイムに出力している4行動の選択確率バー $\pi(a \mid s)$ を画面下部に表示しながら**月面に着陸する様子を3エピソード実演します。</span>
+<span id="cb5-341"><a href="#cb5-341" aria-label="341"></a></span>
+<span id="cb5-342"><a href="#cb5-342" aria-label="342"></a><span class="ss">3. </span>**ターミナルからの実行方法**:</span>
+<span id="cb5-343"><a href="#cb5-343" aria-label="343"></a>   ファイルが保存されているフォルダでターミナル（コマンドプロンプト / PowerShell）を開き、以下のコマンドを実行します：</span>
+<span id="cb5-344"><a href="#cb5-344" aria-label="344"></a><span class="ss">   - </span>**Windows の場合**:</span>
+<span id="cb5-345"><a href="#cb5-345" aria-label="345"></a>     <span class="in">```bash</span></span>
+<span id="cb5-346"><a href="#cb5-346" aria-label="346"></a>     <span class="ex">python</span> lunarlander_pg.py</span>
+<span id="cb5-347"><a href="#cb5-347" aria-label="347"></a>     <span class="in">```</span></span>
+<span id="cb5-348"><a href="#cb5-348" aria-label="348"></a><span class="ss">   - </span>**macOS の場合**:</span>
+<span id="cb5-349"><a href="#cb5-349" aria-label="349"></a>     <span class="in">```bash</span></span>
+<span id="cb5-350"><a href="#cb5-350" aria-label="350"></a>     <span class="ex">python3</span> lunarlander_pg.py</span>
+<span id="cb5-351"><a href="#cb5-351" aria-label="351"></a>     <span class="in">```</span></span>
+<span id="cb5-352"><a href="#cb5-352" aria-label="352"></a></span>
+<span id="cb5-353"><a href="#cb5-353" aria-label="353"></a><span class="fu">### 実行結果と考察</span></span>
+<span id="cb5-354"><a href="#cb5-354" aria-label="354"></a></span>
+<span id="cb5-355"><a href="#cb5-355" aria-label="355"></a><span class="in">`lunarlander_pg.py`</span> を実行すると、10〜15秒ほどで3手法の学習が完了し、ターミナルに以下のようなテスト結果が表示されます：</span>
+<span id="cb5-356"><a href="#cb5-356" aria-label="356"></a></span>
+<span id="cb5-357"><a href="#cb5-357" aria-label="357"></a><span class="in">```text</span></span>
+<span id="cb5-358"><a href="#cb5-358" aria-label="358"></a><span class="in">========================================================================</span></span>
+<span id="cb5-359"><a href="#cb5-359" aria-label="359"></a><span class="in">  学習完了後のテスト評価 (100 エピソード / 環境: LunarLander-v3 (内蔵互換環境))</span></span>
+<span id="cb5-360"><a href="#cb5-360" aria-label="360"></a><span class="in">========================================================================</span></span>
+<span id="cb5-361"><a href="#cb5-361" aria-label="361"></a><span class="in">手法                                    平均総報酬        着陸成功率      +200点クリア率</span></span>
+<span id="cb5-362"><a href="#cb5-362" aria-label="362"></a><span class="in">------------------------------------------------------------------------</span></span>
+<span id="cb5-363"><a href="#cb5-363" aria-label="363"></a><span class="in">① ランダム方策 (学習なし)                -176.6 点         0.0%           0.0%</span></span>
+<span id="cb5-364"><a href="#cb5-364" aria-label="364"></a><span class="in">② 方策勾配法 (REINFORCE)             -13.0 点         0.0%           0.0%</span></span>
+<span id="cb5-365"><a href="#cb5-365" aria-label="365"></a><span class="in">③ Actor-Critic (PPO)             +232.7 点        99.0%          92.0%</span></span>
+<span id="cb5-366"><a href="#cb5-366" aria-label="366"></a><span class="in">------------------------------------------------------------------------</span></span>
+<span id="cb5-367"><a href="#cb5-367" aria-label="367"></a><span class="in">```</span></span>
+<span id="cb5-368"><a href="#cb5-368" aria-label="368"></a></span>
+<span id="cb5-369"><a href="#cb5-369" aria-label="369"></a>また、エピソード数に伴う平均総報酬（直近25エピソード平均）の推移は以下のようになります：</span>
+<span id="cb5-370"><a href="#cb5-370" aria-label="370"></a></span>
+<span id="cb5-371"><a href="#cb5-371" aria-label="371"></a><span class="in">```{=html}</span></span>
+<span id="cb5-372"><a href="#cb5-372" aria-label="372"></a><span class="in">&lt;svg viewBox="0 0 740 390" width="100%" height="390" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb5-373"><a href="#cb5-373" aria-label="373"></a><span class="in">  &lt;text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;LunarLander-v3 における学習比較：ランダム vs REINFORCE vs Actor-Critic (PPO)&lt;/text&gt;</span></span>
+<span id="cb5-374"><a href="#cb5-374" aria-label="374"></a></span>
+<span id="cb5-375"><a href="#cb5-375" aria-label="375"></a><span class="in">  &lt;!-- Plot Area Background (x: 75..715, y: 45 (+300) .. 320 (-250), 0.5px per point, y=195 is 0) --&gt;</span></span>
+<span id="cb5-376"><a href="#cb5-376" aria-label="376"></a><span class="in">  &lt;rect x="75" y="45" width="640" height="275" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/&gt;</span></span>
+<span id="cb5-377"><a href="#cb5-377" aria-label="377"></a></span>
+<span id="cb5-378"><a href="#cb5-378" aria-label="378"></a><span class="in">  &lt;!-- Horizontal Grid Lines --&gt;</span></span>
+<span id="cb5-379"><a href="#cb5-379" aria-label="379"></a><span class="in">  &lt;line x1="75" y1="95" x2="715" y2="95" stroke="#047857" stroke-width="1.6" stroke-dasharray="6,4"/&gt;</span></span>
+<span id="cb5-380"><a href="#cb5-380" aria-label="380"></a><span class="in">  &lt;line x1="75" y1="145" x2="715" y2="145" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-381"><a href="#cb5-381" aria-label="381"></a><span class="in">  &lt;line x1="75" y1="195" x2="715" y2="195" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="2,3"/&gt;</span></span>
+<span id="cb5-382"><a href="#cb5-382" aria-label="382"></a><span class="in">  &lt;line x1="75" y1="245" x2="715" y2="245" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-383"><a href="#cb5-383" aria-label="383"></a><span class="in">  &lt;line x1="75" y1="295" x2="715" y2="295" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-384"><a href="#cb5-384" aria-label="384"></a></span>
+<span id="cb5-385"><a href="#cb5-385" aria-label="385"></a><span class="in">  &lt;!-- Vertical Grid Lines (100: 182, 200: 288, 300: 395, 400: 502, 500: 608) --&gt;</span></span>
+<span id="cb5-386"><a href="#cb5-386" aria-label="386"></a><span class="in">  &lt;line x1="182" y1="45" x2="182" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-387"><a href="#cb5-387" aria-label="387"></a><span class="in">  &lt;line x1="288" y1="45" x2="288" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-388"><a href="#cb5-388" aria-label="388"></a><span class="in">  &lt;line x1="395" y1="45" x2="395" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-389"><a href="#cb5-389" aria-label="389"></a><span class="in">  &lt;line x1="502" y1="45" x2="502" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-390"><a href="#cb5-390" aria-label="390"></a><span class="in">  &lt;line x1="608" y1="45" x2="608" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-391"><a href="#cb5-391" aria-label="391"></a></span>
+<span id="cb5-392"><a href="#cb5-392" aria-label="392"></a><span class="in">  &lt;!-- Y Axis Labels --&gt;</span></span>
+<span id="cb5-393"><a href="#cb5-393" aria-label="393"></a><span class="in">  &lt;text x="67" y="50" text-anchor="end" font-size="10.5" fill="#475569"&gt;+300&lt;/text&gt;</span></span>
+<span id="cb5-394"><a href="#cb5-394" aria-label="394"></a><span class="in">  &lt;text x="67" y="99" text-anchor="end" font-size="10.5" font-weight="bold" fill="#047857"&gt;+200&lt;/text&gt;</span></span>
+<span id="cb5-395"><a href="#cb5-395" aria-label="395"></a><span class="in">  &lt;text x="67" y="149" text-anchor="end" font-size="10.5" fill="#475569"&gt;+100&lt;/text&gt;</span></span>
+<span id="cb5-396"><a href="#cb5-396" aria-label="396"></a><span class="in">  &lt;text x="67" y="199" text-anchor="end" font-size="10.5" fill="#475569"&gt;0&lt;/text&gt;</span></span>
+<span id="cb5-397"><a href="#cb5-397" aria-label="397"></a><span class="in">  &lt;text x="67" y="249" text-anchor="end" font-size="10.5" fill="#475569"&gt;-100&lt;/text&gt;</span></span>
+<span id="cb5-398"><a href="#cb5-398" aria-label="398"></a><span class="in">  &lt;text x="67" y="299" text-anchor="end" font-size="10.5" fill="#475569"&gt;-200&lt;/text&gt;</span></span>
+<span id="cb5-399"><a href="#cb5-399" aria-label="399"></a><span class="in">  &lt;text x="22" y="182" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155" transform="rotate(-90 22,182)"&gt;直近 25 エピソードの平均総報酬（点）&lt;/text&gt;</span></span>
+<span id="cb5-400"><a href="#cb5-400" aria-label="400"></a></span>
+<span id="cb5-401"><a href="#cb5-401" aria-label="401"></a><span class="in">  &lt;!-- X Axis Labels --&gt;</span></span>
+<span id="cb5-402"><a href="#cb5-402" aria-label="402"></a><span class="in">  &lt;text x="75" y="338" text-anchor="middle" font-size="10.5" fill="#475569"&gt;0&lt;/text&gt;</span></span>
+<span id="cb5-403"><a href="#cb5-403" aria-label="403"></a><span class="in">  &lt;text x="182" y="338" text-anchor="middle" font-size="10.5" fill="#475569"&gt;100&lt;/text&gt;</span></span>
+<span id="cb5-404"><a href="#cb5-404" aria-label="404"></a><span class="in">  &lt;text x="288" y="338" text-anchor="middle" font-size="10.5" fill="#475569"&gt;200&lt;/text&gt;</span></span>
+<span id="cb5-405"><a href="#cb5-405" aria-label="405"></a><span class="in">  &lt;text x="395" y="338" text-anchor="middle" font-size="10.5" fill="#475569"&gt;300&lt;/text&gt;</span></span>
+<span id="cb5-406"><a href="#cb5-406" aria-label="406"></a><span class="in">  &lt;text x="502" y="338" text-anchor="middle" font-size="10.5" fill="#475569"&gt;400&lt;/text&gt;</span></span>
+<span id="cb5-407"><a href="#cb5-407" aria-label="407"></a><span class="in">  &lt;text x="608" y="338" text-anchor="middle" font-size="10.5" fill="#475569"&gt;500&lt;/text&gt;</span></span>
+<span id="cb5-408"><a href="#cb5-408" aria-label="408"></a><span class="in">  &lt;text x="715" y="338" text-anchor="middle" font-size="10.5" fill="#475569"&gt;600&lt;/text&gt;</span></span>
+<span id="cb5-409"><a href="#cb5-409" aria-label="409"></a><span class="in">  &lt;text x="395" y="362" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155"&gt;学習エピソード数&lt;/text&gt;</span></span>
+<span id="cb5-410"><a href="#cb5-410" aria-label="410"></a></span>
+<span id="cb5-411"><a href="#cb5-411" aria-label="411"></a><span class="in">  &lt;!-- Curve 1: Random Policy (Red Dashed) --&gt;</span></span>
+<span id="cb5-412"><a href="#cb5-412" aria-label="412"></a><span class="in">  &lt;polyline fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="6,4"</span></span>
+<span id="cb5-413"><a href="#cb5-413" aria-label="413"></a><span class="in">    points="102,297 128,290 155,282 182,312 208,284 235,291 262,292 288,295 315,304 342,299 368,288 395,293 422,317 448,288 475,291 502,281 528,288 555,283 582,285 608,295 635,286 662,286 688,297 715,290"/&gt;</span></span>
+<span id="cb5-414"><a href="#cb5-414" aria-label="414"></a></span>
+<span id="cb5-415"><a href="#cb5-415" aria-label="415"></a><span class="in">  &lt;!-- Curve 2: REINFORCE (Orange) --&gt;</span></span>
+<span id="cb5-416"><a href="#cb5-416" aria-label="416"></a><span class="in">  &lt;polyline fill="none" stroke="#ea580c" stroke-width="2.4"</span></span>
+<span id="cb5-417"><a href="#cb5-417" aria-label="417"></a><span class="in">    points="102,300 128,282 155,279 182,285 208,284 235,301 262,266 288,277 315,274 342,293 368,289 395,284 422,277 448,262 475,281 502,278 528,271 555,253 582,242 608,235 635,250 662,230 688,220 715,217"/&gt;</span></span>
+<span id="cb5-418"><a href="#cb5-418" aria-label="418"></a></span>
+<span id="cb5-419"><a href="#cb5-419" aria-label="419"></a><span class="in">  &lt;!-- Curve 3: Actor-Critic / PPO (Blue) --&gt;</span></span>
+<span id="cb5-420"><a href="#cb5-420" aria-label="420"></a><span class="in">  &lt;polyline fill="none" stroke="#2563eb" stroke-width="2.9"</span></span>
+<span id="cb5-421"><a href="#cb5-421" aria-label="421"></a><span class="in">    points="102,304 128,266 155,248 182,205 208,145 235,86 262,86 288,91 315,81 342,120 368,103 395,89 422,81 448,86 475,80 502,97 528,82 555,97 582,89 608,83 635,87 662,82 688,84 715,88"/&gt;</span></span>
+<span id="cb5-422"><a href="#cb5-422" aria-label="422"></a></span>
+<span id="cb5-423"><a href="#cb5-423" aria-label="423"></a><span class="in">  &lt;!-- Legend Box (Placed in clean middle-right blank region y=130..212) --&gt;</span></span>
+<span id="cb5-424"><a href="#cb5-424" aria-label="424"></a><span class="in">  &lt;rect x="276" y="130" width="428" height="82" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" opacity="0.96"/&gt;</span></span>
+<span id="cb5-425"><a href="#cb5-425" aria-label="425"></a><span class="in">  &lt;line x1="288" y1="146" x2="316" y2="146" stroke="#2563eb" stroke-width="3"/&gt;</span></span>
+<span id="cb5-426"><a href="#cb5-426" aria-label="426"></a><span class="in">  &lt;text x="324" y="150" font-size="10" font-weight="bold" fill="#1d4ed8"&gt;③ Actor-Critic / PPO（テスト平均 +232.7 点・着陸成功率 99%・クリア率 92%）&lt;/text&gt;</span></span>
+<span id="cb5-427"><a href="#cb5-427" aria-label="427"></a><span class="in">  &lt;line x1="288" y1="166" x2="316" y2="166" stroke="#ea580c" stroke-width="2.4"/&gt;</span></span>
+<span id="cb5-428"><a href="#cb5-428" aria-label="428"></a><span class="in">  &lt;text x="324" y="170" font-size="10" font-weight="bold" fill="#c2410c"&gt;② 純粋な方策勾配法 REINFORCE（Critic なし / テスト平均 -13.0 点・着陸 0%）&lt;/text&gt;</span></span>
+<span id="cb5-429"><a href="#cb5-429" aria-label="429"></a><span class="in">  &lt;line x1="288" y1="186" x2="316" y2="186" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="5,3"/&gt;</span></span>
+<span id="cb5-430"><a href="#cb5-430" aria-label="430"></a><span class="in">  &lt;text x="324" y="190" font-size="10" fill="#b91c1c"&gt;① ランダム方策（学習なし / テスト平均 -176.6 点で墜落）&lt;/text&gt;</span></span>
+<span id="cb5-431"><a href="#cb5-431" aria-label="431"></a><span class="in">  &lt;line x1="288" y1="203" x2="316" y2="203" stroke="#047857" stroke-width="1.5" stroke-dasharray="5,3"/&gt;</span></span>
+<span id="cb5-432"><a href="#cb5-432" aria-label="432"></a><span class="in">  &lt;text x="324" y="206" font-size="9.4" fill="#047857"&gt;クリア基準（+200 点以上）&lt;/text&gt;</span></span>
+<span id="cb5-433"><a href="#cb5-433" aria-label="433"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb5-434"><a href="#cb5-434" aria-label="434"></a><span class="in">```</span></span>
+<span id="cb5-435"><a href="#cb5-435" aria-label="435"></a></span>
+<span id="cb5-436"><a href="#cb5-436" aria-label="436"></a>この実験結果と Pygame の実演画面から、方策ベースの強化学習における重要な特徴が読み取れます：</span>
+<span id="cb5-437"><a href="#cb5-437" aria-label="437"></a></span>
+<span id="cb5-438"><a href="#cb5-438" aria-label="438"></a><span class="ss">1. </span>**純粋な方策勾配法（REINFORCE）と Actor-Critic（PPO）の圧倒的な学習スピードの差**:</span>
+<span id="cb5-439"><a href="#cb5-439" aria-label="439"></a><span class="ss">   - </span>**② REINFORCE** も、400エピソードを過ぎる頃にはメインエンジンを噴射して落下速度を落とすことを覚え、ランダム方策（$-176.6$ 点）から **$-13.0$ 点** までは改善しています。しかしエピソード全体の最終結果だけで大雑把に反省するため、「どの瞬間の姿勢制御が良くて、どの噴射が悪かったか」の切り分けに時間がかかり、600エピソードではまだ安全に着陸できません。</span>
+<span id="cb5-440"><a href="#cb5-440" aria-label="440"></a><span class="ss">   - </span>一方、**③ Actor-Critic（PPO）** は Critic が1ステップごとに「いまの噴射で姿勢や速度が改善したか」を採点し、さらにクリッピングで学習の暴走を抑えるため、**わずか 150 エピソード付近で一気に $+200$ 点のクリア基準を突破**し、テスト100回中 **99回で安全な軟着陸に成功**しています。</span>
+<span id="cb5-441"><a href="#cb5-441" aria-label="441"></a><span class="ss">2. </span>**状況に応じてリアルタイムに切り替わる行動選択確率 $\pi(a \mid s)$**:</span>
+<span id="cb5-442"><a href="#cb5-442" aria-label="442"></a><span class="ss">   - </span>Pygame ウィンドウ下部の確率バーを観察すると、降下中に船体が傾いた瞬間だけ左右エンジンの確率が跳ね上がり、パッド直前で落下速度を殺すときは <span class="in">`2: メイン噴射`</span> がほぼ100%になり、**両脚が接地した瞬間に燃料コスト（$-0.3$ 点）を避けるため `0: 何もしない` の確率が一気に高まってエンジンを切る**という見事な操縦を自力で獲得していることが分かります。</span>
+<span id="cb5-443"><a href="#cb5-443" aria-label="443"></a></span>
+<span id="cb5-444"><a href="#cb5-444" aria-label="444"></a>::: {.callout-note icon=false}</span>
+<span id="cb5-445"><a href="#cb5-445" aria-label="445"></a><span class="fu">### 練習問題 12-02：`lunarlander_pg.py` の実行と PPO の設定変更実験</span></span>
+<span id="cb5-446"><a href="#cb5-446" aria-label="446"></a><span class="ss">1. </span><span class="co">[</span><span class="ot">`lunarlander_pg.py`</span><span class="co">](lunarlander_pg.py)</span>{download="lunarlander_pg.py"} をダウンロードして実行し、3つの手法のテスト成績（平均総報酬・着陸成功率）と、Pygame 実演画面で着陸船が接地する前後に4つの行動確率バーがどう変化するかを確認してみましょう。</span>
+<span id="cb5-447"><a href="#cb5-447" aria-label="447"></a><span class="ss">2. </span><span class="in">`lunarlander_pg.py`</span> をエディタで開き、51〜53行目付近にある ③ PPO の設定を次のように1つずつ変更して再実行し（変更後は元に戻してから次を試す）、③ PPO の学習曲線やテスト成績がどう変化するか観察してみましょう。</span>
+<span id="cb5-448"><a href="#cb5-448" aria-label="448"></a><span class="ss">   - </span>**実験 A（PPO のクリッピングを無効化）**：<span class="in">`USE_PPO_CLIP = False`</span> に変更する</span>
+<span id="cb5-449"><a href="#cb5-449" aria-label="449"></a><span class="ss">   - </span>**実験 B（割引率を小さくする）**：<span class="in">`USE_PPO_CLIP = True`</span> に戻したうえで、<span class="in">`GAMMA = 0.70`</span> に変更する</span>
+<span id="cb5-450"><a href="#cb5-450" aria-label="450"></a><span class="ss">3. </span>実験 A と実験 B でそれぞれ性能が大きく低下した理由を、「確率の急激な変化」「将来の着陸報酬（$+100$ 点）と目先の燃料コスト（$-0.3$ 点）のバランス」という観点から考えてみましょう。</span>
+<span id="cb5-451"><a href="#cb5-451" aria-label="451"></a>:::</span>
+<span id="cb5-452"><a href="#cb5-452" aria-label="452"></a></span>
+<span id="cb5-453"><a href="#cb5-453" aria-label="453"></a>---</span>
+<span id="cb5-454"><a href="#cb5-454" aria-label="454"></a></span>
+<span id="cb5-455"><a href="#cb5-455" aria-label="455"></a><span class="fu">## ミニプロジェクト(3)：自作ゲームでのAI訓練と報酬設計の改善</span></span>
+<span id="cb5-456"><a href="#cb5-456" aria-label="456"></a></span>
+<span id="cb5-457"><a href="#cb5-457" aria-label="457"></a>後半では、いよいよ前回（第11回）作成したあなたの自作ゲーム環境（<span class="in">`gymnasium.Env`</span>）に強化学習アルゴリズムを適用し、AIプレーヤーを訓練します！</span>
+<span id="cb5-458"><a href="#cb5-458" aria-label="458"></a></span>
+<span id="cb5-459"><a href="#cb5-459" aria-label="459"></a><span class="fu">### 自分のゲームに合ったアルゴリズムを選んで初回訓練を行う</span></span>
+<span id="cb5-460"><a href="#cb5-460" aria-label="460"></a></span>
+<span id="cb5-461"><a href="#cb5-461" aria-label="461"></a>あなたのゲームの「状態（<span class="in">`observation_space`</span>）」と「行動（<span class="in">`action_space`</span>）」の性質に合わせて、以下のいずれかの手法を選んで Antigravity に訓練プログラムを作成してもらいます：</span>
+<span id="cb5-462"><a href="#cb5-462" aria-label="462"></a></span>
+<span id="cb5-463"><a href="#cb5-463" aria-label="463"></a><span class="ss">- </span>**マス目（離散状態）で状態数が少ない（数百通り以下）ゲーム**：</span>
+<span id="cb5-464"><a href="#cb5-464" aria-label="464"></a><span class="ss">  - </span>**表形式 Q-learning**（第9回・第10回の手法。シンプルで学習が速く、Qテーブルの中身をそのまま観察できる）</span>
+<span id="cb5-465"><a href="#cb5-465" aria-label="465"></a><span class="ss">- </span>**座標や速度などの連続状態（`spaces.Box`）、または状態数が多いゲーム**：</span>
+<span id="cb5-466"><a href="#cb5-466" aria-label="466"></a><span class="ss">  - </span>**DQN（第11回）** または **Actor-Critic / PPO（本章）**（ニューラルネットワークで滑らかに汎化できる。前半のサンプルのように追加インストール不要の NumPy で実装してもらうことも、PyTorch や <span class="in">`stable-baselines3`</span> を導入して使うことも可能です）</span>
+<span id="cb5-467"><a href="#cb5-467" aria-label="467"></a><span class="ss">  - </span>※ もし行動自体も連続値（<span class="in">`action_space = spaces.Box`</span>）にした場合は、DQN は使えないため **PPO（方策勾配法）** を選びます。</span>
+<span id="cb5-468"><a href="#cb5-468" aria-label="468"></a></span>
+<span id="cb5-469"><a href="#cb5-469" aria-label="469"></a><span class="fu">### AIの振る舞いを観察し、「報酬設計（Reward Shaping）」を改善する</span></span>
+<span id="cb5-470"><a href="#cb5-470" aria-label="470"></a></span>
+<span id="cb5-471"><a href="#cb5-471" aria-label="471"></a>最初の訓練を実行して学習曲線やAIのプレイ画面を見ると、たいていの場合、AIは人間が予想もしなかった「おかしな行動」をとります。これはプログラムのバグではなく、**「人間が設定した報酬のルールに情報不足や抜け穴がある」**ために起こる強化学習ならではの現象です。</span>
+<span id="cb5-472"><a href="#cb5-472" aria-label="472"></a></span>
+<span id="cb5-473"><a href="#cb5-473" aria-label="473"></a><span class="in">```{=html}</span></span>
+<span id="cb5-474"><a href="#cb5-474" aria-label="474"></a><span class="in">&lt;svg viewBox="0 0 740 225" width="100%" height="225" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb5-475"><a href="#cb5-475" aria-label="475"></a><span class="in">  &lt;defs&gt;</span></span>
+<span id="cb5-476"><a href="#cb5-476" aria-label="476"></a><span class="in">    &lt;marker id="rs-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb5-477"><a href="#cb5-477" aria-label="477"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" /&gt;</span></span>
+<span id="cb5-478"><a href="#cb5-478" aria-label="478"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb5-479"><a href="#cb5-479" aria-label="479"></a><span class="in">    &lt;marker id="rs-arrow-loop" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb5-480"><a href="#cb5-480" aria-label="480"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c" /&gt;</span></span>
+<span id="cb5-481"><a href="#cb5-481" aria-label="481"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb5-482"><a href="#cb5-482" aria-label="482"></a><span class="in">  &lt;/defs&gt;</span></span>
+<span id="cb5-483"><a href="#cb5-483" aria-label="483"></a></span>
+<span id="cb5-484"><a href="#cb5-484" aria-label="484"></a><span class="in">  &lt;text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;【ミニプロジェクトにおける AI 育成サイクル】観察と報酬設計（Reward Shaping）の改善&lt;/text&gt;</span></span>
+<span id="cb5-485"><a href="#cb5-485" aria-label="485"></a></span>
+<span id="cb5-486"><a href="#cb5-486" aria-label="486"></a><span class="in">  &lt;!-- Step 1 --&gt;</span></span>
+<span id="cb5-487"><a href="#cb5-487" aria-label="487"></a><span class="in">  &lt;rect x="24" y="52" width="156" height="106" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/&gt;</span></span>
+<span id="cb5-488"><a href="#cb5-488" aria-label="488"></a><span class="in">  &lt;text x="102" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b"&gt;① 初回訓練を実行&lt;/text&gt;</span></span>
+<span id="cb5-489"><a href="#cb5-489" aria-label="489"></a><span class="in">  &lt;text x="102" y="96" text-anchor="middle" font-size="9.3" fill="#475569"&gt;元のシンプルな報酬&lt;/text&gt;</span></span>
+<span id="cb5-490"><a href="#cb5-490" aria-label="490"></a><span class="in">  &lt;text x="102" y="112" text-anchor="middle" font-size="9.3" fill="#475569"&gt;（クリア +1 / ミス -1 等）&lt;/text&gt;</span></span>
+<span id="cb5-491"><a href="#cb5-491" aria-label="491"></a><span class="in">  &lt;text x="102" y="128" text-anchor="middle" font-size="9.3" fill="#475569"&gt;でまず学習させてみる&lt;/text&gt;</span></span>
+<span id="cb5-492"><a href="#cb5-492" aria-label="492"></a></span>
+<span id="cb5-493"><a href="#cb5-493" aria-label="493"></a><span class="in">  &lt;line x1="180" y1="105" x2="206" y2="105" stroke="#2563eb" stroke-width="2.2" marker-end="url(#rs-arrow)"/&gt;</span></span>
+<span id="cb5-494"><a href="#cb5-494" aria-label="494"></a></span>
+<span id="cb5-495"><a href="#cb5-495" aria-label="495"></a><span class="in">  &lt;!-- Step 2 --&gt;</span></span>
+<span id="cb5-496"><a href="#cb5-496" aria-label="496"></a><span class="in">  &lt;rect x="212" y="52" width="162" height="106" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/&gt;</span></span>
+<span id="cb5-497"><a href="#cb5-497" aria-label="497"></a><span class="in">  &lt;text x="293" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#9a3412"&gt;② 動きと曲線を診断&lt;/text&gt;</span></span>
+<span id="cb5-498"><a href="#cb5-498" aria-label="498"></a><span class="in">  &lt;text x="293" y="96" text-anchor="middle" font-size="9.3" fill="#7c2d12"&gt;・報酬が全然上がらない？&lt;/text&gt;</span></span>
+<span id="cb5-499"><a href="#cb5-499" aria-label="499"></a><span class="in">  &lt;text x="293" y="112" text-anchor="middle" font-size="9.3" fill="#7c2d12"&gt;・端で固まる / 自滅する？&lt;/text&gt;</span></span>
+<span id="cb5-500"><a href="#cb5-500" aria-label="500"></a><span class="in">  &lt;text x="293" y="128" text-anchor="middle" font-size="9.3" fill="#7c2d12"&gt;・抜け穴で点稼ぎしてる？&lt;/text&gt;</span></span>
+<span id="cb5-501"><a href="#cb5-501" aria-label="501"></a></span>
+<span id="cb5-502"><a href="#cb5-502" aria-label="502"></a><span class="in">  &lt;line x1="374" y1="105" x2="400" y2="105" stroke="#2563eb" stroke-width="2.2" marker-end="url(#rs-arrow)"/&gt;</span></span>
+<span id="cb5-503"><a href="#cb5-503" aria-label="503"></a></span>
+<span id="cb5-504"><a href="#cb5-504" aria-label="504"></a><span class="in">  &lt;!-- Step 3 --&gt;</span></span>
+<span id="cb5-505"><a href="#cb5-505" aria-label="505"></a><span class="in">  &lt;rect x="406" y="52" width="162" height="106" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/&gt;</span></span>
+<span id="cb5-506"><a href="#cb5-506" aria-label="506"></a><span class="in">  &lt;text x="487" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8"&gt;③ 報酬・状態を改善&lt;/text&gt;</span></span>
+<span id="cb5-507"><a href="#cb5-507" aria-label="507"></a><span class="in">  &lt;text x="487" y="96" text-anchor="middle" font-size="9.3" fill="#1e3a8a"&gt;・目標への接近差分ヒント&lt;/text&gt;</span></span>
+<span id="cb5-508"><a href="#cb5-508" aria-label="508"></a><span class="in">  &lt;text x="487" y="112" text-anchor="middle" font-size="9.3" fill="#1e3a8a"&gt;・ペナルティ重みの調整&lt;/text&gt;</span></span>
+<span id="cb5-509"><a href="#cb5-509" aria-label="509"></a><span class="in">  &lt;text x="487" y="128" text-anchor="middle" font-size="9.3" fill="#1e3a8a"&gt;・不足している状態の追加&lt;/text&gt;</span></span>
+<span id="cb5-510"><a href="#cb5-510" aria-label="510"></a></span>
+<span id="cb5-511"><a href="#cb5-511" aria-label="511"></a><span class="in">  &lt;line x1="568" y1="105" x2="594" y2="105" stroke="#2563eb" stroke-width="2.2" marker-end="url(#rs-arrow)"/&gt;</span></span>
+<span id="cb5-512"><a href="#cb5-512" aria-label="512"></a></span>
+<span id="cb5-513"><a href="#cb5-513" aria-label="513"></a><span class="in">  &lt;!-- Step 4 --&gt;</span></span>
+<span id="cb5-514"><a href="#cb5-514" aria-label="514"></a><span class="in">  &lt;rect x="600" y="52" width="118" height="106" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/&gt;</span></span>
+<span id="cb5-515"><a href="#cb5-515" aria-label="515"></a><span class="in">  &lt;text x="659" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d"&gt;④ 公平に比較&lt;/text&gt;</span></span>
+<span id="cb5-516"><a href="#cb5-516" aria-label="516"></a><span class="in">  &lt;text x="659" y="96" text-anchor="middle" font-size="9.2" fill="#14532d"&gt;元のゲーム得点や&lt;/text&gt;</span></span>
+<span id="cb5-517"><a href="#cb5-517" aria-label="517"></a><span class="in">  &lt;text x="659" y="112" text-anchor="middle" font-size="9.2" fill="#14532d"&gt;クリア率で改善前後&lt;/text&gt;</span></span>
+<span id="cb5-518"><a href="#cb5-518" aria-label="518"></a><span class="in">  &lt;text x="659" y="128" text-anchor="middle" font-size="9.2" fill="#14532d"&gt;をテスト評価！&lt;/text&gt;</span></span>
+<span id="cb5-519"><a href="#cb5-519" aria-label="519"></a></span>
+<span id="cb5-520"><a href="#cb5-520" aria-label="520"></a><span class="in">  &lt;!-- Feedback Loop Arrow --&gt;</span></span>
+<span id="cb5-521"><a href="#cb5-521" aria-label="521"></a><span class="in">  &lt;path d="M 487,158 Q 390,198 293,164" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#rs-arrow-loop)"/&gt;</span></span>
+<span id="cb5-522"><a href="#cb5-522" aria-label="522"></a><span class="in">  &lt;text x="390" y="206" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c"&gt;試行錯誤のプロセス（失敗例と改善前後の変化）を必ず記録しておこう！（次回の分析・成果発表の主役になります）&lt;/text&gt;</span></span>
+<span id="cb5-523"><a href="#cb5-523" aria-label="523"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb5-524"><a href="#cb5-524" aria-label="524"></a><span class="in">```</span></span>
+<span id="cb5-525"><a href="#cb5-525" aria-label="525"></a></span>
+<span id="cb5-526"><a href="#cb5-526" aria-label="526"></a>自分のAIに以下のような症状が出ていないか観察し、処方箋を参考に改善してみましょう。</span>
+<span id="cb5-527"><a href="#cb5-527" aria-label="527"></a></span>
+<span id="cb5-528"><a href="#cb5-528" aria-label="528"></a><span class="pp">|</span> AIによく起きる問題症状 <span class="pp">|</span> 原因の診断 <span class="pp">|</span> 改善の処方箋（Reward Shaping 等） <span class="pp">|</span></span>
+<span id="cb5-529"><a href="#cb5-529" aria-label="529"></a><span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">|</span></span>
+<span id="cb5-530"><a href="#cb5-530" aria-label="530"></a><span class="pp">|</span> **何百回学習しても報酬がまったく上がらない** | ゴールや得点の条件が遠く、ランダム探索ではプラス報酬になかなか届かない（**疎報酬問題**）。 | 前半の `LunarLander-v3` のように、「前回より目標に近づいたら微小プラス、離れたら微小マイナス」という**誘導用のヒント報酬**を追加する。 <span class="pp">|</span></span>
+<span id="cb5-531"><a href="#cb5-531" aria-label="531"></a><span class="pp">|</span> **ゴールに向かわず、安全な場所でずっとウロウロし続ける** | 移動コストがない一方、罠や敵に当たるペナルティが大きすぎて「何もしないのが一番安全」と学習している。また、「目標の近くにいるだけで毎歩プラス」を与えると、ゴールせずに手前で居座って稼ぐ**報酬ハッキング**が起きる。 | 1ステップごとにわずかな時間コスト（例：$-0.01$）を入れる。誘導報酬は「近くにいるだけで毎回プラス」ではなく**「近づいた差分だけプラス」**にする。 <span class="pp">|</span></span>
+<span id="cb5-532"><a href="#cb5-532" aria-label="532"></a><span class="pp">|</span> **スタート直後にわざと罠や壁に突っ込んで即死する** <span class="pp">|</span> 1ステップごとのマイナス報酬が重すぎて、「長生きしてマイナスを積み重ねるより、すぐ死んだ方がマシ」と判断している。 <span class="pp">|</span> 1ステップごとのマイナスをずっと小さくする、またはゲームオーバー時のペナルティを十分に大きくする。 <span class="pp">|</span></span>
+<span id="cb5-533"><a href="#cb5-533" aria-label="533"></a><span class="pp">|</span> **敵や弾が来ているのに全く避けられない** <span class="pp">|</span> そもそも <span class="in">`observation`</span>（状態）の中に「敵や弾の座標・速度」が含まれておらず、AIから敵が見えていない。 <span class="pp">|</span> 状態（<span class="in">`_get_obs()`</span>）に敵の相対位置や速度などの必要な情報を追加する。 <span class="pp">|</span></span>
+<span id="cb5-534"><a href="#cb5-534" aria-label="534"></a></span>
+<span id="cb5-535"><a href="#cb5-535" aria-label="535"></a>::: {.callout-warning icon=true}</span>
+<span id="cb5-536"><a href="#cb5-536" aria-label="536"></a><span class="fu">### 改善前後の成績は「元のゲームのスコア・クリア率」で公平に比べよう！</span></span>
+<span id="cb5-537"><a href="#cb5-537" aria-label="537"></a>訓練中に誘導報酬（ヒントの点数）を足すと、訓練中の「報酬合計」の数値自体が変わるため、単純に訓練報酬の合計だけを比べると公平な比較になりません。テスト評価を行うときは、**「クリア率（%）」「元のゲームでのスコア（キャッチ数や生存ステップ数）」**といった共通の物差しで、①ランダム方策・②改善前・③改善後を比較するようにしましょう。</span>
+<span id="cb5-538"><a href="#cb5-538" aria-label="538"></a>:::</span>
+<span id="cb5-539"><a href="#cb5-539" aria-label="539"></a></span>
+<span id="cb5-540"><a href="#cb5-540" aria-label="540"></a><span class="fu">### vibe coding 具体例：「斜めボールキャッチ」AIの訓練と報酬設計の改善</span></span>
+<span id="cb5-541"><a href="#cb5-541" aria-label="541"></a></span>
+<span id="cb5-542"><a href="#cb5-542" aria-label="542"></a>ここでは具体例として、第10回（<span class="co">[</span><span class="ot">`ball_catch_game.py`</span><span class="co">](ball_catch_game.py)</span>{download="ball_catch_game.py"}）・第11回（<span class="co">[</span><span class="ot">`ball_catch_env.py`</span><span class="co">](ball_catch_env.py)</span>{download="ball_catch_env.py"}）で作成した「斜めボールキャッチ」環境を使って、Actor-Critic（PPO）による初回訓練と報酬設計（Reward Shaping）の改善を比較してみましょう。</span>
+<span id="cb5-543"><a href="#cb5-543" aria-label="543"></a></span>
+<span id="cb5-544"><a href="#cb5-544" aria-label="544"></a>第11回の <span class="in">`BallCatchEnv`</span> では、ボールが上から落ちてくる約85フレームの間はずっと報酬が <span class="in">`0.0`</span> で、最後に受け止めた瞬間だけ <span class="in">`+1.0`</span>、落とした瞬間だけ <span class="in">`-1.0`</span> が与えられるシンプルな設計でした。これに対し、前半の <span class="in">`LunarLander-v3`</span> で学んだ**ポテンシャル差分方式**を応用し、</span>
+<span id="cb5-545"><a href="#cb5-545" aria-label="545"></a></span>
+<span id="cb5-546"><a href="#cb5-546" aria-label="546"></a><span class="ss">- </span>**パッド中央とボールの横位置の距離**を測り、1ステップ前より**ボールの横位置に近づいたら微小なプラス、離れたら微小なマイナス**を与える誘導報酬ラッパー</span>
+<span id="cb5-547"><a href="#cb5-547" aria-label="547"></a></span>
+<span id="cb5-548"><a href="#cb5-548" aria-label="548"></a>を追加して、同じ **80 エピソード** の訓練でどれほど成長スピードとテスト成績が変わるかを実験します。</span>
+<span id="cb5-549"><a href="#cb5-549" aria-label="549"></a></span>
+<span id="cb5-550"><a href="#cb5-550" aria-label="550"></a><span class="fu">#### エージェントへの指示（プロンプト例）</span></span>
+<span id="cb5-551"><a href="#cb5-551" aria-label="551"></a></span>
+<span id="cb5-552"><a href="#cb5-552" aria-label="552"></a>Antigravity のチャット欄に、<span class="in">`ball_catch_game.py`</span> と <span class="in">`ball_catch_env.py`</span> があるフォルダを開いた状態で次のように指示します。</span>
+<span id="cb5-553"><a href="#cb5-553" aria-label="553"></a></span>
+<span id="cb5-554"><a href="#cb5-554" aria-label="554"></a>::: {.callout-tip icon=true}</span>
+<span id="cb5-555"><a href="#cb5-555" aria-label="555"></a><span class="fu">### プロンプト入力例</span></span>
+<span id="cb5-556"><a href="#cb5-556" aria-label="556"></a>前回作成した <span class="in">`ball_catch_env.py`</span>（<span class="in">`BallCatchEnv`</span>）に Actor-Critic（PPO）アルゴリズムを接続して AI プレーヤーを訓練し、「報酬設計（Reward Shaping）」の改善前後で学習スピードとテスト成績を比較するプログラム <span class="in">`ball_catch_train.py`</span> を作成してください（追加ライブラリ不要の NumPy のみで実装してください）。</span>
+<span id="cb5-557"><a href="#cb5-557" aria-label="557"></a></span>
+<span id="cb5-558"><a href="#cb5-558" aria-label="558"></a>【比較する3つのエージェント（訓練は各 80 エピソード）】</span>
+<span id="cb5-559"><a href="#cb5-559" aria-label="559"></a></span>
+<span id="cb5-560"><a href="#cb5-560" aria-label="560"></a><span class="ss">1. </span>ランダム方策（前回のベースライン）</span>
+<span id="cb5-561"><a href="#cb5-561" aria-label="561"></a><span class="ss">2. </span>初回訓練（元の報酬のみ：キャッチ <span class="in">`+1.0`</span> / ミス <span class="in">`-1.0`</span>、途中はすべて <span class="in">`0.0`</span>）</span>
+<span id="cb5-562"><a href="#cb5-562" aria-label="562"></a><span class="ss">3. </span>報酬改善後（Reward Shaping あり）：元の環境クラスは壊さずにラッパーで包み、パッド中央の正規化X座標がボールの正規化X座標に近づいた差分だけ微小プラス・離れた差分だけ微小マイナス（係数 <span class="in">`0.8`</span>）を与える誘導報酬を追加する（キャッチまたはミスで新しいボールが出現したフレームでは基準距離をリセットし、報酬ハッキングが起きないようにする）。</span>
+<span id="cb5-563"><a href="#cb5-563" aria-label="563"></a></span>
+<span id="cb5-564"><a href="#cb5-564" aria-label="564"></a>【出力と実演】</span>
+<span id="cb5-565"><a href="#cb5-565" aria-label="565"></a></span>
+<span id="cb5-566"><a href="#cb5-566" aria-label="566"></a><span class="ss">- </span>10エピソードごとの平均キャッチ数の推移をグラフ <span class="in">`ball_catch_train_result.png`</span> に保存・表示する。</span>
+<span id="cb5-567"><a href="#cb5-567" aria-label="567"></a><span class="ss">- </span>学習完了後、誘導報酬を含めない「元のゲームルール」で各エージェントを 100 エピソードずつ公平にテストし、元の平均総報酬・平均キャッチ数（10個満点）・クリア率を表形式で表示する。</span>
+<span id="cb5-568"><a href="#cb5-568" aria-label="568"></a><span class="ss">- </span>最後に <span class="in">`render_mode="human"`</span> で報酬改善後の学習済み AI のプレイを Pygame ウィンドウで 2 エピソード実演する。</span>
+<span id="cb5-569"><a href="#cb5-569" aria-label="569"></a>:::</span>
+<span id="cb5-570"><a href="#cb5-570" aria-label="570"></a></span>
+<span id="cb5-571"><a href="#cb5-571" aria-label="571"></a><span class="fu">#### 生成されたプログラムのダウンロードと実行結果</span></span>
+<span id="cb5-572"><a href="#cb5-572" aria-label="572"></a></span>
+<span id="cb5-573"><a href="#cb5-573" aria-label="573"></a>上記のプロンプトによって作成された訓練・比較プログラムは、以下からダウンロードできます。第10回の <span class="co">[</span><span class="ot">`ball_catch_game.py`</span><span class="co">](ball_catch_game.py)</span>{download="ball_catch_game.py"}・第11回の <span class="co">[</span><span class="ot">`ball_catch_env.py`</span><span class="co">](ball_catch_env.py)</span>{download="ball_catch_env.py"} と同じフォルダに保存して実行してください。</span>
+<span id="cb5-574"><a href="#cb5-574" aria-label="574"></a></span>
+<span id="cb5-575"><a href="#cb5-575" aria-label="575"></a><span class="ss">- </span>📥 **[`ball_catch_train.py` をダウンロードする](ball_catch_train.py){download="ball_catch_train.py"}**</span>
+<span id="cb5-576"><a href="#cb5-576" aria-label="576"></a></span>
+<span id="cb5-577"><a href="#cb5-577" aria-label="577"></a>ターミナルで <span class="in">`python ball_catch_train.py`</span>（macOS は <span class="in">`python3 ball_catch_train.py`</span>）を実行すると、数秒で訓練とテスト評価が完了し、以下のような結果が表示されます：</span>
+<span id="cb5-578"><a href="#cb5-578" aria-label="578"></a></span>
+<span id="cb5-579"><a href="#cb5-579" aria-label="579"></a><span class="in">```text</span></span>
+<span id="cb5-580"><a href="#cb5-580" aria-label="580"></a><span class="in">======================================================================</span></span>
+<span id="cb5-581"><a href="#cb5-581" aria-label="581"></a><span class="in">  テスト評価結果 (100 エピソード / 元のゲームルールで公平比較)</span></span>
+<span id="cb5-582"><a href="#cb5-582" aria-label="582"></a><span class="in">======================================================================</span></span>
+<span id="cb5-583"><a href="#cb5-583" aria-label="583"></a><span class="in">エージェント                                元の平均総報酬        平均キャッチ数       クリア率</span></span>
+<span id="cb5-584"><a href="#cb5-584" aria-label="584"></a><span class="in">----------------------------------------------------------------------</span></span>
+<span id="cb5-585"><a href="#cb5-585" aria-label="585"></a><span class="in">① ランダム方策 (第11回ベースライン)             -2.04        0.96 / 10 個       0.0%</span></span>
+<span id="cb5-586"><a href="#cb5-586" aria-label="586"></a><span class="in">② 初回訓練 (元の報酬のみ・80回)                +4.95        7.38 / 10 個      36.0%</span></span>
+<span id="cb5-587"><a href="#cb5-587" aria-label="587"></a><span class="in">③ 報酬改善後 (Reward Shaping・80回)        +9.85       10.00 / 10 個     100.0%</span></span>
+<span id="cb5-588"><a href="#cb5-588" aria-label="588"></a><span class="in">----------------------------------------------------------------------</span></span>
+<span id="cb5-589"><a href="#cb5-589" aria-label="589"></a><span class="in">```</span></span>
+<span id="cb5-590"><a href="#cb5-590" aria-label="590"></a></span>
+<span id="cb5-591"><a href="#cb5-591" aria-label="591"></a>また、訓練中の平均キャッチ数（上限10個）の成長曲線は以下のようになります：</span>
+<span id="cb5-592"><a href="#cb5-592" aria-label="592"></a></span>
+<span id="cb5-593"><a href="#cb5-593" aria-label="593"></a><span class="in">```{=html}</span></span>
+<span id="cb5-594"><a href="#cb5-594" aria-label="594"></a><span class="in">&lt;svg viewBox="0 0 740 375" width="100%" height="375" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb5-595"><a href="#cb5-595" aria-label="595"></a><span class="in">  &lt;text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;斜めボールキャッチ AI の訓練比較：元の疎報酬 vs 報酬設計の改善（Reward Shaping）&lt;/text&gt;</span></span>
+<span id="cb5-596"><a href="#cb5-596" aria-label="596"></a></span>
+<span id="cb5-597"><a href="#cb5-597" aria-label="597"></a><span class="in">  &lt;!-- Plot Area Background (x: 75..715 for ep 0..80, y: 52..322 where y=322 is 0 and y=62 is 10) --&gt;</span></span>
+<span id="cb5-598"><a href="#cb5-598" aria-label="598"></a><span class="in">  &lt;rect x="75" y="48" width="640" height="274" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/&gt;</span></span>
+<span id="cb5-599"><a href="#cb5-599" aria-label="599"></a></span>
+<span id="cb5-600"><a href="#cb5-600" aria-label="600"></a><span class="in">  &lt;!-- Horizontal Grid Lines (26px per 1 catch) --&gt;</span></span>
+<span id="cb5-601"><a href="#cb5-601" aria-label="601"></a><span class="in">  &lt;line x1="75" y1="270" x2="715" y2="270" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-602"><a href="#cb5-602" aria-label="602"></a><span class="in">  &lt;line x1="75" y1="218" x2="715" y2="218" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-603"><a href="#cb5-603" aria-label="603"></a><span class="in">  &lt;line x1="75" y1="166" x2="715" y2="166" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-604"><a href="#cb5-604" aria-label="604"></a><span class="in">  &lt;line x1="75" y1="114" x2="715" y2="114" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-605"><a href="#cb5-605" aria-label="605"></a><span class="in">  &lt;line x1="75" y1="62" x2="715" y2="62" stroke="#047857" stroke-width="1.6" stroke-dasharray="6,4"/&gt;</span></span>
+<span id="cb5-606"><a href="#cb5-606" aria-label="606"></a></span>
+<span id="cb5-607"><a href="#cb5-607" aria-label="607"></a><span class="in">  &lt;!-- Vertical Grid Lines (every 10 eps = 80px) --&gt;</span></span>
+<span id="cb5-608"><a href="#cb5-608" aria-label="608"></a><span class="in">  &lt;line x1="155" y1="48" x2="155" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-609"><a href="#cb5-609" aria-label="609"></a><span class="in">  &lt;line x1="235" y1="48" x2="235" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-610"><a href="#cb5-610" aria-label="610"></a><span class="in">  &lt;line x1="315" y1="48" x2="315" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-611"><a href="#cb5-611" aria-label="611"></a><span class="in">  &lt;line x1="395" y1="48" x2="395" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-612"><a href="#cb5-612" aria-label="612"></a><span class="in">  &lt;line x1="475" y1="48" x2="475" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-613"><a href="#cb5-613" aria-label="613"></a><span class="in">  &lt;line x1="555" y1="48" x2="555" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-614"><a href="#cb5-614" aria-label="614"></a><span class="in">  &lt;line x1="635" y1="48" x2="635" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb5-615"><a href="#cb5-615" aria-label="615"></a></span>
+<span id="cb5-616"><a href="#cb5-616" aria-label="616"></a><span class="in">  &lt;!-- Y Axis Labels --&gt;</span></span>
+<span id="cb5-617"><a href="#cb5-617" aria-label="617"></a><span class="in">  &lt;text x="67" y="326" text-anchor="end" font-size="10.5" fill="#475569"&gt;0&lt;/text&gt;</span></span>
+<span id="cb5-618"><a href="#cb5-618" aria-label="618"></a><span class="in">  &lt;text x="67" y="274" text-anchor="end" font-size="10.5" fill="#475569"&gt;2&lt;/text&gt;</span></span>
+<span id="cb5-619"><a href="#cb5-619" aria-label="619"></a><span class="in">  &lt;text x="67" y="222" text-anchor="end" font-size="10.5" fill="#475569"&gt;4&lt;/text&gt;</span></span>
+<span id="cb5-620"><a href="#cb5-620" aria-label="620"></a><span class="in">  &lt;text x="67" y="170" text-anchor="end" font-size="10.5" fill="#475569"&gt;6&lt;/text&gt;</span></span>
+<span id="cb5-621"><a href="#cb5-621" aria-label="621"></a><span class="in">  &lt;text x="67" y="118" text-anchor="end" font-size="10.5" fill="#475569"&gt;8&lt;/text&gt;</span></span>
+<span id="cb5-622"><a href="#cb5-622" aria-label="622"></a><span class="in">  &lt;text x="67" y="66" text-anchor="end" font-size="10.5" font-weight="bold" fill="#047857"&gt;10&lt;/text&gt;</span></span>
+<span id="cb5-623"><a href="#cb5-623" aria-label="623"></a><span class="in">  &lt;text x="24" y="185" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155" transform="rotate(-90 24,185)"&gt;直近 10 回の平均キャッチ数（上限 10 個）&lt;/text&gt;</span></span>
+<span id="cb5-624"><a href="#cb5-624" aria-label="624"></a></span>
+<span id="cb5-625"><a href="#cb5-625" aria-label="625"></a><span class="in">  &lt;!-- X Axis Labels --&gt;</span></span>
+<span id="cb5-626"><a href="#cb5-626" aria-label="626"></a><span class="in">  &lt;text x="75" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;0&lt;/text&gt;</span></span>
+<span id="cb5-627"><a href="#cb5-627" aria-label="627"></a><span class="in">  &lt;text x="155" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;10&lt;/text&gt;</span></span>
+<span id="cb5-628"><a href="#cb5-628" aria-label="628"></a><span class="in">  &lt;text x="235" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;20&lt;/text&gt;</span></span>
+<span id="cb5-629"><a href="#cb5-629" aria-label="629"></a><span class="in">  &lt;text x="315" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;30&lt;/text&gt;</span></span>
+<span id="cb5-630"><a href="#cb5-630" aria-label="630"></a><span class="in">  &lt;text x="395" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;40&lt;/text&gt;</span></span>
+<span id="cb5-631"><a href="#cb5-631" aria-label="631"></a><span class="in">  &lt;text x="475" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;50&lt;/text&gt;</span></span>
+<span id="cb5-632"><a href="#cb5-632" aria-label="632"></a><span class="in">  &lt;text x="555" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;60&lt;/text&gt;</span></span>
+<span id="cb5-633"><a href="#cb5-633" aria-label="633"></a><span class="in">  &lt;text x="635" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;70&lt;/text&gt;</span></span>
+<span id="cb5-634"><a href="#cb5-634" aria-label="634"></a><span class="in">  &lt;text x="715" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;80&lt;/text&gt;</span></span>
+<span id="cb5-635"><a href="#cb5-635" aria-label="635"></a><span class="in">  &lt;text x="395" y="362" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155"&gt;学習エピソード数&lt;/text&gt;</span></span>
+<span id="cb5-636"><a href="#cb5-636" aria-label="636"></a></span>
+<span id="cb5-637"><a href="#cb5-637" aria-label="637"></a><span class="in">  &lt;!-- Baseline 1: Random Policy (0.96 -&gt; y=297) --&gt;</span></span>
+<span id="cb5-638"><a href="#cb5-638" aria-label="638"></a><span class="in">  &lt;line x1="75" y1="297" x2="715" y2="297" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,3"/&gt;</span></span>
+<span id="cb5-639"><a href="#cb5-639" aria-label="639"></a></span>
+<span id="cb5-640"><a href="#cb5-640" aria-label="640"></a><span class="in">  &lt;!-- Curve 2: Initial Sparse Reward ([1.2, 0.5, 1.0, 1.4, 1.3, 1.3, 2.2, 4.8]) --&gt;</span></span>
+<span id="cb5-641"><a href="#cb5-641" aria-label="641"></a><span class="in">  &lt;polyline fill="none" stroke="#ea580c" stroke-width="2.5"</span></span>
+<span id="cb5-642"><a href="#cb5-642" aria-label="642"></a><span class="in">    points="155,291 235,309 315,296 395,286 475,288 555,288 635,265 715,197"/&gt;</span></span>
+<span id="cb5-643"><a href="#cb5-643" aria-label="643"></a><span class="in">  &lt;g fill="#ea580c"&gt;</span></span>
+<span id="cb5-644"><a href="#cb5-644" aria-label="644"></a><span class="in">    &lt;rect x="152" y="288" width="6" height="6"/&gt;&lt;rect x="232" y="306" width="6" height="6"/&gt;</span></span>
+<span id="cb5-645"><a href="#cb5-645" aria-label="645"></a><span class="in">    &lt;rect x="312" y="293" width="6" height="6"/&gt;&lt;rect x="392" y="283" width="6" height="6"/&gt;</span></span>
+<span id="cb5-646"><a href="#cb5-646" aria-label="646"></a><span class="in">    &lt;rect x="472" y="285" width="6" height="6"/&gt;&lt;rect x="552" y="285" width="6" height="6"/&gt;</span></span>
+<span id="cb5-647"><a href="#cb5-647" aria-label="647"></a><span class="in">    &lt;rect x="632" y="262" width="6" height="6"/&gt;&lt;rect x="712" y="194" width="6" height="6"/&gt;</span></span>
+<span id="cb5-648"><a href="#cb5-648" aria-label="648"></a><span class="in">  &lt;/g&gt;</span></span>
+<span id="cb5-649"><a href="#cb5-649" aria-label="649"></a></span>
+<span id="cb5-650"><a href="#cb5-650" aria-label="650"></a><span class="in">  &lt;!-- Curve 3: Improved Reward Shaping ([1.5, 1.7, 2.8, 4.4, 6.3, 7.9, 9.0, 10.0]) --&gt;</span></span>
+<span id="cb5-651"><a href="#cb5-651" aria-label="651"></a><span class="in">  &lt;polyline fill="none" stroke="#2563eb" stroke-width="2.9"</span></span>
+<span id="cb5-652"><a href="#cb5-652" aria-label="652"></a><span class="in">    points="155,283 235,278 315,249 395,208 475,158 555,117 635,88 715,62"/&gt;</span></span>
+<span id="cb5-653"><a href="#cb5-653" aria-label="653"></a><span class="in">  &lt;g fill="#2563eb"&gt;</span></span>
+<span id="cb5-654"><a href="#cb5-654" aria-label="654"></a><span class="in">    &lt;circle cx="155" cy="283" r="4"/&gt;&lt;circle cx="235" cy="278" r="4"/&gt;</span></span>
+<span id="cb5-655"><a href="#cb5-655" aria-label="655"></a><span class="in">    &lt;circle cx="315" cy="249" r="4"/&gt;&lt;circle cx="395" cy="208" r="4"/&gt;</span></span>
+<span id="cb5-656"><a href="#cb5-656" aria-label="656"></a><span class="in">    &lt;circle cx="475" cy="158" r="4"/&gt;&lt;circle cx="555" cy="117" r="4"/&gt;</span></span>
+<span id="cb5-657"><a href="#cb5-657" aria-label="657"></a><span class="in">    &lt;circle cx="635" cy="88" r="4"/&gt;&lt;circle cx="715" cy="62" r="4"/&gt;</span></span>
+<span id="cb5-658"><a href="#cb5-658" aria-label="658"></a><span class="in">  &lt;/g&gt;</span></span>
+<span id="cb5-659"><a href="#cb5-659" aria-label="659"></a></span>
+<span id="cb5-660"><a href="#cb5-660" aria-label="660"></a><span class="in">  &lt;!-- Legend Box (Top-Left open region) --&gt;</span></span>
+<span id="cb5-661"><a href="#cb5-661" aria-label="661"></a><span class="in">  &lt;rect x="88" y="74" width="368" height="86" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" opacity="0.96"/&gt;</span></span>
+<span id="cb5-662"><a href="#cb5-662" aria-label="662"></a><span class="in">  &lt;line x1="100" y1="90" x2="128" y2="90" stroke="#2563eb" stroke-width="3"/&gt;</span></span>
+<span id="cb5-663"><a href="#cb5-663" aria-label="663"></a><span class="in">  &lt;circle cx="114" cy="90" r="3.5" fill="#2563eb"/&gt;</span></span>
+<span id="cb5-664"><a href="#cb5-664" aria-label="664"></a><span class="in">  &lt;text x="136" y="94" font-size="9.8" font-weight="bold" fill="#1d4ed8"&gt;③ 報酬改善後（Reward Shaping / クリア率 100.0%）&lt;/text&gt;</span></span>
+<span id="cb5-665"><a href="#cb5-665" aria-label="665"></a><span class="in">  &lt;line x1="100" y1="110" x2="128" y2="110" stroke="#ea580c" stroke-width="2.4"/&gt;</span></span>
+<span id="cb5-666"><a href="#cb5-666" aria-label="666"></a><span class="in">  &lt;rect x="111" y="107" width="6" height="6" fill="#ea580c"/&gt;</span></span>
+<span id="cb5-667"><a href="#cb5-667" aria-label="667"></a><span class="in">  &lt;text x="136" y="114" font-size="9.8" font-weight="bold" fill="#c2410c"&gt;② 初回訓練（元の報酬のみ / クリア率 36.0%）&lt;/text&gt;</span></span>
+<span id="cb5-668"><a href="#cb5-668" aria-label="668"></a><span class="in">  &lt;line x1="100" y1="130" x2="128" y2="130" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,3"/&gt;</span></span>
+<span id="cb5-669"><a href="#cb5-669" aria-label="669"></a><span class="in">  &lt;text x="136" y="134" font-size="9.8" fill="#b91c1c"&gt;① ランダム方策ベースライン（平均 0.96 個・クリア率 0%）&lt;/text&gt;</span></span>
+<span id="cb5-670"><a href="#cb5-670" aria-label="670"></a><span class="in">  &lt;line x1="100" y1="148" x2="128" y2="148" stroke="#047857" stroke-width="1.5" stroke-dasharray="5,3"/&gt;</span></span>
+<span id="cb5-671"><a href="#cb5-671" aria-label="671"></a><span class="in">  &lt;text x="136" y="151" font-size="9.3" fill="#047857"&gt;ゲームクリア（10 個キャッチ満点）&lt;/text&gt;</span></span>
+<span id="cb5-672"><a href="#cb5-672" aria-label="672"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb5-673"><a href="#cb5-673" aria-label="673"></a><span class="in">```</span></span>
+<span id="cb5-674"><a href="#cb5-674" aria-label="674"></a></span>
+<span id="cb5-675"><a href="#cb5-675" aria-label="675"></a>結果を見ると、元の報酬のみの **② 初回訓練** では最初の60エピソード近くまでランダム方策と変わらない約1個前後に停滞し、80エピソード時点のテストクリア率も **36.0%** にとどまっています。これに対し、「ボールの横位置に近づいたら微小プラス・離れたら微小マイナス」という誘導報酬を加えた **③ 報酬改善後** は、序盤から着実にボールを追いかける動きを身につけ、同じ80エピソードで**テスト100回すべて10個連続キャッチ（クリア率 100.0%）**を達成しています。</span>
+<span id="cb5-676"><a href="#cb5-676" aria-label="676"></a></span>
+<span id="cb5-677"><a href="#cb5-677" aria-label="677"></a>自分のミニプロジェクトでも、この例を参考にして自分のゲーム環境でAIを訓練し、動きを観察しながら報酬設計や状態の改善に挑戦してみましょう！</span>
+<span id="cb5-678"><a href="#cb5-678" aria-label="678"></a></span>
+<span id="cb5-679"><a href="#cb5-679" aria-label="679"></a>::: {.callout-note icon=false}</span>
+<span id="cb5-680"><a href="#cb5-680" aria-label="680"></a><span class="fu">### 練習問題 12-03：自作ゲームAIの初回訓練と報酬設計の改善の記録</span></span>
+<span id="cb5-681"><a href="#cb5-681" aria-label="681"></a><span class="ss">1. </span>あなたの自作ゲーム環境でAIを訓練したとき、最初の設定では学習曲線やAIの動きはどうなりましたか？ランダム方策（前回のベースライン）と比べて平均報酬やクリア率は上がりましたか？</span>
+<span id="cb5-682"><a href="#cb5-682" aria-label="682"></a><span class="ss">2. </span>AIをさらに賢く動かすために、報酬の配分（誘導報酬の追加やペナルティの調整など）や状態の項目、学習エピソード数をどのように変更（改善）しましたか？また、変更前後でAIの振る舞いとテスト成績がどう変わったかを記録しておきましょう（次回の分析・考察で使います）。</span>
+<span id="cb5-683"><a href="#cb5-683" aria-label="683"></a>:::</span>
+<span id="cb5-684"><a href="#cb5-684" aria-label="684"></a></span>
+<span id="cb5-685"><a href="#cb5-685" aria-label="685"></a>---</span>
+<span id="cb5-686"><a href="#cb5-686" aria-label="686"></a></span>
+<span id="cb5-687"><a href="#cb5-687" aria-label="687"></a><span class="fu">## まとめ</span></span>
+<span id="cb5-688"><a href="#cb5-688" aria-label="688"></a></span>
+<span id="cb5-689"><a href="#cb5-689" aria-label="689"></a><span class="ss">- </span>**方策勾配法（Policy Gradient）**: 価値関数（Q値）を経由せず、状態から各行動を選ぶ確率 $\pi(a \mid s)$ を直接ニューラルネットワークで出力し、高い収益が得られた行動の確率を高めるように学習する手法。</span>
+<span id="cb5-690"><a href="#cb5-690" aria-label="690"></a><span class="ss">- </span>**Actor-Critic と PPO**: 行動を選ぶ「Actor（方策ネット）」と、1ステップごとに見込みとの差を採点する「Critic（価値ネット）」を組み合わせ、さらに1回の更新での急激な確率変化をクリッピングで防ぐことで、複雑な物理制御（<span class="in">`LunarLander-v3`</span> など）も安定かつ高速に学習できる現代の標準手法。</span>
+<span id="cb5-691"><a href="#cb5-691" aria-label="691"></a><span class="ss">- </span>**報酬設計（Reward Shaping）の重要性**: AIは与えられた報酬の合計だけを忠実に最大化する。疎報酬による停滞や報酬ハッキング（抜け穴）を診断し、「目標に近づいた差分だけプラスを与える」といった誘導報酬を設計・検証することが賢いAIを育てる鍵となる。</span></code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

@@ -4,7 +4,7 @@
 
 前章で学んだ DQN（および Q-learning）は、まず「各行動の価値（Q値）」を計算し、その中から一番価値が高い行動を選ぶという**「価値ベース（Value-based）」**の手法でした。
 
-本章の前半では、もう1つの大きな柱である**「方策ベース（Policy-based）」**の手法――すなわち、Q値を計算する代わりに**「どの行動を何%の確率で選ぶか（方策 $\pi$）」そのものをニューラルネットワークで直接学習する「方策勾配法（Policy Gradient）」**と、現代の強化学習で最も広く使われている **Actor-Critic / PPO** の考え方を学びます。
+本章の前半では、もう1つの大きな柱である**「方策ベース（Policy-based）」**の手法――すなわち、Q値を計算する代わりに**「どの行動を何%の確率で選ぶか（方策 $\pi$）」そのものをニューラルネットワークで直接学習する「方策勾配法（Policy Gradient）」**と、現代の強化学習で最も広く使われている **Actor-Critic / PPO** の考え方を学びます。そのうえで、Gymnasium の代表的な物理制御ゲームである **`"LunarLander-v3"`（月面着陸船の制御）** を題材として、実験プログラムをダウンロードして実行し、純粋な方策勾配法と Actor-Critic（PPO）の学習の違いを体験します。
 
 後半の**ミニプロジェクト(3)**では、前回完成させた自作ゲームの Gymnasium 環境に強化学習アルゴリズムを接続してAIプレーヤーの訓練を開始し、**報酬設計（Reward Shaping）の工夫**によってAIをより賢く育てる試行錯誤を行います。
 
@@ -15,85 +15,677 @@
 これまで学んできた強化学習アルゴリズムと、本章で学ぶアルゴリズムの違いを整理しましょう。
 
 1. **価値ベース（Value-based）：Q-learning、DQN**
-   - **考え方**：まず各行動の「見込み点数（Q値）」を予測し、「点数が一番高い行動」を選ぶ（例：左のQ値が `12.5`、右のQ値が `45.0` だから、右を100%選ぶ）。
+   - **考え方**：まず各行動の「見込み点数（Q値）」を予測し、「点数が一番高い行動」を1つ選ぶ（例：メインエンジン噴射のQ値が `+42.5` で最大だから、それを100%選ぶ）。
    - **弱点**：
      - じゃんけんや駆け引きのあるゲームのように「あえて30%と70%の確率で行動を混ぜる（確率的方策）」ことができない。
      - 車のハンドル角度（$-30^\circ \sim +30^\circ$ の任意の小数）やロボットのモーター出力のように、**行動自体が連続値**である場合、「すべての行動のQ値を並べて最大値を探す」ことができない。
 
 2. **方策ベース（Policy-based）：方策勾配法（Policy Gradient）**
-   - **考え方**：Q値を計算せず、ニューラルネットワークに状態 $s$ を入力したら、**各行動を選ぶ確率（例：`[左を選ぶ確率 15%, 右を選ぶ確率 85%]`）を直接出力させる**。
+   - **考え方**：Q値を計算せず、ニューラルネットワークに状態 $s$ を入力したら、**各行動を選ぶ確率 $\pi(a \mid s)$（例：`[何もしない 6%, 左噴射 10%, メイン噴射 78%, 右噴射 6%]`）を直接出力させる**。
+
+```{=html}
+<svg viewBox="0 0 740 420" width="100%" height="420" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="pg-arrow-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c" />
+    </marker>
+    <marker id="pg-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="pg-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" />
+    </marker>
+  </defs>
+
+  <text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【価値ベース（DQN）と方策ベース（方策勾配法）の違い】月面着陸船における行動決定の比較</text>
+
+  <!-- ==================== Top Panel: Value-based (DQN) ==================== -->
+  <rect x="18" y="42" width="704" height="170" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.6"/>
+  <rect x="18" y="42" width="704" height="26" rx="8" fill="#fed7aa"/>
+  <rect x="18" y="60" width="704" height="8" fill="#fed7aa"/>
+  <text x="32" y="60" font-size="12" font-weight="bold" fill="#9a3412">① 価値ベース（DQN / Q-learning）：まず「見込み点数（Q値）」を予測して最大値を選ぶ</text>
+
+  <!-- State Input -->
+  <rect x="30" y="82" width="145" height="92" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="102" y="100" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155">現在の状態 s（8次元）</text>
+  <line x1="40" y1="106" x2="165" y2="106" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="42" y="122" font-size="9.2" fill="#0f172a">座標 (x, y) = (0.05, 0.42)</text>
+  <text x="42" y="137" font-size="9.2" fill="#0f172a">速度 (vx, vy) = (-0.1, -0.8)</text>
+  <text x="42" y="152" font-size="9.2" fill="#0f172a">角度 θ, 角速度 ω</text>
+  <text x="42" y="167" font-size="9.2" fill="#0f172a">左右の脚の接地 (0, 0)</text>
+
+  <line x1="175" y1="128" x2="206" y2="128" stroke="#ea580c" stroke-width="2.2" marker-end="url(#pg-arrow-orange)"/>
+
+  <!-- Q-Network -->
+  <rect x="212" y="88" width="148" height="80" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="286" y="112" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412">Q ネットワーク</text>
+  <text x="286" y="131" text-anchor="middle" font-size="9.2" fill="#7c2d12">各行動の将来の収益の</text>
+  <text x="286" y="146" text-anchor="middle" font-size="9.2" fill="#7c2d12">予測値 Q(s, a) を計算</text>
+
+  <line x1="360" y1="128" x2="391" y2="128" stroke="#ea580c" stroke-width="2.2" marker-end="url(#pg-arrow-orange)"/>
+
+  <!-- Q-Values Output -->
+  <rect x="397" y="78" width="166" height="100" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.6"/>
+  <text x="480" y="95" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#9a3412">出力：各行動の Q値（点数）</text>
+  <text x="410" y="113" font-size="9.3" fill="#475569">0: 何もしない　 +12.4 点</text>
+  <text x="410" y="129" font-size="9.3" fill="#475569">1: 左エンジン　  +8.1 点</text>
+  <rect x="405" y="135" width="150" height="18" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="410" y="148" font-size="9.5" font-weight="bold" fill="#b45309">2: メイン噴射　 +42.5 点 ★</text>
+  <text x="410" y="166" font-size="9.3" fill="#475569">3: 右エンジン　  +5.0 点</text>
+
+  <line x1="563" y1="128" x2="592" y2="128" stroke="#ea580c" stroke-width="2.2" marker-end="url(#pg-arrow-orange)"/>
+
+  <!-- Action Selection -->
+  <rect x="598" y="86" width="112" height="84" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="654" y="107" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#9a3412">最大値を1つ選ぶ</text>
+  <text x="654" y="127" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#c2410c">行動 2 を選択</text>
+  <text x="654" y="145" text-anchor="middle" font-size="8.6" fill="#7c2d12">※探索には別途</text>
+  <text x="654" y="158" text-anchor="middle" font-size="8.6" fill="#7c2d12">ε-greedy 法が必要</text>
+
+  <text x="370" y="200" text-anchor="middle" font-size="9.3" fill="#b91c1c">弱点：確率的に行動を混ぜる戦略が作れず、ハンドル角度などの「連続値の行動」では最大値を探せない</text>
+
+  <!-- ==================== Bottom Panel: Policy-based (Policy Gradient) ==================== -->
+  <rect x="18" y="226" width="704" height="180" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="18" y="226" width="704" height="26" rx="8" fill="#bfdbfe"/>
+  <rect x="18" y="244" width="704" height="8" fill="#bfdbfe"/>
+  <text x="32" y="244" font-size="12" font-weight="bold" fill="#1e3a8a">② 方策ベース（方策勾配法 / Actor）：Q値を使わず「各行動を選ぶ確率 π(a|s)」を直接出力する</text>
+
+  <!-- State Input -->
+  <rect x="30" y="268" width="145" height="92" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="102" y="286" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e40af">現在の状態 s（8次元）</text>
+  <line x1="40" y1="292" x2="165" y2="292" stroke="#dbeafe" stroke-width="1"/>
+  <text x="42" y="308" font-size="9.2" fill="#0f172a">座標 (x, y) = (0.05, 0.42)</text>
+  <text x="42" y="323" font-size="9.2" fill="#0f172a">速度 (vx, vy) = (-0.1, -0.8)</text>
+  <text x="42" y="338" font-size="9.2" fill="#0f172a">角度 θ, 角速度 ω</text>
+  <text x="42" y="353" font-size="9.2" fill="#0f172a">左右の脚の接地 (0, 0)</text>
+
+  <line x1="175" y1="314" x2="206" y2="314" stroke="#2563eb" stroke-width="2.2" marker-end="url(#pg-arrow-blue)"/>
+
+  <!-- Policy Network -->
+  <rect x="212" y="274" width="148" height="80" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="286" y="296" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e40af">方策ネットワーク</text>
+  <text x="286" y="313" text-anchor="middle" font-size="9.2" fill="#1e3a8a">（Actor）</text>
+  <text x="286" y="331" text-anchor="middle" font-size="9" fill="#334155">出力層で合計 100% の</text>
+  <text x="286" y="344" text-anchor="middle" font-size="9" fill="#334155">確率（Softmax）に変換</text>
+
+  <line x1="360" y1="314" x2="391" y2="314" stroke="#2563eb" stroke-width="2.2" marker-end="url(#pg-arrow-blue)"/>
+
+  <!-- Probabilities Output -->
+  <rect x="397" y="264" width="166" height="100" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="480" y="281" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#15803d">出力：選択確率 π(a|s)</text>
+  <text x="407" y="299" font-size="9.1" fill="#475569">0: なし　　   6%</text>
+  <rect x="492" y="290" width="60" height="9" rx="2" fill="#e2e8f0"/><rect x="492" y="290" width="5" height="9" rx="2" fill="#94a3b8"/>
+  <text x="407" y="316" font-size="9.1" fill="#475569">1: 左噴射　  10%</text>
+  <rect x="492" y="307" width="60" height="9" rx="2" fill="#e2e8f0"/><rect x="492" y="307" width="8" height="9" rx="2" fill="#f97316"/>
+  <text x="407" y="334" font-size="9.3" font-weight="bold" fill="#15803d">2: メイン　  78%</text>
+  <rect x="492" y="325" width="60" height="9" rx="2" fill="#e2e8f0"/><rect x="492" y="325" width="47" height="9" rx="2" fill="#2563eb"/>
+  <text x="407" y="352" font-size="9.1" fill="#475569">3: 右噴射　   6%</text>
+  <rect x="492" y="343" width="60" height="9" rx="2" fill="#e2e8f0"/><rect x="492" y="343" width="5" height="9" rx="2" fill="#a855f7"/>
+
+  <line x1="563" y1="314" x2="592" y2="314" stroke="#16a34a" stroke-width="2.2" marker-end="url(#pg-arrow-green)"/>
+
+  <!-- Probabilistic Sampling -->
+  <rect x="598" y="272" width="112" height="84" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="654" y="292" text-anchor="middle" font-size="9.6" font-weight="bold" fill="#15803d">確率に従って抽選</text>
+  <text x="654" y="312" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#14532d">78%で行動2を選択</text>
+  <text x="654" y="330" text-anchor="middle" font-size="8.6" fill="#166534">初期は均等(25%)で探索し</text>
+  <text x="654" y="343" text-anchor="middle" font-size="8.6" fill="#166534">成長とともに確信度UP！</text>
+
+  <text x="370" y="392" text-anchor="middle" font-size="9.3" font-weight="bold" fill="#1d4ed8">✔ 探索から活用へ滑らかに移行でき、確率的な駆け引きや連続値制御（ロボット・自動運転）にもそのまま拡張可能！</text>
+</svg>
+```
+
+### 「確率」を直接出力することのメリット
+
+方策ベースのネットワークでは、学習が始まったばかりの頃は4つの行動の確率がほぼ `[25%, 25%, 25%, 25%]` と均等に出力されるため、$\varepsilon$-greedy 法のような仕組みを別途作らなくても**自然にいろいろな行動を試す「探索」**が行われます。そして学習が進むにつれて、自信のある場面では `[1%, 1%, 97%, 1%]` のように確率が絞り込まれ、**自然に「活用」へと滑らかに移行**していきます。
 
 ---
 
-## 方策勾配法（Policy Gradient）の直感的な仕組み
+## 方策勾配法と Actor-Critic（PPO）の直感的な仕組み
 
-方策勾配法がどのようにして行動の確率を調整していくのか、そのアイデアは驚くほどシンプルです。
+### 純粋な方策勾配法（REINFORCE）の基本アイデアと弱点
 
-1. まず現在のネットワークが出力する確率に従って、実際にゲームをプレイしてみます。
-2. **「結果として高い報酬（良い収益）が得られたとき」**は、そのとき選んだ行動の**選択確率が次回から少し上がるように**ネットワークを調整します。
-3. **「結果として低い報酬（悪い収益）しか得られなかったとき」**は、そのとき選んだ行動の**選択確率が次回から少し下がるように**ネットワークを調整します。
+方策勾配法がどのようにして行動の確率を調整していくのか、最も基本的な手法である **REINFORCE** のアイデアは驚くほどシンプルです。
 
-これを繰り返すことで、良い結果につながる行動の確率がどんどん高まり、最終的には最適な行動をほぼ100%（あるいは状況に応じた最適な確率配分で）選べるようになります。
+1. まず現在のネットワークが出力する確率に従って、エピソード終了までゲームをプレイしてみます。
+2. **「結果として高い収益が得られたとき」**は、そのエピソードで選んだ行動の**選択確率が次回から少し上がるように**ネットワークの重みを調整します。
+3. **「結果として低い収益しか得られなかったとき」**は、そのエピソードで選んだ行動の**選択確率が次回から少し下がるように**ネットワークの重みを調整します。
+
+しかし、この純粋な方策勾配法には、第10回の Cart Pole で見た**「モンテカルロ法」とまったく同じ弱点**があります。エピソードが最後まで終わらないと結果が分からないうえ、「途中までは完璧な姿勢で降下していたのに、着地直前の1ミスで墜落して $-100$ 点を食らった」という場合、**途中の素晴らしかった行動まですべてまとめて「悪い結果だった」として確率が引き下げられてしまう**のです。このように運や最後のミスによる結果のばらつき（分散）が大きいため、ステップ数の長い制御問題では学習が非常に遅く不安定になります。
 
 ### 現代の主流：Actor-Critic（アクター・クリティック）と PPO
 
-純粋な方策勾配法（REINFORCEなど）は、モンテカルロ法と同じく「エピソードが最後まで終わらないと結果が分からず、運による結果のばらつきが大きい」という弱点がありました。
+そこで現代の強化学習では、「方策ベース」と「価値ベース」の2つのアプローチを合体させて弱点を補い合う **Actor-Critic（アクター・クリティック）** という仕組みが標準として使われています。
 
-そこで現代の強化学習では、これまで学んだ2つのアプローチを合体させた **Actor-Critic（アクター・クリティック）** という仕組みが標準として使われています：
+- **Actor（俳優＝方策ネットワーク）**：状態 $s$ を見て、「どの行動を何%の確率で選ぶか $\pi(a \mid s)$」を決めて実際にプレイ（演技）する役。
+- **Critic（批評家＝価値ネットワーク）**：状態価値関数 $V(s)$ を予測し、「いまの Actor の1手は、普段の平均的な見込み $V(s)$ と比べて**どれだけ予想以上に良かったか／悪かったか（アドバンテージ）**」を**1ステップごとにその場で採点・批評**する役。
 
-- **Actor（俳優＝方策ネットワーク）**：方策勾配法によって「どの行動を選ぶか（確率）」を決めて演技する役。
-- **Critic（批評家＝価値ネットワーク）**：価値関数（$V(s)$ や $Q(s, a)$）を使って、「いまの Actor の行動は、平均的な見込みと比べてどれだけ良かったか／悪かったか」を1ステップごとにその場で採点・批評する役。
+```{=html}
+<svg viewBox="0 0 740 295" width="100%" height="295" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="ac-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="ac-arrow-purple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#7c3aed" />
+    </marker>
+    <marker id="ac-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" />
+    </marker>
+    <marker id="ac-arrow-slate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#475569" />
+    </marker>
+  </defs>
 
-この Actor-Critic をさらに安定させて使いやすくした代表的なアルゴリズムが **PPO（Proximal Policy Optimization：近接方策最適化）** です（OpenAI が開発し、ロボット制御からゲームのAI、さらには ChatGPT の調整に至るまで、現在の強化学習で最もよく使われている手法の1つです）。
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【Actor-Critic と PPO の仕組み】俳優（Actor）と批評家（Critic）の二人三脚による学習</text>
+
+  <!-- Environment Box -->
+  <rect x="28" y="96" width="154" height="118" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <rect x="28" y="96" width="154" height="28" rx="8" fill="#334155"/>
+  <rect x="28" y="116" width="154" height="8" fill="#334155"/>
+  <text x="105" y="115" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#ffffff">ゲーム環境</text>
+  <text x="105" y="142" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e293b">LunarLander-v3 等</text>
+  <text x="105" y="164" text-anchor="middle" font-size="9.2" fill="#475569">行動 a を受け取り</text>
+  <text x="105" y="180" text-anchor="middle" font-size="9.2" fill="#475569">次状態 s' と直後の報酬 r</text>
+  <text x="105" y="196" text-anchor="middle" font-size="9.2" fill="#475569">を1歩ごとに返す</text>
+
+  <!-- State s to Actor & Critic -->
+  <path d="M 182,126 L 266,86" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ac-arrow-slate)"/>
+  <path d="M 182,176 L 266,210" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#ac-arrow-slate)"/>
+  <text x="220" y="94" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155">状態 s</text>
+  <text x="222" y="212" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155">s, s', 報酬 r</text>
+
+  <!-- Actor Box -->
+  <rect x="274" y="48" width="212" height="84" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="380" y="69" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1d4ed8">Actor（俳優：方策ネット）</text>
+  <text x="380" y="88" text-anchor="middle" font-size="9.6" fill="#1e3a8a">各行動を選ぶ確率 π(a|s) を出力し</text>
+  <text x="380" y="104" text-anchor="middle" font-size="9.6" fill="#1e3a8a">実際にゲームをプレイする</text>
+  <text x="380" y="121" text-anchor="middle" font-size="9" font-weight="bold" fill="#2563eb">出力例：[ 6%, 10%, 78%, 6% ]</text>
+
+  <!-- Action Arrow back to Env -->
+  <path d="M 274,64 Q 175,38 108,89" fill="none" stroke="#2563eb" stroke-width="2.3" marker-end="url(#ac-arrow-blue)"/>
+  <rect x="145" y="42" width="96" height="20" rx="4" fill="#dbeafe" stroke="#60a5fa" stroke-width="1"/>
+  <text x="193" y="56" text-anchor="middle" font-size="9.3" font-weight="bold" fill="#1d4ed8">選んだ行動 a</text>
+
+  <!-- Critic Box -->
+  <rect x="274" y="176" width="212" height="86" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="380" y="197" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#6d28d9">Critic（批評家：価値ネット）</text>
+  <text x="380" y="216" text-anchor="middle" font-size="9.6" fill="#4c1d95">状態価値 V(s) を予測し、1歩ごとに</text>
+  <text x="380" y="232" text-anchor="middle" font-size="9.6" fill="#4c1d95">「見込みより良かったか？」を採点</text>
+  <text x="380" y="250" text-anchor="middle" font-size="9" font-weight="bold" fill="#7c3aed">採点値（アドバンテージ）：r + γV(s') - V(s)</text>
+
+  <!-- Critic Feedback + PPO Clip Box -->
+  <path d="M 486,218 L 526,218 L 526,184" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#ac-arrow-purple)"/>
+  <rect x="506" y="80" width="212" height="100" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="612" y="101" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">PPO の安定化ブレーキ</text>
+  <text x="612" y="119" text-anchor="middle" font-size="9.3" fill="#14532d">・採点がプラス → 確率を上げる</text>
+  <text x="612" y="135" text-anchor="middle" font-size="9.3" fill="#14532d">・採点がマイナス → 確率を下げる</text>
+  <rect x="518" y="144" width="188" height="26" rx="4" fill="#dcfce7" stroke="#4ade80" stroke-width="1"/>
+  <text x="612" y="161" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#15803d">★ 1回の変化幅を ±20% 以内に制限！</text>
+
+  <path d="M 526,80 L 526,68 L 493,68" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#ac-arrow-green)"/>
+
+  <text x="370" y="282" text-anchor="middle" font-size="9.5" fill="#475569">Critic が1歩ごとに素早く的確な採点を行い、PPO のクリッピングが「1回の学習で操縦が壊れる事故」を防ぎます。</text>
+</svg>
+```
+
+さらに、この Actor-Critic を飛躍的に安定させて使いやすくした代表的なアルゴリズムが **PPO（Proximal Policy Optimization：近接方策最適化）** です。
+
+方策ネットワークの学習では、「たまたま大きな報酬が出たからといって、**1回の更新で行動確率を急激に変えすぎる（例：25%だった行動を一気に99%に変える）と、それまで身につけた操縦バランスが一瞬で崩壊して二度と立ち直れなくなる**」という事故がよく起きます。そこで PPO は、更新前と更新後の確率の比が一定の範囲（標準では $0.8 \sim 1.2$ 倍、すなわち **$\pm 20\%$ 以内**）を超えないように**変化幅にブレーキ（クリッピング）をかける**工夫を導入しました。このシンプルかつ強力な安定化によって、PPO はロボット制御からゲームAI、さらには ChatGPT などの大規模言語モデルの調整（RLHF）に至るまで、現代の強化学習で最も広く使われる手法となっています。
 
 ::: {.callout-note icon=false}
-### 練習問題 12-01：DQN と方策勾配法・Actor-Critic の比較
+### 練習問題 12-01：DQN と方策勾配法・Actor-Critic（PPO）の比較
 1. ニューラルネットワークに状態を入力したとき、「DQN」が出力するものと、「方策勾配法」が出力するものは、それぞれ何ですか？
-2. Actor-Critic において、「Actor（俳優）」と「Critic（批評家）」はそれぞれどのような役割を分担していますか？
+2. Actor-Critic において、「Actor（俳優）」と「Critic（批評家）」はそれぞれどのような役割を分担していますか？また、PPO が1回の更新で確率の変化幅に制限（クリッピング）をかけているのはなぜですか？
 :::
 
 ---
 
-## vibe coding：方策勾配法（または PPO）で Cart Pole を学習する
+## Lunar Lander 環境と方策勾配法・PPO の比較実験
 
-**vibe coding** によって、`CartPole-v1` を方策勾配法（または Stable-Baselines3 の `PPO`）で学習させるプログラムを作成し、行動の選択確率がどのように学習されるかを確認しましょう。
+### 月面着陸ゲーム `LunarLander-v3` の仕組み（状態・行動・報酬）
+
+本章の前半では、Gymnasium に収録されている人気の物理制御ゲーム **`"LunarLander-v3"`（月面着陸船の制御）** を実験題材に使います。画面上部からランダムな初速で降下してくる宇宙船のエンジンを噴射し、月面中央の2本の黄色い旗の間（着陸パッド）に、船体を傾けず静かに着陸させる課題です。
+
+前章までの `CartPole-v1`（4状態・2行動・毎ステップ $+1$ 点）と比べて状態も行動も複雑になっており、さらに後半のミニプロジェクトのお手本にもなる**非常に巧みな「報酬設計（Reward Shaping）」**が組み込まれています。
+
+```{=html}
+<svg viewBox="0 0 740 330" width="100%" height="330" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【LunarLander-v3 の環境設計】8次元の状態・4つのエンジン行動・お手本となる報酬設計</text>
+
+  <!-- Left: Visual Scene of Lunar Lander -->
+  <rect x="22" y="44" width="256" height="242" rx="8" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+  <!-- Stars -->
+  <circle cx="52" cy="68" r="1.3" fill="#e2e8f0"/><circle cx="110" cy="60" r="1.1" fill="#94a3b8"/>
+  <circle cx="212" cy="74" r="1.4" fill="#e2e8f0"/><circle cx="248" cy="112" r="1.1" fill="#cbd5e1"/>
+  <circle cx="66" cy="134" r="1.2" fill="#94a3b8"/>
+
+  <!-- Moon Terrain -->
+  <polygon points="22,286 22,232 62,212 98,242 198,242 236,206 278,226 278,286" fill="#f1f5f9"/>
+  <!-- Landing Pad Line & Flags -->
+  <line x1="106" y1="242" x2="190" y2="242" stroke="#4f46e5" stroke-width="3.5"/>
+  <line x1="106" y1="242" x2="106" y2="202" stroke="#ffffff" stroke-width="2"/>
+  <polygon points="106,202 106,212 126,207" fill="#eab308"/>
+  <line x1="190" y1="242" x2="190" y2="202" stroke="#ffffff" stroke-width="2"/>
+  <polygon points="190,202 190,212 210,207" fill="#eab308"/>
+  <text x="148" y="264" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e293b">着陸パッド (0, 0)</text>
+
+  <!-- Lander (slightly tilted) -->
+  <g transform="translate(148, 126) rotate(-10)">
+    <!-- Main Engine Flame -->
+    <polygon points="-7,12 7,12 0,36" fill="#f97316" opacity="0.9"/>
+    <polygon points="-4,12 4,12 0,25" fill="#fde047"/>
+    <!-- Left Booster Flame -->
+    <polygon points="-18,-6 -32,-2 -18,2" fill="#fb923c"/>
+    <!-- Legs -->
+    <line x1="-12" y1="8" x2="-22" y2="22" stroke="#818cf8" stroke-width="3.5"/>
+    <line x1="-26" y1="22" x2="-18" y2="22" stroke="#818cf8" stroke-width="3.5"/>
+    <line x1="12" y1="8" x2="22" y2="22" stroke="#818cf8" stroke-width="3.5"/>
+    <line x1="18" y1="22" x2="26" y2="22" stroke="#818cf8" stroke-width="3.5"/>
+    <!-- Body -->
+    <polygon points="-14,-16 -18,0 -18,10 18,10 18,0 14,-16" fill="#8b5cf6" stroke="#4c1d95" stroke-width="1.8"/>
+  </g>
+
+  <!-- Annotations inside Scene -->
+  <text x="148" y="88" text-anchor="middle" font-size="9.3" fill="#93c5fd">角度 θ・角速度 ω</text>
+  <text x="82" y="128" text-anchor="end" font-size="9" fill="#fdba74">1: 左噴射</text>
+  <text x="214" y="122" text-anchor="start" font-size="9" fill="#c084fc">3: 右噴射</text>
+  <text x="154" y="180" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#fde047">2: メイン噴射</text>
+
+  <!-- Right Column Box 1: State & Action -->
+  <rect x="294" y="44" width="424" height="114" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="308" y="64" font-size="11" font-weight="bold" fill="#1e3a8a">■ 状態（8次元の連続値）と 行動（4択の離散値）</text>
+  <text x="308" y="83" font-size="9.5" fill="#334155">・<tspan font-weight="bold">状態 s（8個）</tspan>：パッドからの相対座標 (x, y)、速度 (vx, vy)、船体の角度 θ、</text>
+  <text x="386" y="98" font-size="9.5" fill="#334155">角速度 ω、左脚の接地 (0/1)、右脚の接地 (0/1)</text>
+  <line x1="308" y1="108" x2="704" y2="108" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="308" y="125" font-size="9.5" fill="#334155">・<tspan font-weight="bold">行動 a（4択）</tspan>：<tspan font-weight="bold" fill="#475569">0: 何もしない</tspan> ／ <tspan font-weight="bold" fill="#ea580c">1: 左エンジン</tspan> ／ <tspan font-weight="bold" fill="#2563eb">2: メイン（下）噴射</tspan> ／ <tspan font-weight="bold" fill="#7c3aed">3: 右エンジン</tspan></text>
+  <text x="308" y="144" font-size="9" fill="#64748b">※ 8個もの連続値があるため、仮に10区間ずつ離散化すると 10⁶×4 = 400万状態になりQテーブルでは困難！</text>
+
+  <!-- Right Column Box 2: Reward Design -->
+  <rect x="294" y="168" width="424" height="118" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="308" y="188" font-size="11" font-weight="bold" fill="#15803d">■ お手本となる3段構えの報酬設計（合計 +200 点以上でクリア水準）</text>
+  <text x="308" y="208" font-size="9.5" fill="#14532d">① <tspan font-weight="bold">最終結果の報酬</tspan>：無事着陸して静止すれば <tspan font-weight="bold" fill="#15803d">+100 点</tspan> ／ 墜落・画面外離脱は <tspan font-weight="bold" fill="#dc2626">-100 点</tspan></text>
+  <text x="308" y="227" font-size="9.5" fill="#14532d">② <tspan font-weight="bold">途中の誘導報酬</tspan>：パッドに近づく・減速する・水平に保つとプラス（逆ならマイナス）、</text>
+  <text x="388" y="243" font-size="9.5" fill="#14532d">さらに左右の脚が地面に接地するとそれぞれ <tspan font-weight="bold">+10 点</tspan></text>
+  <text x="308" y="262" font-size="9.5" fill="#14532d">③ <tspan font-weight="bold">燃料の節約コスト</tspan>：メイン噴射ごとに <tspan font-weight="bold" fill="#b91c1c">-0.3 点</tspan>、左右噴射ごとに <tspan font-weight="bold" fill="#b91c1c">-0.03 点</tspan>（無駄撃ち防止）</text>
+  <text x="308" y="278" font-size="8.8" fill="#166534">→「近づいた分だけプラス・離れたらマイナス」の差分方式のため、空中で居座って稼ぐ抜け穴がない！</text>
+
+  <text x="370" y="313" text-anchor="middle" font-size="9.5" fill="#475569">この「最終目標 ＋ 途中の誘導ヒント ＋ 無駄な動きへの微小コスト」の設計は、後半の自作ゲームAI育成でもそのまま応用できます。</text>
+</svg>
+```
+
+### 実験プログラム `lunarlander_pg.py` のダウンロードと実行手順
+
+::: {.callout-important icon=true}
+### 実験プログラムをダウンロードして実行しよう（追加インストール不要・Quota 温存）
+後半のミニプロジェクト（自作ゲームAIの訓練と報酬設計の改善）で Antigravity を活用するため、前半の Lunar Lander 実験では自分で vibe coding を行うのではなく、**あらかじめ用意された実験プログラムをダウンロードして手元のパソコンで実行**します。
+
+なお、公式の `"LunarLander-v3"` は物理エンジン `Box2D` を利用しますが、最新の Python（3.14 / 3.15 等）ではパソコンに C++ 開発ツールが入っていないと `Box2D` の導入でエラーになることがあります。そこで本プログラムは、**`Box2D` が導入済みなら公式環境を優先使用し、未導入のパソコンでは内蔵の互換物理環境へ自動的に切り替わる**ようになっています。ニューラルネットワークも NumPy のみで構築されているため、これまでの授業環境のまま追加インストールなしですぐに実行できます。
+:::
+
+::: {.callout-tip icon=true}
+### （任意）公式の Box2D 版 `LunarLander-v3` を導入したい場合
+C++ ビルド環境（macOS の Xcode Command Line Tools や Windows の Visual C++ Build Tools）が入っているパソコンでは、ターミナルで `pip install swig` に続けて `pip install "gymnasium[box2d]"`（macOS は `pip3`）を実行すると公式 Box2D 版が有効になります。もしエラーが出る場合は無理に入れる必要はありません（そのまま内蔵の互換環境でまったく同じ実験が行えます）。
+:::
+
+1. **プログラムのダウンロード**:
+   以下のリンクをクリック（または右クリックして「リンク先を別名で保存」）し、作業フォルダに `lunarlander_pg.py` を保存してください。
+   - 📥 **[`lunarlander_pg.py` をダウンロードする](lunarlander_pg.py){download="lunarlander_pg.py"}**
+
+2. **プログラムが行う処理**:
+   `lunarlander_pg.py` は、月面着陸環境に対して次の**3つの手法**をそれぞれ **600 エピソード** 実行して学習効率と安定性を比較します：
+   - **① ランダム方策（学習なし）**：4つの行動（何もしない・左エンジン・メイン噴射・右エンジン）を毎回 25% ずつの確率でデタラメに選ぶ。
+   - **② 純粋な方策勾配法（REINFORCE）**：Critic（批評家）を持たず、Actor（方策ネット：入力8 → 中間64 → 中間64 → 出力4確率）だけで1エピソード終了後の収益 $G_t$ を使って行動確率を更新する。
+   - **③ Actor-Critic / PPO**：Actor（方策ネット）と Critic（価値ネット）を併用して1ステップごとに採点（アドバンテージ計算）を行い、さらに1回の更新で確率が急変しすぎないよう PPO のクリッピング（$\pm 20\%$ 制限）をかけて学習する。
+   - **グラフ描画と行動確率つき Pygame 実演**：学習完了後、テスト成績（100エピソードの平均総報酬・着陸成功率・$+200$点クリア率）を表示し、学習曲線グラフ `lunarlander_pg_result.png` を保存・表示します。さらに Pygame ウィンドウを開き、**Actor がリアルタイムに出力している4行動の選択確率バー $\pi(a \mid s)$ を画面下部に表示しながら**月面に着陸する様子を3エピソード実演します。
+
+3. **ターミナルからの実行方法**:
+   ファイルが保存されているフォルダでターミナル（コマンドプロンプト / PowerShell）を開き、以下のコマンドを実行します：
+   - **Windows の場合**:
+     ```bash
+     python lunarlander_pg.py
+     ```
+   - **macOS の場合**:
+     ```bash
+     python3 lunarlander_pg.py
+     ```
+
+### 実行結果と考察
+
+`lunarlander_pg.py` を実行すると、10〜15秒ほどで3手法の学習が完了し、ターミナルに以下のようなテスト結果が表示されます：
+
+```text
+========================================================================
+  学習完了後のテスト評価 (100 エピソード / 環境: LunarLander-v3 (内蔵互換環境))
+========================================================================
+手法                                    平均総報酬        着陸成功率      +200点クリア率
+------------------------------------------------------------------------
+① ランダム方策 (学習なし)                -176.6 点         0.0%           0.0%
+② 方策勾配法 (REINFORCE)             -13.0 点         0.0%           0.0%
+③ Actor-Critic (PPO)             +232.7 点        99.0%          92.0%
+------------------------------------------------------------------------
+```
+
+また、エピソード数に伴う平均総報酬（直近25エピソード平均）の推移は以下のようになります：
+
+```{=html}
+<svg viewBox="0 0 740 390" width="100%" height="390" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">LunarLander-v3 における学習比較：ランダム vs REINFORCE vs Actor-Critic (PPO)</text>
+
+  <!-- Plot Area Background (x: 75..715, y: 45 (+300) .. 320 (-250), 0.5px per point, y=195 is 0) -->
+  <rect x="75" y="45" width="640" height="275" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- Horizontal Grid Lines -->
+  <line x1="75" y1="95" x2="715" y2="95" stroke="#047857" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <line x1="75" y1="145" x2="715" y2="145" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="75" y1="195" x2="715" y2="195" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="2,3"/>
+  <line x1="75" y1="245" x2="715" y2="245" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="75" y1="295" x2="715" y2="295" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- Vertical Grid Lines (100: 182, 200: 288, 300: 395, 400: 502, 500: 608) -->
+  <line x1="182" y1="45" x2="182" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="288" y1="45" x2="288" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="395" y1="45" x2="395" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="502" y1="45" x2="502" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="608" y1="45" x2="608" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- Y Axis Labels -->
+  <text x="67" y="50" text-anchor="end" font-size="10.5" fill="#475569">+300</text>
+  <text x="67" y="99" text-anchor="end" font-size="10.5" font-weight="bold" fill="#047857">+200</text>
+  <text x="67" y="149" text-anchor="end" font-size="10.5" fill="#475569">+100</text>
+  <text x="67" y="199" text-anchor="end" font-size="10.5" fill="#475569">0</text>
+  <text x="67" y="249" text-anchor="end" font-size="10.5" fill="#475569">-100</text>
+  <text x="67" y="299" text-anchor="end" font-size="10.5" fill="#475569">-200</text>
+  <text x="22" y="182" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155" transform="rotate(-90 22,182)">直近 25 エピソードの平均総報酬（点）</text>
+
+  <!-- X Axis Labels -->
+  <text x="75" y="338" text-anchor="middle" font-size="10.5" fill="#475569">0</text>
+  <text x="182" y="338" text-anchor="middle" font-size="10.5" fill="#475569">100</text>
+  <text x="288" y="338" text-anchor="middle" font-size="10.5" fill="#475569">200</text>
+  <text x="395" y="338" text-anchor="middle" font-size="10.5" fill="#475569">300</text>
+  <text x="502" y="338" text-anchor="middle" font-size="10.5" fill="#475569">400</text>
+  <text x="608" y="338" text-anchor="middle" font-size="10.5" fill="#475569">500</text>
+  <text x="715" y="338" text-anchor="middle" font-size="10.5" fill="#475569">600</text>
+  <text x="395" y="362" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155">学習エピソード数</text>
+
+  <!-- Curve 1: Random Policy (Red Dashed) -->
+  <polyline fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="6,4"
+    points="102,297 128,290 155,282 182,312 208,284 235,291 262,292 288,295 315,304 342,299 368,288 395,293 422,317 448,288 475,291 502,281 528,288 555,283 582,285 608,295 635,286 662,286 688,297 715,290"/>
+
+  <!-- Curve 2: REINFORCE (Orange) -->
+  <polyline fill="none" stroke="#ea580c" stroke-width="2.4"
+    points="102,300 128,282 155,279 182,285 208,284 235,301 262,266 288,277 315,274 342,293 368,289 395,284 422,277 448,262 475,281 502,278 528,271 555,253 582,242 608,235 635,250 662,230 688,220 715,217"/>
+
+  <!-- Curve 3: Actor-Critic / PPO (Blue) -->
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.9"
+    points="102,304 128,266 155,248 182,205 208,145 235,86 262,86 288,91 315,81 342,120 368,103 395,89 422,81 448,86 475,80 502,97 528,82 555,97 582,89 608,83 635,87 662,82 688,84 715,88"/>
+
+  <!-- Legend Box (Placed in clean middle-right blank region y=130..212) -->
+  <rect x="276" y="130" width="428" height="82" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" opacity="0.96"/>
+  <line x1="288" y1="146" x2="316" y2="146" stroke="#2563eb" stroke-width="3"/>
+  <text x="324" y="150" font-size="10" font-weight="bold" fill="#1d4ed8">③ Actor-Critic / PPO（テスト平均 +232.7 点・着陸成功率 99%・クリア率 92%）</text>
+  <line x1="288" y1="166" x2="316" y2="166" stroke="#ea580c" stroke-width="2.4"/>
+  <text x="324" y="170" font-size="10" font-weight="bold" fill="#c2410c">② 純粋な方策勾配法 REINFORCE（Critic なし / テスト平均 -13.0 点・着陸 0%）</text>
+  <line x1="288" y1="186" x2="316" y2="186" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="5,3"/>
+  <text x="324" y="190" font-size="10" fill="#b91c1c">① ランダム方策（学習なし / テスト平均 -176.6 点で墜落）</text>
+  <line x1="288" y1="203" x2="316" y2="203" stroke="#047857" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="324" y="206" font-size="9.4" fill="#047857">クリア基準（+200 点以上）</text>
+</svg>
+```
+
+この実験結果と Pygame の実演画面から、方策ベースの強化学習における重要な特徴が読み取れます：
+
+1. **純粋な方策勾配法（REINFORCE）と Actor-Critic（PPO）の圧倒的な学習スピードの差**:
+   - **② REINFORCE** も、400エピソードを過ぎる頃にはメインエンジンを噴射して落下速度を落とすことを覚え、ランダム方策（$-176.6$ 点）から **$-13.0$ 点** までは改善しています。しかしエピソード全体の最終結果だけで大雑把に反省するため、「どの瞬間の姿勢制御が良くて、どの噴射が悪かったか」の切り分けに時間がかかり、600エピソードではまだ安全に着陸できません。
+   - 一方、**③ Actor-Critic（PPO）** は Critic が1ステップごとに「いまの噴射で姿勢や速度が改善したか」を採点し、さらにクリッピングで学習の暴走を抑えるため、**わずか 150 エピソード付近で一気に $+200$ 点のクリア基準を突破**し、テスト100回中 **99回で安全な軟着陸に成功**しています。
+2. **状況に応じてリアルタイムに切り替わる行動選択確率 $\pi(a \mid s)$**:
+   - Pygame ウィンドウ下部の確率バーを観察すると、降下中に船体が傾いた瞬間だけ左右エンジンの確率が跳ね上がり、パッド直前で落下速度を殺すときは `2: メイン噴射` がほぼ100%になり、**両脚が接地した瞬間に燃料コスト（$-0.3$ 点）を避けるため `0: 何もしない` の確率が一気に高まってエンジンを切る**という見事な操縦を自力で獲得していることが分かります。
+
+::: {.callout-note icon=false}
+### 練習問題 12-02：`lunarlander_pg.py` の実行と PPO の設定変更実験
+1. [`lunarlander_pg.py`](lunarlander_pg.py){download="lunarlander_pg.py"} をダウンロードして実行し、3つの手法のテスト成績（平均総報酬・着陸成功率）と、Pygame 実演画面で着陸船が接地する前後に4つの行動確率バーがどう変化するかを確認してみましょう。
+2. `lunarlander_pg.py` をエディタで開き、51〜53行目付近にある ③ PPO の設定を次のように1つずつ変更して再実行し（変更後は元に戻してから次を試す）、③ PPO の学習曲線やテスト成績がどう変化するか観察してみましょう。
+   - **実験 A（PPO のクリッピングを無効化）**：`USE_PPO_CLIP = False` に変更する
+   - **実験 B（割引率を小さくする）**：`USE_PPO_CLIP = True` に戻したうえで、`GAMMA = 0.70` に変更する
+3. 実験 A と実験 B でそれぞれ性能が大きく低下した理由を、「確率の急激な変化」「将来の着陸報酬（$+100$ 点）と目先の燃料コスト（$-0.3$ 点）のバランス」という観点から考えてみましょう。
+:::
 
 ---
 
 ## ミニプロジェクト(3)：自作ゲームでのAI訓練と報酬設計の改善
 
-後半では、いよいよ前回作成したあなたの自作ゲーム環境（`gymnasium.Env`）に強化学習アルゴリズムを適用し、AIプレーヤーを訓練します！
+後半では、いよいよ前回（第11回）作成したあなたの自作ゲーム環境（`gymnasium.Env`）に強化学習アルゴリズムを適用し、AIプレーヤーを訓練します！
 
-### ステップ1：自分のゲームに合ったアルゴリズムを選んで初回訓練を行う
+### 自分のゲームに合ったアルゴリズムを選んで初回訓練を行う
 
-あなたのゲームの「状態」と「行動」の性質に合わせて、以下のいずれかの手法を選んで Antigravity に訓練プログラムを作成してもらいます：
+あなたのゲームの「状態（`observation_space`）」と「行動（`action_space`）」の性質に合わせて、以下のいずれかの手法を選んで Antigravity に訓練プログラムを作成してもらいます：
 
 - **マス目（離散状態）で状態数が少ない（数百通り以下）ゲーム**：
-  - **表形式 Q-learning**（シンプルで学習の中身＝Qテーブルがそのまま見える）
-- **座標や速度などの連続状態、または状態数が多いゲーム**：
-  - **DQN** または **PPO（Actor-Critic）**（ニューラルネットワークで滑らかに学習できる。`stable-baselines3` ライブラリを使うと数行のコードで強力な DQN や PPO を呼び出すことができます）
+  - **表形式 Q-learning**（第9回・第10回の手法。シンプルで学習が速く、Qテーブルの中身をそのまま観察できる）
+- **座標や速度などの連続状態（`spaces.Box`）、または状態数が多いゲーム**：
+  - **DQN（第11回）** または **Actor-Critic / PPO（本章）**（ニューラルネットワークで滑らかに汎化できる。前半のサンプルのように追加インストール不要の NumPy で実装してもらうことも、PyTorch や `stable-baselines3` を導入して使うことも可能です）
+  - ※ もし行動自体も連続値（`action_space = spaces.Box`）にした場合は、DQN は使えないため **PPO（方策勾配法）** を選びます。
 
-### ステップ2：AIの振る舞いを観察し、「報酬設計（Reward Shaping）」を改善する
+### AIの振る舞いを観察し、「報酬設計（Reward Shaping）」を改善する
 
-最初の訓練を実行して学習曲線やAIのプレイ画面を見ると、たいていの場合、AIは人間が予想もしなかった「おかしな行動」をとります。これはプログラムのバグではなく、**「人間が設定した報酬のルールに抜け穴がある」**ために起こる強化学習ならではの現象です。
+最初の訓練を実行して学習曲線やAIのプレイ画面を見ると、たいていの場合、AIは人間が予想もしなかった「おかしな行動」をとります。これはプログラムのバグではなく、**「人間が設定した報酬のルールに情報不足や抜け穴がある」**ために起こる強化学習ならではの現象です。
+
+```{=html}
+<svg viewBox="0 0 740 225" width="100%" height="225" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="rs-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="rs-arrow-loop" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c" />
+    </marker>
+  </defs>
+
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【ミニプロジェクトにおける AI 育成サイクル】観察と報酬設計（Reward Shaping）の改善</text>
+
+  <!-- Step 1 -->
+  <rect x="24" y="52" width="156" height="106" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+  <text x="102" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">① 初回訓練を実行</text>
+  <text x="102" y="96" text-anchor="middle" font-size="9.3" fill="#475569">元のシンプルな報酬</text>
+  <text x="102" y="112" text-anchor="middle" font-size="9.3" fill="#475569">（クリア +1 / ミス -1 等）</text>
+  <text x="102" y="128" text-anchor="middle" font-size="9.3" fill="#475569">でまず学習させてみる</text>
+
+  <line x1="180" y1="105" x2="206" y2="105" stroke="#2563eb" stroke-width="2.2" marker-end="url(#rs-arrow)"/>
+
+  <!-- Step 2 -->
+  <rect x="212" y="52" width="162" height="106" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="293" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#9a3412">② 動きと曲線を診断</text>
+  <text x="293" y="96" text-anchor="middle" font-size="9.3" fill="#7c2d12">・報酬が全然上がらない？</text>
+  <text x="293" y="112" text-anchor="middle" font-size="9.3" fill="#7c2d12">・端で固まる / 自滅する？</text>
+  <text x="293" y="128" text-anchor="middle" font-size="9.3" fill="#7c2d12">・抜け穴で点稼ぎしてる？</text>
+
+  <line x1="374" y1="105" x2="400" y2="105" stroke="#2563eb" stroke-width="2.2" marker-end="url(#rs-arrow)"/>
+
+  <!-- Step 3 -->
+  <rect x="406" y="52" width="162" height="106" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="487" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">③ 報酬・状態を改善</text>
+  <text x="487" y="96" text-anchor="middle" font-size="9.3" fill="#1e3a8a">・目標への接近差分ヒント</text>
+  <text x="487" y="112" text-anchor="middle" font-size="9.3" fill="#1e3a8a">・ペナルティ重みの調整</text>
+  <text x="487" y="128" text-anchor="middle" font-size="9.3" fill="#1e3a8a">・不足している状態の追加</text>
+
+  <line x1="568" y1="105" x2="594" y2="105" stroke="#2563eb" stroke-width="2.2" marker-end="url(#rs-arrow)"/>
+
+  <!-- Step 4 -->
+  <rect x="600" y="52" width="118" height="106" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="659" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">④ 公平に比較</text>
+  <text x="659" y="96" text-anchor="middle" font-size="9.2" fill="#14532d">元のゲーム得点や</text>
+  <text x="659" y="112" text-anchor="middle" font-size="9.2" fill="#14532d">クリア率で改善前後</text>
+  <text x="659" y="128" text-anchor="middle" font-size="9.2" fill="#14532d">をテスト評価！</text>
+
+  <!-- Feedback Loop Arrow -->
+  <path d="M 487,158 Q 390,198 293,164" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#rs-arrow-loop)"/>
+  <text x="390" y="206" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#c2410c">試行錯誤のプロセス（失敗例と改善前後の変化）を必ず記録しておこう！（次回の分析・成果発表の主役になります）</text>
+</svg>
+```
+
+自分のAIに以下のような症状が出ていないか観察し、処方箋を参考に改善してみましょう。
 
 | AIによく起きる問題症状 | 原因の診断 | 改善の処方箋（Reward Shaping 等） |
 | :--- | :--- | :--- |
-| **何百回学習しても報酬がまったく上がらない** | ゴールや得点の条件が厳しすぎて、ランダム探索では一度もプラス報酬に届いていない（**疎報酬問題**）。 | ゴールに近づいたときや、生き残っているステップごとに小さなプラス報酬（誘導用のヒント）を追加する。 |
-| **ゴールに向かわず、安全な場所でずっとウロウロし続ける** | 移動コストがない一方、罠や敵に当たるペナルティが大きすぎて「何もしないのが一番得」と学習している。 | 1ステップごとにわずかなマイナス報酬（時間コスト）を入れるか、生存報酬がゴール報酬を超えないように調整する。 |
-| **スタート直後にわざと罠や壁に突っ込んで即死する** | 1ステップごとのマイナス報酬が重すぎて、「長生きしてマイナスを積み重ねるより、すぐ死んだ方がマシ」と判断している。 | 1ステップごとのマイナスを小さくする、またはゲームオーバー時のペナルティを十分に大きくする。 |
-| **敵や弾が来ているのに全く避けられない** | そもそも `observation`（状態）の中に「敵や弾の座標・速度」が含まれておらず、AIから敵が見えていない。 | 状態（`_get_obs()`）に敵の相対位置や距離などの必要な情報を追加する。 |
+| **何百回学習しても報酬がまったく上がらない** | ゴールや得点の条件が遠く、ランダム探索ではプラス報酬になかなか届かない（**疎報酬問題**）。 | 前半の `LunarLander-v3` のように、「前回より目標に近づいたら微小プラス、離れたら微小マイナス」という**誘導用のヒント報酬**を追加する。 |
+| **ゴールに向かわず、安全な場所でずっとウロウロし続ける** | 移動コストがない一方、罠や敵に当たるペナルティが大きすぎて「何もしないのが一番安全」と学習している。また、「目標の近くにいるだけで毎歩プラス」を与えると、ゴールせずに手前で居座って稼ぐ**報酬ハッキング**が起きる。 | 1ステップごとにわずかな時間コスト（例：$-0.01$）を入れる。誘導報酬は「近くにいるだけで毎回プラス」ではなく**「近づいた差分だけプラス」**にする。 |
+| **スタート直後にわざと罠や壁に突っ込んで即死する** | 1ステップごとのマイナス報酬が重すぎて、「長生きしてマイナスを積み重ねるより、すぐ死んだ方がマシ」と判断している。 | 1ステップごとのマイナスをずっと小さくする、またはゲームオーバー時のペナルティを十分に大きくする。 |
+| **敵や弾が来ているのに全く避けられない** | そもそも `observation`（状態）の中に「敵や弾の座標・速度」が含まれておらず、AIから敵が見えていない。 | 状態（`_get_obs()`）に敵の相対位置や速度などの必要な情報を追加する。 |
+
+::: {.callout-warning icon=true}
+### 改善前後の成績は「元のゲームのスコア・クリア率」で公平に比べよう！
+訓練中に誘導報酬（ヒントの点数）を足すと、訓練中の「報酬合計」の数値自体が変わるため、単純に訓練報酬の合計だけを比べると公平な比較になりません。テスト評価を行うときは、**「クリア率（%）」「元のゲームでのスコア（キャッチ数や生存ステップ数）」**といった共通の物差しで、①ランダム方策・②改善前・③改善後を比較するようにしましょう。
+:::
+
+### vibe coding 具体例：「斜めボールキャッチ」AIの訓練と報酬設計の改善
+
+ここでは具体例として、第10回（[`ball_catch_game.py`](ball_catch_game.py){download="ball_catch_game.py"}）・第11回（[`ball_catch_env.py`](ball_catch_env.py){download="ball_catch_env.py"}）で作成した「斜めボールキャッチ」環境を使って、Actor-Critic（PPO）による初回訓練と報酬設計（Reward Shaping）の改善を比較してみましょう。
+
+第11回の `BallCatchEnv` では、ボールが上から落ちてくる約85フレームの間はずっと報酬が `0.0` で、最後に受け止めた瞬間だけ `+1.0`、落とした瞬間だけ `-1.0` が与えられるシンプルな設計でした。これに対し、前半の `LunarLander-v3` で学んだ**ポテンシャル差分方式**を応用し、
+
+- **パッド中央とボールの横位置の距離**を測り、1ステップ前より**ボールの横位置に近づいたら微小なプラス、離れたら微小なマイナス**を与える誘導報酬ラッパー
+
+を追加して、同じ **80 エピソード** の訓練でどれほど成長スピードとテスト成績が変わるかを実験します。
+
+#### エージェントへの指示（プロンプト例）
+
+Antigravity のチャット欄に、`ball_catch_game.py` と `ball_catch_env.py` があるフォルダを開いた状態で次のように指示します。
+
+::: {.callout-tip icon=true}
+### プロンプト入力例
+前回作成した `ball_catch_env.py`（`BallCatchEnv`）に Actor-Critic（PPO）アルゴリズムを接続して AI プレーヤーを訓練し、「報酬設計（Reward Shaping）」の改善前後で学習スピードとテスト成績を比較するプログラム `ball_catch_train.py` を作成してください（追加ライブラリ不要の NumPy のみで実装してください）。
+
+【比較する3つのエージェント（訓練は各 80 エピソード）】
+
+1. ランダム方策（前回のベースライン）
+2. 初回訓練（元の報酬のみ：キャッチ `+1.0` / ミス `-1.0`、途中はすべて `0.0`）
+3. 報酬改善後（Reward Shaping あり）：元の環境クラスは壊さずにラッパーで包み、パッド中央の正規化X座標がボールの正規化X座標に近づいた差分だけ微小プラス・離れた差分だけ微小マイナス（係数 `0.8`）を与える誘導報酬を追加する（キャッチまたはミスで新しいボールが出現したフレームでは基準距離をリセットし、報酬ハッキングが起きないようにする）。
+
+【出力と実演】
+
+- 10エピソードごとの平均キャッチ数の推移をグラフ `ball_catch_train_result.png` に保存・表示する。
+- 学習完了後、誘導報酬を含めない「元のゲームルール」で各エージェントを 100 エピソードずつ公平にテストし、元の平均総報酬・平均キャッチ数（10個満点）・クリア率を表形式で表示する。
+- 最後に `render_mode="human"` で報酬改善後の学習済み AI のプレイを Pygame ウィンドウで 2 エピソード実演する。
+:::
+
+#### 生成されたプログラムのダウンロードと実行結果
+
+上記のプロンプトによって作成された訓練・比較プログラムは、以下からダウンロードできます。第10回の [`ball_catch_game.py`](ball_catch_game.py){download="ball_catch_game.py"}・第11回の [`ball_catch_env.py`](ball_catch_env.py){download="ball_catch_env.py"} と同じフォルダに保存して実行してください。
+
+- 📥 **[`ball_catch_train.py` をダウンロードする](ball_catch_train.py){download="ball_catch_train.py"}**
+
+ターミナルで `python ball_catch_train.py`（macOS は `python3 ball_catch_train.py`）を実行すると、数秒で訓練とテスト評価が完了し、以下のような結果が表示されます：
+
+```text
+======================================================================
+  テスト評価結果 (100 エピソード / 元のゲームルールで公平比較)
+======================================================================
+エージェント                                元の平均総報酬        平均キャッチ数       クリア率
+----------------------------------------------------------------------
+① ランダム方策 (第11回ベースライン)             -2.04        0.96 / 10 個       0.0%
+② 初回訓練 (元の報酬のみ・80回)                +4.95        7.38 / 10 個      36.0%
+③ 報酬改善後 (Reward Shaping・80回)        +9.85       10.00 / 10 個     100.0%
+----------------------------------------------------------------------
+```
+
+また、訓練中の平均キャッチ数（上限10個）の成長曲線は以下のようになります：
+
+```{=html}
+<svg viewBox="0 0 740 375" width="100%" height="375" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">斜めボールキャッチ AI の訓練比較：元の疎報酬 vs 報酬設計の改善（Reward Shaping）</text>
+
+  <!-- Plot Area Background (x: 75..715 for ep 0..80, y: 52..322 where y=322 is 0 and y=62 is 10) -->
+  <rect x="75" y="48" width="640" height="274" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- Horizontal Grid Lines (26px per 1 catch) -->
+  <line x1="75" y1="270" x2="715" y2="270" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="75" y1="218" x2="715" y2="218" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="75" y1="166" x2="715" y2="166" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="75" y1="114" x2="715" y2="114" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="75" y1="62" x2="715" y2="62" stroke="#047857" stroke-width="1.6" stroke-dasharray="6,4"/>
+
+  <!-- Vertical Grid Lines (every 10 eps = 80px) -->
+  <line x1="155" y1="48" x2="155" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="235" y1="48" x2="235" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="315" y1="48" x2="315" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="395" y1="48" x2="395" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="475" y1="48" x2="475" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="555" y1="48" x2="555" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="635" y1="48" x2="635" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- Y Axis Labels -->
+  <text x="67" y="326" text-anchor="end" font-size="10.5" fill="#475569">0</text>
+  <text x="67" y="274" text-anchor="end" font-size="10.5" fill="#475569">2</text>
+  <text x="67" y="222" text-anchor="end" font-size="10.5" fill="#475569">4</text>
+  <text x="67" y="170" text-anchor="end" font-size="10.5" fill="#475569">6</text>
+  <text x="67" y="118" text-anchor="end" font-size="10.5" fill="#475569">8</text>
+  <text x="67" y="66" text-anchor="end" font-size="10.5" font-weight="bold" fill="#047857">10</text>
+  <text x="24" y="185" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155" transform="rotate(-90 24,185)">直近 10 回の平均キャッチ数（上限 10 個）</text>
+
+  <!-- X Axis Labels -->
+  <text x="75" y="340" text-anchor="middle" font-size="10.5" fill="#475569">0</text>
+  <text x="155" y="340" text-anchor="middle" font-size="10.5" fill="#475569">10</text>
+  <text x="235" y="340" text-anchor="middle" font-size="10.5" fill="#475569">20</text>
+  <text x="315" y="340" text-anchor="middle" font-size="10.5" fill="#475569">30</text>
+  <text x="395" y="340" text-anchor="middle" font-size="10.5" fill="#475569">40</text>
+  <text x="475" y="340" text-anchor="middle" font-size="10.5" fill="#475569">50</text>
+  <text x="555" y="340" text-anchor="middle" font-size="10.5" fill="#475569">60</text>
+  <text x="635" y="340" text-anchor="middle" font-size="10.5" fill="#475569">70</text>
+  <text x="715" y="340" text-anchor="middle" font-size="10.5" fill="#475569">80</text>
+  <text x="395" y="362" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155">学習エピソード数</text>
+
+  <!-- Baseline 1: Random Policy (0.96 -> y=297) -->
+  <line x1="75" y1="297" x2="715" y2="297" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,3"/>
+
+  <!-- Curve 2: Initial Sparse Reward ([1.2, 0.5, 1.0, 1.4, 1.3, 1.3, 2.2, 4.8]) -->
+  <polyline fill="none" stroke="#ea580c" stroke-width="2.5"
+    points="155,291 235,309 315,296 395,286 475,288 555,288 635,265 715,197"/>
+  <g fill="#ea580c">
+    <rect x="152" y="288" width="6" height="6"/><rect x="232" y="306" width="6" height="6"/>
+    <rect x="312" y="293" width="6" height="6"/><rect x="392" y="283" width="6" height="6"/>
+    <rect x="472" y="285" width="6" height="6"/><rect x="552" y="285" width="6" height="6"/>
+    <rect x="632" y="262" width="6" height="6"/><rect x="712" y="194" width="6" height="6"/>
+  </g>
+
+  <!-- Curve 3: Improved Reward Shaping ([1.5, 1.7, 2.8, 4.4, 6.3, 7.9, 9.0, 10.0]) -->
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.9"
+    points="155,283 235,278 315,249 395,208 475,158 555,117 635,88 715,62"/>
+  <g fill="#2563eb">
+    <circle cx="155" cy="283" r="4"/><circle cx="235" cy="278" r="4"/>
+    <circle cx="315" cy="249" r="4"/><circle cx="395" cy="208" r="4"/>
+    <circle cx="475" cy="158" r="4"/><circle cx="555" cy="117" r="4"/>
+    <circle cx="635" cy="88" r="4"/><circle cx="715" cy="62" r="4"/>
+  </g>
+
+  <!-- Legend Box (Top-Left open region) -->
+  <rect x="88" y="74" width="368" height="86" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" opacity="0.96"/>
+  <line x1="100" y1="90" x2="128" y2="90" stroke="#2563eb" stroke-width="3"/>
+  <circle cx="114" cy="90" r="3.5" fill="#2563eb"/>
+  <text x="136" y="94" font-size="9.8" font-weight="bold" fill="#1d4ed8">③ 報酬改善後（Reward Shaping / クリア率 100.0%）</text>
+  <line x1="100" y1="110" x2="128" y2="110" stroke="#ea580c" stroke-width="2.4"/>
+  <rect x="111" y="107" width="6" height="6" fill="#ea580c"/>
+  <text x="136" y="114" font-size="9.8" font-weight="bold" fill="#c2410c">② 初回訓練（元の報酬のみ / クリア率 36.0%）</text>
+  <line x1="100" y1="130" x2="128" y2="130" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,3"/>
+  <text x="136" y="134" font-size="9.8" fill="#b91c1c">① ランダム方策ベースライン（平均 0.96 個・クリア率 0%）</text>
+  <line x1="100" y1="148" x2="128" y2="148" stroke="#047857" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="136" y="151" font-size="9.3" fill="#047857">ゲームクリア（10 個キャッチ満点）</text>
+</svg>
+```
+
+結果を見ると、元の報酬のみの **② 初回訓練** では最初の60エピソード近くまでランダム方策と変わらない約1個前後に停滞し、80エピソード時点のテストクリア率も **36.0%** にとどまっています。これに対し、「ボールの横位置に近づいたら微小プラス・離れたら微小マイナス」という誘導報酬を加えた **③ 報酬改善後** は、序盤から着実にボールを追いかける動きを身につけ、同じ80エピソードで**テスト100回すべて10個連続キャッチ（クリア率 100.0%）**を達成しています。
+
+自分のミニプロジェクトでも、この例を参考にして自分のゲーム環境でAIを訓練し、動きを観察しながら報酬設計や状態の改善に挑戦してみましょう！
 
 ::: {.callout-note icon=false}
-### 練習問題 12-02：自作ゲームAIの初回訓練と改善の記録
-1. あなたの自作ゲーム環境でAIを訓練したとき、最初の設定では学習曲線やAIの動きはどうなりましたか？ランダム方策（前回のベースライン）と比べて平均報酬は上がりましたか？
-2. AIをさらに賢く動かすために、報酬の配分や状態の項目、学習エピソード数などをどのように変更（改善）しましたか？また、変更前後でAIの振る舞いがどう変わったかを記録しておきましょう（次回の分析・考察で使います）。
+### 練習問題 12-03：自作ゲームAIの初回訓練と報酬設計の改善の記録
+1. あなたの自作ゲーム環境でAIを訓練したとき、最初の設定では学習曲線やAIの動きはどうなりましたか？ランダム方策（前回のベースライン）と比べて平均報酬やクリア率は上がりましたか？
+2. AIをさらに賢く動かすために、報酬の配分（誘導報酬の追加やペナルティの調整など）や状態の項目、学習エピソード数をどのように変更（改善）しましたか？また、変更前後でAIの振る舞いとテスト成績がどう変わったかを記録しておきましょう（次回の分析・考察で使います）。
 :::
 
 ---
 
 ## まとめ
 
-- **方策勾配法（Policy Gradient）**: 価値関数（Q値）を経由せず、状態から各行動を選ぶ確率（方策）を直接ニューラルネットワークで出力し、高い報酬が得られた行動の確率を高めるように学習する手法。
-- **Actor-Critic と PPO**: 行動を選ぶ「Actor（方策）」と、その良さを採点する「Critic（価値関数）」を組み合わせることで、安定かつ高速に学習を進める現代の標準的な深層強化学習手法。
-- **報酬設計（Reward Shaping）の重要性**: AIは「与えられた報酬の合計」だけを忠実に最大化する。AIの実際のプレイを観察し、疎報酬の解消やペナルティのバランス調整を繰り返すことが賢いAIを育てる鍵となる。
+- **方策勾配法（Policy Gradient）**: 価値関数（Q値）を経由せず、状態から各行動を選ぶ確率 $\pi(a \mid s)$ を直接ニューラルネットワークで出力し、高い収益が得られた行動の確率を高めるように学習する手法。
+- **Actor-Critic と PPO**: 行動を選ぶ「Actor（方策ネット）」と、1ステップごとに見込みとの差を採点する「Critic（価値ネット）」を組み合わせ、さらに1回の更新での急激な確率変化をクリッピングで防ぐことで、複雑な物理制御（`LunarLander-v3` など）も安定かつ高速に学習できる現代の標準手法。
+- **報酬設計（Reward Shaping）の重要性**: AIは与えられた報酬の合計だけを忠実に最大化する。疎報酬による停滞や報酬ハッキング（抜け穴）を診断し、「目標に近づいた差分だけプラスを与える」といった誘導報酬を設計・検証することが賢いAIを育てる鍵となる。

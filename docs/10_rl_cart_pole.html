@@ -762,6 +762,10 @@ window.Quarto = {
 <li>自分が何を指示して、その結果どうなったかということを書いてください。</li>
 <li>試行錯誤を評価します。一発でできてしまった場合は、機能を追加したり、複数の案を比較検討したりしてください。</li>
 <li>分量は、A4に印刷した時に1〜2ページ程度です。</li>
+<li>今回（第10回）の作業レポートの記入例は以下からダウンロードできます：
+<ul>
+<li>📥 <strong><a href="mini_project_report_sample_10.pdf" download="mini_project_report_sample_10.pdf">提出物サンプル（<code>mini_project_report_sample_10.pdf</code>）をダウンロードする</a></strong></li>
+</ul></li>
 </ul></li>
 <li>最後に分析・考察を行い、レポートにまとめます。詳しくは第13回で説明します。</li>
 </ul>
@@ -808,7 +812,64 @@ window.Quarto = {
 <section id="ステップ2vibe-coding-で人間が遊べるプロトタイプを作る" class="level3" data-number="10.6.4">
 <h3 data-number="10.6.4" class="anchored" data-anchor-id="ステップ2vibe-coding-で人間が遊べるプロトタイプを作る"><span class="header-section-number">10.6.4</span> ステップ2：vibe coding で「人間が遊べるプロトタイプ」を作る</h3>
 <p>最初から強化学習のコードを書くのではなく、まずは <strong>Pygame を使って人間がキーボード操作で実際に遊べるゲームのプロトタイプ</strong> を Antigravity と対話しながら作成します。自分で遊んでみることで、「敵のスピードが速すぎて人間でも無理」「画面端に隠れていればずっと生き残れてしまう（ゲームの抜け穴）」といった問題点を早期に発見して調整することができます。</p>
+<p>ここでは具体例として、<strong>上から斜めに落ちてくるボールを、画面下のパッドをキーボードで左右に動かして受け取る「斜めボールキャッチ」ゲーム</strong>を vibe coding で作成する手順を見てみましょう。ステップ1の4つの要素に当てはめると、次のように整理できます：</p>
+<ul>
+<li><strong>状態（State）</strong>：パッドの横位置、ボールの位置 <span class="math inline">\((x, y)\)</span> と速度 <span class="math inline">\((v_x, v_y)\)</span></li>
+<li><strong>行動（Action）</strong>：<code>0</code>（左移動）、<code>1</code>（静止）、<code>2</code>（右移動）の3択</li>
+<li><strong>報酬（Reward）</strong>：ボールをキャッチしたら <span class="math inline">\(+1\)</span>、画面下に落としたら <span class="math inline">\(-1\)</span></li>
+<li><strong>終了条件</strong>：10個キャッチしたらゲームクリア、ライフ（初期値3）が0になったらゲームオーバー</li>
+</ul>
+<section id="エージェントへの指示プロンプト例" class="level4" data-number="10.6.4.1">
+<h4 data-number="10.6.4.1" class="anchored" data-anchor-id="エージェントへの指示プロンプト例"><span class="header-section-number">10.6.4.1</span> エージェントへの指示（プロンプト例）</h4>
+<p>Antigravity のチャット欄に、ゲームの仕様と画面表示、さらに次週（第11回）の Gymnasium 環境化を見据えた構造の希望をまとめて次のように入力します。</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>プロンプト入力例
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pygame を使って、上から斜めに落ちてくるボールを下部のパッドで受け取る「斜めボールキャッチ」ゲーム（ファイル名：<code>ball_catch_game.py</code>）を作成してください。</p>
+<p>【ゲームのルールと仕様】</p>
+<ul>
+<li>画面サイズは幅 600 × 高さ 500 ピクセル、フレームレートは 60 FPS にします。</li>
+<li>画面下部に横長のパッド（幅 100 ピクセル程度）を配置し、キーボードの左右矢印キー（<code>←</code> / <code>→</code>）または <code>A</code> / <code>D</code> キーで左右に動かせるようにします（画面の左右端からはみ出さないようにする）。</li>
+<li>画面上部（ランダムな横位置）からボールが1個出現し、斜め下方向（ランダムな横速度と縦速度）に落ちてきます。</li>
+<li>ボールが画面の左右の壁に当たったら跳ね返る（横速度が反転する）ようにします。</li>
+<li>ボールがパッドに当たれば「キャッチ成功」としてスコアを +1 し、新しいボールを上から出現させます。</li>
+<li>ボールがパッドに当たらず画面下端に落ちたら「ミス」としてライフを 1 減らし、新しいボールを上から出現させます。</li>
+<li>初期ライフは 3 とし、スコアが 10 に達したら「ゲームクリア」、ライフが 0 になったら「ゲームオーバー」を表示します。</li>
+<li>ゲーム終了後（またはプレイ中）に <code>R</code> キーでリスタート、<code>ESC</code> キーで終了できるようにしてください。</li>
+</ul>
+<p>【画面表示とプログラム構造の工夫】</p>
+<ul>
+<li>画面上部に現在のスコア・残りライフ・操作方法を表示してください（日本語が文字化けしないよう OS に合わせたフォント設定を行ってください）。</li>
+<li>キャッチ成功時やミス時に簡単な視覚エフェクト（フラッシュやメッセージなど）があると分かりやすいです。</li>
+<li>将来的に強化学習（Gymnasium 環境）へ変換しやすいよう、ゲームの1ステップ更新処理（移動・反射・当たり判定）と画面描画処理はメソッドとして分けて実装してください。</li>
+<li>作成後、プログラムを実行して動作を確認してください。</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="生成されたプログラムのダウンロードと実行" class="level4" data-number="10.6.4.2">
+<h4 data-number="10.6.4.2" class="anchored" data-anchor-id="生成されたプログラムのダウンロードと実行"><span class="header-section-number">10.6.4.2</span> 生成されたプログラムのダウンロードと実行</h4>
+<p>上記のプロンプトによって作成されたサンプルプログラムは、以下からダウンロードして実際に遊ぶことができます。</p>
+<ul>
+<li>📥 <strong><a href="ball_catch_game.py" download="ball_catch_game.py"><code>ball_catch_game.py</code> をダウンロードする</a></strong></li>
+</ul>
+<p>ダウンロードしたフォルダでターミナルを開き、次のコマンドで起動して操作感や難易度を確かめてみましょう（<code>←</code> / <code>→</code> または <code>A</code> / <code>D</code> キーでパッドを移動、<code>R</code> キーでやり直し、<code>ESC</code> キーで終了します）：</p>
+<ul>
+<li><p><strong>Windows の場合</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a><span class="ex">python</span> ball_catch_game.py</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p><strong>macOS の場合</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-label="1"></a><span class="ex">python3</span> ball_catch_game.py</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div></li>
+</ul>
+<p>自分のミニプロジェクトでは、このプロンプトの書き方（ゲームのルール・操作方法・終了条件・画面表示・将来の強化学習化を見据えた構造指定）を参考にしながら、<strong>自分で企画したオリジナルゲームのプロトタイプ</strong>を Antigravity で作成し、実際に遊んでルールや難易度を調整してみてください。</p>
 <hr>
+</section>
 </section>
 </section>
 <section id="まとめ" class="level2" data-number="10.7">
@@ -1289,428 +1350,483 @@ window.Quarto = {
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">ソースコード</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a><span class="fu"># Cart Poleと連続状態の離散化</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-label="3"></a><span class="fu">## 本章のねらい</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-label="4"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-label="5"></a>前章で扱ったブラックジャックは、状態が「プレイヤーの合計点数（12〜21）」「ディーラーの表カード（1〜10）」「使えるエースの有無（True/False）」のような**飛び飛びの整数や真偽値（離散値）**で表され、わずか2〜3ステップで勝負がつく短い環境でした。そのため、エピソード終了後にまとめて振り返る「モンテカルロ法」でも、1歩ごとに更新する「Q-learning」でも、同じように最適戦略を学習することができました。</span>
-<span id="cb4-6"><a href="#cb4-6" aria-label="6"></a></span>
-<span id="cb4-7"><a href="#cb4-7" aria-label="7"></a>本章の前半では、ロボットの姿勢制御や物理シミュレーションの基本問題である **`"CartPole-v1"`（倒立振子）** を題材に、位置や速度・角度といった**連続値（小数）の状態**を区間に分ける**離散化（Binning）**の考え方を学びます。そして、あらかじめ用意された実験プログラムを実行して、最大500ステップ続く制御問題における**「モンテカルロ法」と「Q-learning」の学習効率の違い**を比較するとともに、**「表形式（Qテーブル）の限界」**を確認します。</span>
-<span id="cb4-8"><a href="#cb4-8" aria-label="8"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-label="9"></a>後半からは、第14回の成果発表に向けた**「ミニプロジェクト（自作ゲームの作成とAI育成）」**をスタートします。第1回となる今回は、作りたいゲームの企画と「状態・行動・報酬・終了条件」の設計を行い、まずは人間が操作して遊べるプロトタイプを **vibe coding** で作成します。</span>
-<span id="cb4-10"><a href="#cb4-10" aria-label="10"></a></span>
-<span id="cb4-11"><a href="#cb4-11" aria-label="11"></a>---</span>
-<span id="cb4-12"><a href="#cb4-12" aria-label="12"></a></span>
-<span id="cb4-13"><a href="#cb4-13" aria-label="13"></a><span class="fu">## Cart Pole（倒立振子）環境</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-label="14"></a></span>
-<span id="cb4-15"><a href="#cb4-15" aria-label="15"></a><span class="in">`"CartPole-v1"`</span> は、左右に動く台車（カート）の上にピンで留められた棒（ポール）が倒れないように、台車を左右に押してバランスを取り続ける課題です（手のひらの上にほうきや傘を立ててバランスをとる遊びと同じ仕組みです）。</span>
-<span id="cb4-16"><a href="#cb4-16" aria-label="16"></a></span>
-<span id="cb4-17"><a href="#cb4-17" aria-label="17"></a><span class="in">```{=html}</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-label="18"></a><span class="in">&lt;svg viewBox="0 0 740 310" width="100%" height="310" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-label="19"></a><span class="in">  &lt;defs&gt;</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-label="20"></a><span class="in">    &lt;marker id="cp-arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-label="21"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#1976d2" /&gt;</span></span>
-<span id="cb4-22"><a href="#cb4-22" aria-label="22"></a><span class="in">    &lt;/marker&gt;</span></span>
-<span id="cb4-23"><a href="#cb4-23" aria-label="23"></a><span class="in">    &lt;marker id="cp-arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
-<span id="cb4-24"><a href="#cb4-24" aria-label="24"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#d32f2f" /&gt;</span></span>
-<span id="cb4-25"><a href="#cb4-25" aria-label="25"></a><span class="in">    &lt;/marker&gt;</span></span>
-<span id="cb4-26"><a href="#cb4-26" aria-label="26"></a><span class="in">    &lt;marker id="cp-arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
-<span id="cb4-27"><a href="#cb4-27" aria-label="27"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#2e7d32" /&gt;</span></span>
-<span id="cb4-28"><a href="#cb4-28" aria-label="28"></a><span class="in">    &lt;/marker&gt;</span></span>
-<span id="cb4-29"><a href="#cb4-29" aria-label="29"></a><span class="in">  &lt;/defs&gt;</span></span>
-<span id="cb4-30"><a href="#cb4-30" aria-label="30"></a></span>
-<span id="cb4-31"><a href="#cb4-31" aria-label="31"></a><span class="in">  &lt;text x="370" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b"&gt;【CartPole-v1（倒立振子）環境】4つの連続状態を観測し、左右どちらにカートを押すかを選び続ける&lt;/text&gt;</span></span>
-<span id="cb4-32"><a href="#cb4-32" aria-label="32"></a></span>
-<span id="cb4-33"><a href="#cb4-33" aria-label="33"></a><span class="in">  &lt;!-- Track &amp; Boundary Lines --&gt;</span></span>
-<span id="cb4-34"><a href="#cb4-34" aria-label="34"></a><span class="in">  &lt;line x1="60" y1="225" x2="680" y2="225" stroke="#475569" stroke-width="3"/&gt;</span></span>
-<span id="cb4-35"><a href="#cb4-35" aria-label="35"></a><span class="in">  &lt;line x1="90" y1="185" x2="90" y2="245" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/&gt;</span></span>
-<span id="cb4-36"><a href="#cb4-36" aria-label="36"></a><span class="in">  &lt;text x="90" y="262" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#dc2626"&gt;左端 x = -2.4&lt;/text&gt;</span></span>
-<span id="cb4-37"><a href="#cb4-37" aria-label="37"></a><span class="in">  &lt;text x="90" y="276" text-anchor="middle" font-size="9.5" fill="#b91c1c"&gt;（超えると終了）&lt;/text&gt;</span></span>
-<span id="cb4-38"><a href="#cb4-38" aria-label="38"></a></span>
-<span id="cb4-39"><a href="#cb4-39" aria-label="39"></a><span class="in">  &lt;line x1="650" y1="185" x2="650" y2="245" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/&gt;</span></span>
-<span id="cb4-40"><a href="#cb4-40" aria-label="40"></a><span class="in">  &lt;text x="650" y="262" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#dc2626"&gt;右端 x = +2.4&lt;/text&gt;</span></span>
-<span id="cb4-41"><a href="#cb4-41" aria-label="41"></a><span class="in">  &lt;text x="650" y="276" text-anchor="middle" font-size="9.5" fill="#b91c1c"&gt;（超えると終了）&lt;/text&gt;</span></span>
-<span id="cb4-42"><a href="#cb4-42" aria-label="42"></a></span>
-<span id="cb4-43"><a href="#cb4-43" aria-label="43"></a><span class="in">  &lt;line x1="370" y1="218" x2="370" y2="232" stroke="#64748b" stroke-width="2"/&gt;</span></span>
-<span id="cb4-44"><a href="#cb4-44" aria-label="44"></a><span class="in">  &lt;text x="370" y="248" text-anchor="middle" font-size="10" fill="#475569"&gt;中央 (x = 0)&lt;/text&gt;</span></span>
-<span id="cb4-45"><a href="#cb4-45" aria-label="45"></a></span>
-<span id="cb4-46"><a href="#cb4-46" aria-label="46"></a><span class="in">  &lt;!-- Vertical Reference Line from Cart Pivot --&gt;</span></span>
-<span id="cb4-47"><a href="#cb4-47" aria-label="47"></a><span class="in">  &lt;line x1="390" y1="60" x2="390" y2="188" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/&gt;</span></span>
-<span id="cb4-48"><a href="#cb4-48" aria-label="48"></a><span class="in">  &lt;text x="390" y="52" text-anchor="middle" font-size="10" fill="#64748b"&gt;垂直 (0°)&lt;/text&gt;</span></span>
-<span id="cb4-49"><a href="#cb4-49" aria-label="49"></a></span>
-<span id="cb4-50"><a href="#cb4-50" aria-label="50"></a><span class="in">  &lt;!-- Angle Limit Lines (±12°) --&gt;</span></span>
-<span id="cb4-51"><a href="#cb4-51" aria-label="51"></a><span class="in">  &lt;line x1="390" y1="188" x2="335" y2="66" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="3,3"/&gt;</span></span>
-<span id="cb4-52"><a href="#cb4-52" aria-label="52"></a><span class="in">  &lt;text x="315" y="64" text-anchor="middle" font-size="9.5" fill="#dc2626"&gt;-12° 限界&lt;/text&gt;</span></span>
-<span id="cb4-53"><a href="#cb4-53" aria-label="53"></a><span class="in">  &lt;line x1="390" y1="188" x2="445" y2="66" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="3,3"/&gt;</span></span>
-<span id="cb4-54"><a href="#cb4-54" aria-label="54"></a><span class="in">  &lt;text x="468" y="64" text-anchor="middle" font-size="9.5" fill="#dc2626"&gt;+12° 限界&lt;/text&gt;</span></span>
-<span id="cb4-55"><a href="#cb4-55" aria-label="55"></a></span>
-<span id="cb4-56"><a href="#cb4-56" aria-label="56"></a><span class="in">  &lt;!-- Pole (Tilted Right) --&gt;</span></span>
-<span id="cb4-57"><a href="#cb4-57" aria-label="57"></a><span class="in">  &lt;line x1="390" y1="188" x2="424" y2="74" stroke="#d97706" stroke-width="10" stroke-linecap="round"/&gt;</span></span>
-<span id="cb4-58"><a href="#cb4-58" aria-label="58"></a></span>
-<span id="cb4-59"><a href="#cb4-59" aria-label="59"></a><span class="in">  &lt;!-- Angle Arc &amp; Omega Arrow --&gt;</span></span>
-<span id="cb4-60"><a href="#cb4-60" aria-label="60"></a><span class="in">  &lt;path d="M 390,128 A 60,60 0 0,1 408,131" fill="none" stroke="#b45309" stroke-width="2"/&gt;</span></span>
-<span id="cb4-61"><a href="#cb4-61" aria-label="61"></a><span class="in">  &lt;text x="415" y="122" font-size="11" font-weight="bold" fill="#b45309"&gt;③ 角度 θ&lt;/text&gt;</span></span>
-<span id="cb4-62"><a href="#cb4-62" aria-label="62"></a></span>
-<span id="cb4-63"><a href="#cb4-63" aria-label="63"></a><span class="in">  &lt;path d="M 432,85 Q 458,95 466,116" fill="none" stroke="#d32f2f" stroke-width="2.2" marker-end="url(#cp-arrow-red)"/&gt;</span></span>
-<span id="cb4-64"><a href="#cb4-64" aria-label="64"></a><span class="in">  &lt;text x="520" y="102" font-size="11" font-weight="bold" fill="#c62828"&gt;④ 角速度 ω&lt;/text&gt;</span></span>
-<span id="cb4-65"><a href="#cb4-65" aria-label="65"></a><span class="in">  &lt;text x="520" y="117" font-size="9.5" fill="#b71c1c"&gt;（倒れようとする速さ）&lt;/text&gt;</span></span>
-<span id="cb4-66"><a href="#cb4-66" aria-label="66"></a></span>
-<span id="cb4-67"><a href="#cb4-67" aria-label="67"></a><span class="in">  &lt;!-- Cart --&gt;</span></span>
-<span id="cb4-68"><a href="#cb4-68" aria-label="68"></a><span class="in">  &lt;rect x="340" y="185" width="100" height="32" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="2"/&gt;</span></span>
-<span id="cb4-69"><a href="#cb4-69" aria-label="69"></a><span class="in">  &lt;circle cx="360" cy="220" r="7" fill="#475569"/&gt;</span></span>
-<span id="cb4-70"><a href="#cb4-70" aria-label="70"></a><span class="in">  &lt;circle cx="420" cy="220" r="7" fill="#475569"/&gt;</span></span>
-<span id="cb4-71"><a href="#cb4-71" aria-label="71"></a><span class="in">  &lt;circle cx="390" cy="188" r="5" fill="#fbbf24" stroke="#78350f" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-72"><a href="#cb4-72" aria-label="72"></a></span>
-<span id="cb4-73"><a href="#cb4-73" aria-label="73"></a><span class="in">  &lt;!-- State 1 &amp; 2 Labels (Cart x and v) --&gt;</span></span>
-<span id="cb4-74"><a href="#cb4-74" aria-label="74"></a><span class="in">  &lt;rect x="125" y="92" width="175" height="54" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-75"><a href="#cb4-75" aria-label="75"></a><span class="in">  &lt;text x="212" y="113" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8"&gt;① カートの位置 x&lt;/text&gt;</span></span>
-<span id="cb4-76"><a href="#cb4-76" aria-label="76"></a><span class="in">  &lt;text x="212" y="133" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8"&gt;② カートの速度 v&lt;/text&gt;</span></span>
-<span id="cb4-77"><a href="#cb4-77" aria-label="77"></a></span>
-<span id="cb4-78"><a href="#cb4-78" aria-label="78"></a><span class="in">  &lt;!-- Action Arrows (0: Left, 1: Right) --&gt;</span></span>
-<span id="cb4-79"><a href="#cb4-79" aria-label="79"></a><span class="in">  &lt;path d="M 332,201 L 265,201" fill="none" stroke="#1976d2" stroke-width="3" marker-end="url(#cp-arrow-blue)"/&gt;</span></span>
-<span id="cb4-80"><a href="#cb4-80" aria-label="80"></a><span class="in">  &lt;rect x="155" y="184" width="105" height="32" rx="5" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-81"><a href="#cb4-81" aria-label="81"></a><span class="in">  &lt;text x="207" y="199" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0d47a1"&gt;行動 0：左へ押す&lt;/text&gt;</span></span>
-<span id="cb4-82"><a href="#cb4-82" aria-label="82"></a><span class="in">  &lt;text x="207" y="211" text-anchor="middle" font-size="9" fill="#1565c0"&gt;左向きの力を加える&lt;/text&gt;</span></span>
-<span id="cb4-83"><a href="#cb4-83" aria-label="83"></a></span>
-<span id="cb4-84"><a href="#cb4-84" aria-label="84"></a><span class="in">  &lt;path d="M 448,201 L 515,201" fill="none" stroke="#2e7d32" stroke-width="3" marker-end="url(#cp-arrow-green)"/&gt;</span></span>
-<span id="cb4-85"><a href="#cb4-85" aria-label="85"></a><span class="in">  &lt;rect x="520" y="184" width="105" height="32" rx="5" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-86"><a href="#cb4-86" aria-label="86"></a><span class="in">  &lt;text x="572" y="199" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1b5e20"&gt;行動 1：右へ押す&lt;/text&gt;</span></span>
-<span id="cb4-87"><a href="#cb4-87" aria-label="87"></a><span class="in">  &lt;text x="572" y="211" text-anchor="middle" font-size="9" fill="#2e7d32"&gt;右向きの力を加える&lt;/text&gt;</span></span>
-<span id="cb4-88"><a href="#cb4-88" aria-label="88"></a></span>
-<span id="cb4-89"><a href="#cb4-89" aria-label="89"></a><span class="in">  &lt;text x="370" y="298" text-anchor="middle" font-size="10.5" fill="#334155"&gt;※ 倒れずに1ステップ維持するごとに報酬 +1.0（最大 500 ステップ維持できれば満点クリア！）&lt;/text&gt;</span></span>
-<span id="cb4-90"><a href="#cb4-90" aria-label="90"></a><span class="in">&lt;/svg&gt;</span></span>
-<span id="cb4-91"><a href="#cb4-91" aria-label="91"></a><span class="in">```</span></span>
-<span id="cb4-92"><a href="#cb4-92" aria-label="92"></a></span>
-<span id="cb4-93"><a href="#cb4-93" aria-label="93"></a><span class="ss">- </span>**状態（4つの連続値）**:</span>
-<span id="cb4-94"><a href="#cb4-94" aria-label="94"></a><span class="ss">  1. </span>**カートの位置 $x$**（$-4.8 \sim +4.8$、画面端の $\pm 2.4$ を超えると終了）</span>
-<span id="cb4-95"><a href="#cb4-95" aria-label="95"></a><span class="ss">  2. </span>**カートの速度 $v$**（$-\infty \sim +\infty$）</span>
-<span id="cb4-96"><a href="#cb4-96" aria-label="96"></a><span class="ss">  3. </span>**ポールの角度 $\theta$**（約 $-24^\circ \sim +24^\circ$、$\pm 12^\circ$（約 $\pm 0.2095$ ラジアン）を超えると倒れたとみなされ終了）</span>
-<span id="cb4-97"><a href="#cb4-97" aria-label="97"></a><span class="ss">  4. </span>**ポールの角速度 $\omega$**（$-\infty \sim +\infty$、棒が倒れようとする速さ）</span>
-<span id="cb4-98"><a href="#cb4-98" aria-label="98"></a><span class="ss">- </span>**行動（2択の離散値）**:</span>
-<span id="cb4-99"><a href="#cb4-99" aria-label="99"></a><span class="ss">  - </span>**`0`**：カートを**左**へ押す</span>
-<span id="cb4-100"><a href="#cb4-100" aria-label="100"></a><span class="ss">  - </span>**`1`**：カートを**右**へ押す</span>
-<span id="cb4-101"><a href="#cb4-101" aria-label="101"></a><span class="ss">- </span>**報酬と終了条件**:</span>
-<span id="cb4-102"><a href="#cb4-102" aria-label="102"></a><span class="ss">  - </span>棒が倒れずに1ステップ維持できるごとに **$+1.0$** の報酬が与えられます。</span>
-<span id="cb4-103"><a href="#cb4-103" aria-label="103"></a><span class="ss">  - </span>棒が $\pm 12^\circ$ 以上傾くか、カートが $\pm 2.4$ の画面外に出るとエピソード終了（<span class="in">`terminated = True`</span>）となります。</span>
-<span id="cb4-104"><a href="#cb4-104" aria-label="104"></a><span class="ss">  - </span>**500ステップ**倒さずに維持できればクリア（<span class="in">`truncated = True`</span>）となります。</span>
-<span id="cb4-105"><a href="#cb4-105" aria-label="105"></a></span>
-<span id="cb4-106"><a href="#cb4-106" aria-label="106"></a>::: {.callout-note icon=false}</span>
-<span id="cb4-107"><a href="#cb4-107" aria-label="107"></a><span class="fu">### 練習問題 10-01：Cart Pole 環境のルールと状態</span></span>
-<span id="cb4-108"><a href="#cb4-108" aria-label="108"></a><span class="ss">1. </span><span class="in">`"CartPole-v1"`</span> において、エージェントが観測する「状態」はどのような4つの数値で表されますか？また、選べる「行動」は何通りありますか？</span>
-<span id="cb4-109"><a href="#cb4-109" aria-label="109"></a><span class="ss">2. </span>棒が右（プラスの角度）に傾きつつあるとき、棒を倒さないためにはカートを「右」と「左」のどちらに押す必要があるでしょうか？手のひらの上の棒をイメージして答えてみましょう。</span>
-<span id="cb4-110"><a href="#cb4-110" aria-label="110"></a><span class="ss">3. </span>割引率を $\gamma = 1$ としたとき、この環境で得られる収益の最大値はいくらになりますか？</span>
-<span id="cb4-111"><a href="#cb4-111" aria-label="111"></a>:::</span>
-<span id="cb4-112"><a href="#cb4-112" aria-label="112"></a></span>
-<span id="cb4-113"><a href="#cb4-113" aria-label="113"></a>---</span>
-<span id="cb4-114"><a href="#cb4-114" aria-label="114"></a></span>
-<span id="cb4-115"><a href="#cb4-115" aria-label="115"></a><span class="fu">## 連続状態と「離散化（Binning）」</span></span>
-<span id="cb4-116"><a href="#cb4-116" aria-label="116"></a></span>
-<span id="cb4-117"><a href="#cb4-117" aria-label="117"></a><span class="fu">### なぜそのままでは Q テーブルが作れないのか？</span></span>
-<span id="cb4-118"><a href="#cb4-118" aria-label="118"></a></span>
-<span id="cb4-119"><a href="#cb4-119" aria-label="119"></a>ブラックジャックでは、状態の組み合わせが約200通りしかなかったため、すべての状態を並べた表（Qテーブル）を作ることができました。</span>
-<span id="cb4-120"><a href="#cb4-120" aria-label="120"></a></span>
-<span id="cb4-121"><a href="#cb4-121" aria-label="121"></a>しかし Cart Pole の状態は、カートの位置 <span class="in">`0.04128...`</span> やポールの角度 <span class="in">`-0.08391...`</span> のような**連続的な実数（小数）**です。数学的な実数は無数（無限個）に存在します。もっとも、コンピュータの内部では小数を**浮動小数点数（`float` 型）**という限られた桁数（ビット数）で表現するため、**厳密にはコンピュータで表現できる浮動小数点数の個数は有限**です。</span>
-<span id="cb4-122"><a href="#cb4-122" aria-label="122"></a></span>
-<span id="cb4-123"><a href="#cb4-123" aria-label="123"></a>それでも、<span class="in">`"CartPole-v1"`</span> で使われる32ビット浮動小数点数（<span class="in">`float32`</span>）では1つの変数だけで約40億通り（Python 標準の64ビット浮動小数点数 <span class="in">`float`</span> なら約 $1.8 \times 10^{19}$ 通り）もの値が存在し、4つの状態変数を組み合わせると $(40\text{億})^4 \approx 2.5 \times 10^{38}$ 通りという天文学的な数になってしまいます。そのため、すべての状態をそのまま並べた表（Qテーブル）をメモリ上に作ることは事実上不可能であり、また「以前と小数点以下の最後の桁までまったく同じ状態」に再び出会うこともほぼ起きません。</span>
-<span id="cb4-124"><a href="#cb4-124" aria-label="124"></a></span>
-<span id="cb4-125"><a href="#cb4-125" aria-label="125"></a><span class="fu">### 連続値を「箱（区間）」に分ける離散化（Binning）</span></span>
-<span id="cb4-126"><a href="#cb4-126" aria-label="126"></a></span>
-<span id="cb4-127"><a href="#cb4-127" aria-label="127"></a>この問題を解決して従来の Qテーブルを使えるようにする最もシンプルな工夫が、連続的な数値をいくつかの**区間（ビン / 箱）**に区切ってグループ化する**離散化（Discretization / Binning）**です。</span>
-<span id="cb4-128"><a href="#cb4-128" aria-label="128"></a></span>
-<span id="cb4-129"><a href="#cb4-129" aria-label="129"></a>たとえば、ポールの角度（$-12^\circ \sim +12^\circ$）を次の6つの区間に分けたとします：</span>
-<span id="cb4-130"><a href="#cb4-130" aria-label="130"></a></span>
-<span id="cb4-131"><a href="#cb4-131" aria-label="131"></a><span class="ss">- </span>区間 <span class="in">`0`</span>：$-12^\circ \sim -6^\circ$（大きく左に傾いている）</span>
-<span id="cb4-132"><a href="#cb4-132" aria-label="132"></a><span class="ss">- </span>区間 <span class="in">`1`</span>：$-6^\circ \sim -1^\circ$（少し左に傾いている）</span>
-<span id="cb4-133"><a href="#cb4-133" aria-label="133"></a><span class="ss">- </span>区間 <span class="in">`2`</span>：$-1^\circ \sim 0^\circ$（ほぼ垂直・わずかに左）</span>
-<span id="cb4-134"><a href="#cb4-134" aria-label="134"></a><span class="ss">- </span>区間 <span class="in">`3`</span>：$0^\circ \sim +1^\circ$（ほぼ垂直・わずかに右）</span>
-<span id="cb4-135"><a href="#cb4-135" aria-label="135"></a><span class="ss">- </span>区間 <span class="in">`4`</span>：$+1^\circ \sim +6^\circ$（少し右に傾いている）</span>
-<span id="cb4-136"><a href="#cb4-136" aria-label="136"></a><span class="ss">- </span>区間 <span class="in">`5`</span>：$+6^\circ \sim +12^\circ$（大きく右に傾いている）</span>
-<span id="cb4-137"><a href="#cb4-137" aria-label="137"></a></span>
-<span id="cb4-138"><a href="#cb4-138" aria-label="138"></a><span class="in">```{=html}</span></span>
-<span id="cb4-139"><a href="#cb4-139" aria-label="139"></a><span class="in">&lt;svg viewBox="0 0 740 245" width="100%" height="245" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
-<span id="cb4-140"><a href="#cb4-140" aria-label="140"></a><span class="in">  &lt;defs&gt;</span></span>
-<span id="cb4-141"><a href="#cb4-141" aria-label="141"></a><span class="in">    &lt;marker id="bin-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
-<span id="cb4-142"><a href="#cb4-142" aria-label="142"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#1976d2" /&gt;</span></span>
-<span id="cb4-143"><a href="#cb4-143" aria-label="143"></a><span class="in">    &lt;/marker&gt;</span></span>
-<span id="cb4-144"><a href="#cb4-144" aria-label="144"></a><span class="in">  &lt;/defs&gt;</span></span>
-<span id="cb4-145"><a href="#cb4-145" aria-label="145"></a></span>
-<span id="cb4-146"><a href="#cb4-146" aria-label="146"></a><span class="in">  &lt;text x="370" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b"&gt;【離散化（Binning）の仕組み】小数の状態を「6つの箱（0〜5）」に分類して Q テーブルの行番号にする&lt;/text&gt;</span></span>
-<span id="cb4-147"><a href="#cb4-147" aria-label="147"></a></span>
-<span id="cb4-148"><a href="#cb4-148" aria-label="148"></a><span class="in">  &lt;!-- Continuous Number Line &amp; 6 Bins --&gt;</span></span>
-<span id="cb4-149"><a href="#cb4-149" aria-label="149"></a><span class="in">  &lt;text x="55" y="54" font-size="11" font-weight="bold" fill="#334155"&gt;例：ポールの角度 θ の6区間分割（バランスに重要な中央 0° 付近を細かく区切る）&lt;/text&gt;</span></span>
-<span id="cb4-150"><a href="#cb4-150" aria-label="150"></a></span>
-<span id="cb4-151"><a href="#cb4-151" aria-label="151"></a><span class="in">  &lt;rect x="55" y="66" width="105" height="44" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-152"><a href="#cb4-152" aria-label="152"></a><span class="in">  &lt;text x="107" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#b91c1c"&gt;区間 0&lt;/text&gt;</span></span>
-<span id="cb4-153"><a href="#cb4-153" aria-label="153"></a><span class="in">  &lt;text x="107" y="101" text-anchor="middle" font-size="9.5" fill="#7f1d1d"&gt;-12° 〜 -6°&lt;/text&gt;</span></span>
-<span id="cb4-154"><a href="#cb4-154" aria-label="154"></a></span>
-<span id="cb4-155"><a href="#cb4-155" aria-label="155"></a><span class="in">  &lt;rect x="160" y="66" width="105" height="44" fill="#ffedd5" stroke="#f97316" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-156"><a href="#cb4-156" aria-label="156"></a><span class="in">  &lt;text x="212" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#c2410c"&gt;区間 1&lt;/text&gt;</span></span>
-<span id="cb4-157"><a href="#cb4-157" aria-label="157"></a><span class="in">  &lt;text x="212" y="101" text-anchor="middle" font-size="9.5" fill="#9a3412"&gt;-6° 〜 -1°&lt;/text&gt;</span></span>
-<span id="cb4-158"><a href="#cb4-158" aria-label="158"></a></span>
-<span id="cb4-159"><a href="#cb4-159" aria-label="159"></a><span class="in">  &lt;rect x="265" y="66" width="105" height="44" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-160"><a href="#cb4-160" aria-label="160"></a><span class="in">  &lt;text x="317" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d"&gt;区間 2&lt;/text&gt;</span></span>
-<span id="cb4-161"><a href="#cb4-161" aria-label="161"></a><span class="in">  &lt;text x="317" y="101" text-anchor="middle" font-size="9.5" fill="#14532d"&gt;-1° 〜 0°&lt;/text&gt;</span></span>
-<span id="cb4-162"><a href="#cb4-162" aria-label="162"></a></span>
-<span id="cb4-163"><a href="#cb4-163" aria-label="163"></a><span class="in">  &lt;rect x="370" y="66" width="105" height="44" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-164"><a href="#cb4-164" aria-label="164"></a><span class="in">  &lt;text x="422" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d"&gt;区間 3&lt;/text&gt;</span></span>
-<span id="cb4-165"><a href="#cb4-165" aria-label="165"></a><span class="in">  &lt;text x="422" y="101" text-anchor="middle" font-size="9.5" fill="#14532d"&gt;0° 〜 +1°&lt;/text&gt;</span></span>
-<span id="cb4-166"><a href="#cb4-166" aria-label="166"></a></span>
-<span id="cb4-167"><a href="#cb4-167" aria-label="167"></a><span class="in">  &lt;rect x="475" y="66" width="105" height="44" fill="#ffedd5" stroke="#f97316" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-168"><a href="#cb4-168" aria-label="168"></a><span class="in">  &lt;text x="527" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#c2410c"&gt;区間 4&lt;/text&gt;</span></span>
-<span id="cb4-169"><a href="#cb4-169" aria-label="169"></a><span class="in">  &lt;text x="527" y="101" text-anchor="middle" font-size="9.5" fill="#9a3412"&gt;+1° 〜 +6°&lt;/text&gt;</span></span>
-<span id="cb4-170"><a href="#cb4-170" aria-label="170"></a></span>
-<span id="cb4-171"><a href="#cb4-171" aria-label="171"></a><span class="in">  &lt;rect x="580" y="66" width="105" height="44" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-172"><a href="#cb4-172" aria-label="172"></a><span class="in">  &lt;text x="632" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#b91c1c"&gt;区間 5&lt;/text&gt;</span></span>
-<span id="cb4-173"><a href="#cb4-173" aria-label="173"></a><span class="in">  &lt;text x="632" y="101" text-anchor="middle" font-size="9.5" fill="#7f1d1d"&gt;+6° 〜 +12°&lt;/text&gt;</span></span>
-<span id="cb4-174"><a href="#cb4-174" aria-label="174"></a></span>
-<span id="cb4-175"><a href="#cb4-175" aria-label="175"></a><span class="in">  &lt;!-- Conversion Flow at Bottom --&gt;</span></span>
-<span id="cb4-176"><a href="#cb4-176" aria-label="176"></a><span class="in">  &lt;rect x="40" y="140" width="225" height="78" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/&gt;</span></span>
-<span id="cb4-177"><a href="#cb4-177" aria-label="177"></a><span class="in">  &lt;text x="152" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155"&gt;観測された連続状態（float32）&lt;/text&gt;</span></span>
-<span id="cb4-178"><a href="#cb4-178" aria-label="178"></a><span class="in">  &lt;text x="152" y="180" text-anchor="middle" font-size="10.5" fill="#0f172a"&gt;[x=-0.12, v=0.08, θ=+2.4°, ω=0.15]&lt;/text&gt;</span></span>
-<span id="cb4-179"><a href="#cb4-179" aria-label="179"></a><span class="in">  &lt;text x="152" y="200" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;（そのままでは表の行にできない）&lt;/text&gt;</span></span>
-<span id="cb4-180"><a href="#cb4-180" aria-label="180"></a></span>
-<span id="cb4-181"><a href="#cb4-181" aria-label="181"></a><span class="in">  &lt;path d="M 265,179 L 330,179" fill="none" stroke="#1976d2" stroke-width="2.5" marker-end="url(#bin-arrow)"/&gt;</span></span>
-<span id="cb4-182"><a href="#cb4-182" aria-label="182"></a><span class="in">  &lt;text x="297" y="170" text-anchor="middle" font-size="10" font-weight="bold" fill="#1976d2"&gt;離散化&lt;/text&gt;</span></span>
-<span id="cb4-183"><a href="#cb4-183" aria-label="183"></a></span>
-<span id="cb4-184"><a href="#cb4-184" aria-label="184"></a><span class="in">  &lt;rect x="338" y="140" width="165" height="78" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/&gt;</span></span>
-<span id="cb4-185"><a href="#cb4-185" aria-label="185"></a><span class="in">  &lt;text x="420" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#0d47a1"&gt;離散状態（整数タプル）&lt;/text&gt;</span></span>
-<span id="cb4-186"><a href="#cb4-186" aria-label="186"></a><span class="in">  &lt;text x="420" y="183" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a"&gt;(2, 3, 4, 3)&lt;/text&gt;</span></span>
-<span id="cb4-187"><a href="#cb4-187" aria-label="187"></a><span class="in">  &lt;text x="420" y="202" text-anchor="middle" font-size="9.5" fill="#1565c0"&gt;全 6×6×6×6 = 1,296 通り&lt;/text&gt;</span></span>
-<span id="cb4-188"><a href="#cb4-188" aria-label="188"></a></span>
-<span id="cb4-189"><a href="#cb4-189" aria-label="189"></a><span class="in">  &lt;path d="M 503,179 L 550,179" fill="none" stroke="#1976d2" stroke-width="2.5" marker-end="url(#bin-arrow)"/&gt;</span></span>
-<span id="cb4-190"><a href="#cb4-190" aria-label="190"></a></span>
-<span id="cb4-191"><a href="#cb4-191" aria-label="191"></a><span class="in">  &lt;rect x="558" y="140" width="150" height="78" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/&gt;</span></span>
-<span id="cb4-192"><a href="#cb4-192" aria-label="192"></a><span class="in">  &lt;text x="633" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d"&gt;Q テーブルを参照&lt;/text&gt;</span></span>
-<span id="cb4-193"><a href="#cb4-193" aria-label="193"></a><span class="in">  &lt;text x="633" y="180" text-anchor="middle" font-size="10" fill="#14532d"&gt;左(0)のQ値: +18.4&lt;/text&gt;</span></span>
-<span id="cb4-194"><a href="#cb4-194" aria-label="194"></a><span class="in">  &lt;text x="633" y="198" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#15803d"&gt;右(1)のQ値: +45.2 ★&lt;/text&gt;</span></span>
-<span id="cb4-195"><a href="#cb4-195" aria-label="195"></a><span class="in">&lt;/svg&gt;</span></span>
-<span id="cb4-196"><a href="#cb4-196" aria-label="196"></a><span class="in">```</span></span>
-<span id="cb4-197"><a href="#cb4-197" aria-label="197"></a></span>
-<span id="cb4-198"><a href="#cb4-198" aria-label="198"></a>このように4つの状態変数（位置・速度・角度・角速度）をそれぞれ6つの区間に分類すれば、どんな連続値の状態であっても <span class="in">`(2, 3, 4, 3)`</span> のような4つの整数（<span class="in">`0`</span>〜<span class="in">`5`</span>）の組み合わせ（タプル）に変換できます。すると、状態の総数は $6 \times 6 \times 6 \times 6 = 1,296$ 通りという有限の小さな個数に収まり、これまでと同じ **Qテーブルを使った強化学習** がそのまま適用できるようになります。</span>
-<span id="cb4-199"><a href="#cb4-199" aria-label="199"></a></span>
-<span id="cb4-200"><a href="#cb4-200" aria-label="200"></a>::: {.callout-note icon=false}</span>
-<span id="cb4-201"><a href="#cb4-201" aria-label="201"></a><span class="fu">### 練習問題 10-02：離散化と状態数の計算</span></span>
-<span id="cb4-202"><a href="#cb4-202" aria-label="202"></a><span class="ss">1. </span>コンピュータで表現できる浮動小数点数（<span class="in">`float`</span>）をそのまま辞書のキーや表の行にして Q テーブルを作ろうとすると、どのような問題が起きますか？</span>
-<span id="cb4-203"><a href="#cb4-203" aria-label="203"></a><span class="ss">2. </span>もし4つの状態変数をそれぞれ **10区間** に細かく分けた場合、離散化された状態の総数は何通りになりますか？また、状態変数が **8個** あるゲームでそれぞれ10区間に分けた場合は何通りになるでしょうか？</span>
-<span id="cb4-204"><a href="#cb4-204" aria-label="204"></a>:::</span>
-<span id="cb4-205"><a href="#cb4-205" aria-label="205"></a></span>
-<span id="cb4-206"><a href="#cb4-206" aria-label="206"></a>---</span>
-<span id="cb4-207"><a href="#cb4-207" aria-label="207"></a></span>
-<span id="cb4-208"><a href="#cb4-208" aria-label="208"></a><span class="fu">## 離散化による Cart Pole の制御：モンテカルロ法と Q-learning の比較</span></span>
-<span id="cb4-209"><a href="#cb4-209" aria-label="209"></a></span>
-<span id="cb4-210"><a href="#cb4-210" aria-label="210"></a>前章（第9回）のブラックジャックでは、エピソード終了後にまとめて平均を更新する**「モンテカルロ法」**と、1ステップごとに移動先の見込みからその場で更新する**「Q-learning」**は、どちらもほぼ同じ速さで最適戦略に到達しました。</span>
-<span id="cb4-211"><a href="#cb4-211" aria-label="211"></a></span>
-<span id="cb4-212"><a href="#cb4-212" aria-label="212"></a>では、最大500ステップ続く <span class="in">`"CartPole-v1"`</span> の制御問題では、モンテカルロ法と Q-learning の学習効率にどのような違いが現れるでしょうか？</span>
-<span id="cb4-213"><a href="#cb4-213" aria-label="213"></a></span>
-<span id="cb4-214"><a href="#cb4-214" aria-label="214"></a>::: {.callout-important icon=true}</span>
-<span id="cb4-215"><a href="#cb4-215" aria-label="215"></a><span class="fu">### 実験プログラムをダウンロードして実行しよう（Quota の温存）</span></span>
-<span id="cb4-216"><a href="#cb4-216" aria-label="216"></a>今週の後半からは「ミニプロジェクト（自作ゲームの作成）」が始まり、そこで Antigravity をたくさん活用します。Antigravity の利用枠（Quota）をミニプロジェクトのために温存できるよう、前半の Cart Pole 実験では自分で vibe coding を行うのではなく、**あらかじめ用意された比較プログラムをダウンロードして手元のパソコンで実行**します。</span>
-<span id="cb4-217"><a href="#cb4-217" aria-label="217"></a>:::</span>
-<span id="cb4-218"><a href="#cb4-218" aria-label="218"></a></span>
-<span id="cb4-219"><a href="#cb4-219" aria-label="219"></a><span class="fu">### 実験プログラム `cartpole_cmp.py` のダウンロードと実行手順</span></span>
-<span id="cb4-220"><a href="#cb4-220" aria-label="220"></a></span>
-<span id="cb4-221"><a href="#cb4-221" aria-label="221"></a><span class="ss">1. </span>**プログラムのダウンロード**:</span>
-<span id="cb4-222"><a href="#cb4-222" aria-label="222"></a>   以下のリンクをクリック（または右クリックして「リンク先を別名で保存」）し、作業フォルダに <span class="in">`cartpole_cmp.py`</span> を保存してください。</span>
-<span id="cb4-223"><a href="#cb4-223" aria-label="223"></a><span class="ss">   - </span>📥 **[`cartpole_cmp.py` をダウンロードする](cartpole_cmp.py){download="cartpole_cmp.py"}**</span>
-<span id="cb4-224"><a href="#cb4-224" aria-label="224"></a></span>
-<span id="cb4-225"><a href="#cb4-225" aria-label="225"></a><span class="ss">2. </span>**プログラムが行う処理**:</span>
-<span id="cb4-226"><a href="#cb4-226" aria-label="226"></a>   <span class="in">`cartpole_cmp.py`</span> は、4つの連続状態をそれぞれ6区間（合計 $6^4 = 1,296$ 状態）に離散化し、**割引率を $\gamma = 1.0$（割引なし）**としたうえで、次の**3つの手法**をそれぞれ **1,500 エピソード** 実行して学習効率を比較します：</span>
-<span id="cb4-227"><a href="#cb4-227" aria-label="227"></a><span class="ss">   - </span>**① ランダム方策（学習なし）**：毎回ランダムに左右を選んでカートを押す。</span>
-<span id="cb4-228"><a href="#cb4-228" aria-label="228"></a><span class="ss">   - </span>**② 離散化モンテカルロ法**：1エピソード（棒が倒れるか500ステップ完走するまで）が終わったあと、そのエピソードで得られた総報酬（維持ステップ数）を使って、通過したすべての <span class="in">`(状態, 行動)`</span> の平均評価値をまとめて更新する。</span>
-<span id="cb4-229"><a href="#cb4-229" aria-label="229"></a><span class="ss">   - </span>**③ 離散化 Q-learning**：1ステップ進むごとに、直後の報酬（$+1.0$）と移動先の状態での最大Q値を使ってその場で即座に評価を更新する（棒が倒れてエピソードが終了したステップでは、その先の状態がないため移動先の見込みを $0$ として更新する）。</span>
-<span id="cb4-230"><a href="#cb4-230" aria-label="230"></a><span class="ss">   - </span>**グラフ描画と Pygame 実演**：学習完了後、3手法のテスト成績（100エピソードの平均維持ステップ数と500ステップ完走率）を表示し、学習曲線の比較グラフ <span class="in">`cartpole_cmp_result.png`</span> を保存・表示したあと、学習済みの Q-learning エージェントが Pygame ウィンドウで実際に棒のバランスを取り続ける様子を2エピソード実演します。</span>
-<span id="cb4-231"><a href="#cb4-231" aria-label="231"></a></span>
-<span id="cb4-232"><a href="#cb4-232" aria-label="232"></a><span class="ss">3. </span>**ターミナルからの実行方法**:</span>
-<span id="cb4-233"><a href="#cb4-233" aria-label="233"></a>   ファイルが保存されているフォルダでターミナル（コマンドプロンプト / PowerShell）を開き、以下のコマンドを実行します：</span>
-<span id="cb4-234"><a href="#cb4-234" aria-label="234"></a><span class="ss">   - </span>**Windows の場合**:</span>
-<span id="cb4-235"><a href="#cb4-235" aria-label="235"></a>     <span class="in">```bash</span></span>
-<span id="cb4-236"><a href="#cb4-236" aria-label="236"></a>     <span class="ex">python</span> cartpole_cmp.py</span>
-<span id="cb4-237"><a href="#cb4-237" aria-label="237"></a>     <span class="in">```</span></span>
-<span id="cb4-238"><a href="#cb4-238" aria-label="238"></a><span class="ss">   - </span>**macOS の場合**:</span>
-<span id="cb4-239"><a href="#cb4-239" aria-label="239"></a>     <span class="in">```bash</span></span>
-<span id="cb4-240"><a href="#cb4-240" aria-label="240"></a>     <span class="ex">python3</span> cartpole_cmp.py</span>
-<span id="cb4-241"><a href="#cb4-241" aria-label="241"></a>     <span class="in">```</span></span>
-<span id="cb4-242"><a href="#cb4-242" aria-label="242"></a></span>
-<span id="cb4-243"><a href="#cb4-243" aria-label="243"></a><span class="fu">### 実行結果と学習効率の比較・考察</span></span>
-<span id="cb4-244"><a href="#cb4-244" aria-label="244"></a></span>
-<span id="cb4-245"><a href="#cb4-245" aria-label="245"></a><span class="in">`cartpole_cmp.py`</span> を実行すると、数秒で 1,500 エピソードのシミュレーションが完了し、ターミナルに以下のようなテスト結果が表示されます：</span>
-<span id="cb4-246"><a href="#cb4-246" aria-label="246"></a></span>
-<span id="cb4-247"><a href="#cb4-247" aria-label="247"></a><span class="in">```text</span></span>
-<span id="cb4-248"><a href="#cb4-248" aria-label="248"></a><span class="in">====================================================================</span></span>
-<span id="cb4-249"><a href="#cb4-249" aria-label="249"></a><span class="in">  学習完了後のテスト評価 (100 エピソード, 探索なし ε = 0)</span></span>
-<span id="cb4-250"><a href="#cb4-250" aria-label="250"></a><span class="in">====================================================================</span></span>
-<span id="cb4-251"><a href="#cb4-251" aria-label="251"></a><span class="in">手法                              平均維持ステップ数       500ステップ完走率</span></span>
-<span id="cb4-252"><a href="#cb4-252" aria-label="252"></a><span class="in">--------------------------------------------------------------</span></span>
-<span id="cb4-253"><a href="#cb4-253" aria-label="253"></a><span class="in">① ランダム方策                         21.1 歩             0.0%</span></span>
-<span id="cb4-254"><a href="#cb4-254" aria-label="254"></a><span class="in">② 離散化モンテカルロ法                 149.3 歩             0.0%</span></span>
-<span id="cb4-255"><a href="#cb4-255" aria-label="255"></a><span class="in">③ 離散化 Q-learning               472.6 歩            89.0%</span></span>
-<span id="cb4-256"><a href="#cb4-256" aria-label="256"></a><span class="in">--------------------------------------------------------------</span></span>
-<span id="cb4-257"><a href="#cb4-257" aria-label="257"></a><span class="in">```</span></span>
-<span id="cb4-258"><a href="#cb4-258" aria-label="258"></a></span>
-<span id="cb4-259"><a href="#cb4-259" aria-label="259"></a>また、エピソード数に伴う平均維持ステップ数の推移（学習曲線）は以下のようになります：</span>
-<span id="cb4-260"><a href="#cb4-260" aria-label="260"></a></span>
-<span id="cb4-261"><a href="#cb4-261" aria-label="261"></a><span class="in">```{=html}</span></span>
-<span id="cb4-262"><a href="#cb4-262" aria-label="262"></a><span class="in">&lt;svg viewBox="0 0 740 390" width="100%" height="390" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
-<span id="cb4-263"><a href="#cb4-263" aria-label="263"></a><span class="in">  &lt;text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;CartPole-v1 における学習効率の比較：モンテカルロ法 vs Q-learning（割引率 γ = 1.0）&lt;/text&gt;</span></span>
-<span id="cb4-264"><a href="#cb4-264" aria-label="264"></a></span>
-<span id="cb4-265"><a href="#cb4-265" aria-label="265"></a><span class="in">  &lt;!-- Plot Area Background --&gt;</span></span>
-<span id="cb4-266"><a href="#cb4-266" aria-label="266"></a><span class="in">  &lt;rect x="70" y="42" width="640" height="280" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/&gt;</span></span>
-<span id="cb4-267"><a href="#cb4-267" aria-label="267"></a></span>
-<span id="cb4-268"><a href="#cb4-268" aria-label="268"></a><span class="in">  &lt;!-- Horizontal Grid Lines (y=0: 322, y=100: 270, y=200: 218, y=300: 166, y=400: 114, y=500: 62) --&gt;</span></span>
-<span id="cb4-269"><a href="#cb4-269" aria-label="269"></a><span class="in">  &lt;line x1="70" y1="270" x2="710" y2="270" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
-<span id="cb4-270"><a href="#cb4-270" aria-label="270"></a><span class="in">  &lt;line x1="70" y1="218" x2="710" y2="218" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
-<span id="cb4-271"><a href="#cb4-271" aria-label="271"></a><span class="in">  &lt;line x1="70" y1="166" x2="710" y2="166" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
-<span id="cb4-272"><a href="#cb4-272" aria-label="272"></a><span class="in">  &lt;line x1="70" y1="114" x2="710" y2="114" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
-<span id="cb4-273"><a href="#cb4-273" aria-label="273"></a><span class="in">  &lt;line x1="70" y1="62" x2="710" y2="62" stroke="#047857" stroke-width="1.5" stroke-dasharray="6,4"/&gt;</span></span>
-<span id="cb4-274"><a href="#cb4-274" aria-label="274"></a></span>
-<span id="cb4-275"><a href="#cb4-275" aria-label="275"></a><span class="in">  &lt;!-- Vertical Grid Lines (x=0: 70, 300: 198, 600: 326, 900: 454, 1200: 582, 1500: 710) --&gt;</span></span>
-<span id="cb4-276"><a href="#cb4-276" aria-label="276"></a><span class="in">  &lt;line x1="198" y1="42" x2="198" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
-<span id="cb4-277"><a href="#cb4-277" aria-label="277"></a><span class="in">  &lt;line x1="326" y1="42" x2="326" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
-<span id="cb4-278"><a href="#cb4-278" aria-label="278"></a><span class="in">  &lt;line x1="454" y1="42" x2="454" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
-<span id="cb4-279"><a href="#cb4-279" aria-label="279"></a><span class="in">  &lt;line x1="582" y1="42" x2="582" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
-<span id="cb4-280"><a href="#cb4-280" aria-label="280"></a></span>
-<span id="cb4-281"><a href="#cb4-281" aria-label="281"></a><span class="in">  &lt;!-- Y Axis Labels --&gt;</span></span>
-<span id="cb4-282"><a href="#cb4-282" aria-label="282"></a><span class="in">  &lt;text x="62" y="326" text-anchor="end" font-size="10.5" fill="#475569"&gt;0&lt;/text&gt;</span></span>
-<span id="cb4-283"><a href="#cb4-283" aria-label="283"></a><span class="in">  &lt;text x="62" y="274" text-anchor="end" font-size="10.5" fill="#475569"&gt;100&lt;/text&gt;</span></span>
-<span id="cb4-284"><a href="#cb4-284" aria-label="284"></a><span class="in">  &lt;text x="62" y="222" text-anchor="end" font-size="10.5" fill="#475569"&gt;200&lt;/text&gt;</span></span>
-<span id="cb4-285"><a href="#cb4-285" aria-label="285"></a><span class="in">  &lt;text x="62" y="170" text-anchor="end" font-size="10.5" fill="#475569"&gt;300&lt;/text&gt;</span></span>
-<span id="cb4-286"><a href="#cb4-286" aria-label="286"></a><span class="in">  &lt;text x="62" y="118" text-anchor="end" font-size="10.5" fill="#475569"&gt;400&lt;/text&gt;</span></span>
-<span id="cb4-287"><a href="#cb4-287" aria-label="287"></a><span class="in">  &lt;text x="62" y="66" text-anchor="end" font-size="10.5" font-weight="bold" fill="#047857"&gt;500&lt;/text&gt;</span></span>
-<span id="cb4-288"><a href="#cb4-288" aria-label="288"></a><span class="in">  &lt;text x="22" y="182" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155" transform="rotate(-90 22,182)"&gt;平均維持ステップ数（上限 500）&lt;/text&gt;</span></span>
-<span id="cb4-289"><a href="#cb4-289" aria-label="289"></a></span>
-<span id="cb4-290"><a href="#cb4-290" aria-label="290"></a><span class="in">  &lt;!-- X Axis Labels --&gt;</span></span>
-<span id="cb4-291"><a href="#cb4-291" aria-label="291"></a><span class="in">  &lt;text x="70" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;0&lt;/text&gt;</span></span>
-<span id="cb4-292"><a href="#cb4-292" aria-label="292"></a><span class="in">  &lt;text x="198" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;300&lt;/text&gt;</span></span>
-<span id="cb4-293"><a href="#cb4-293" aria-label="293"></a><span class="in">  &lt;text x="326" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;600&lt;/text&gt;</span></span>
-<span id="cb4-294"><a href="#cb4-294" aria-label="294"></a><span class="in">  &lt;text x="454" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;900&lt;/text&gt;</span></span>
-<span id="cb4-295"><a href="#cb4-295" aria-label="295"></a><span class="in">  &lt;text x="582" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;1,200&lt;/text&gt;</span></span>
-<span id="cb4-296"><a href="#cb4-296" aria-label="296"></a><span class="in">  &lt;text x="710" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;1,500&lt;/text&gt;</span></span>
-<span id="cb4-297"><a href="#cb4-297" aria-label="297"></a><span class="in">  &lt;text x="390" y="362" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155"&gt;学習エピソード数&lt;/text&gt;</span></span>
-<span id="cb4-298"><a href="#cb4-298" aria-label="298"></a></span>
-<span id="cb4-299"><a href="#cb4-299" aria-label="299"></a><span class="in">  &lt;!-- Curve 1: Random Policy (~21 steps -&gt; y=311) --&gt;</span></span>
-<span id="cb4-300"><a href="#cb4-300" aria-label="300"></a><span class="in">  &lt;polyline fill="none" stroke="#dc2626" stroke-width="2.2"</span></span>
-<span id="cb4-301"><a href="#cb4-301" aria-label="301"></a><span class="in">    points="91,311 134,309 177,310 220,311 262,310 305,311 347,310 390,311 433,310 475,311 518,310 561,311 603,310 646,311 689,310 710,311"/&gt;</span></span>
-<span id="cb4-302"><a href="#cb4-302" aria-label="302"></a></span>
-<span id="cb4-303"><a href="#cb4-303" aria-label="303"></a><span class="in">  &lt;!-- Curve 2: Monte Carlo (~42 -&gt; 140 -&gt; 149 steps -&gt; y=245..250) --&gt;</span></span>
-<span id="cb4-304"><a href="#cb4-304" aria-label="304"></a><span class="in">  &lt;polyline fill="none" stroke="#2563eb" stroke-width="2.5"</span></span>
-<span id="cb4-305"><a href="#cb4-305" aria-label="305"></a><span class="in">    points="91,300 112,280 155,254 198,250 241,247 283,245 326,243 369,246 411,245 454,245 497,246 539,245 582,247 625,246 667,245 710,246"/&gt;</span></span>
-<span id="cb4-306"><a href="#cb4-306" aria-label="306"></a></span>
-<span id="cb4-307"><a href="#cb4-307" aria-label="307"></a><span class="in">  &lt;!-- Curve 3: Q-learning (rises rapidly to ~485 steps -&gt; y=70) --&gt;</span></span>
-<span id="cb4-308"><a href="#cb4-308" aria-label="308"></a><span class="in">  &lt;polyline fill="none" stroke="#16a34a" stroke-width="2.8"</span></span>
-<span id="cb4-309"><a href="#cb4-309" aria-label="309"></a><span class="in">    points="91,302 112,288 134,262 155,235 177,212 198,207 220,165 241,122 262,92 283,78 305,72 326,70 369,72 411,68 454,72 497,69 539,74 582,68 625,71 667,69 710,73"/&gt;</span></span>
-<span id="cb4-310"><a href="#cb4-310" aria-label="310"></a></span>
-<span id="cb4-311"><a href="#cb4-311" aria-label="311"></a><span class="in">  &lt;!-- Legend Box --&gt;</span></span>
-<span id="cb4-312"><a href="#cb4-312" aria-label="312"></a><span class="in">  &lt;rect x="335" y="106" width="358" height="84" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" opacity="0.96"/&gt;</span></span>
-<span id="cb4-313"><a href="#cb4-313" aria-label="313"></a><span class="in">  &lt;line x1="347" y1="122" x2="375" y2="122" stroke="#16a34a" stroke-width="3"/&gt;</span></span>
-<span id="cb4-314"><a href="#cb4-314" aria-label="314"></a><span class="in">  &lt;text x="383" y="126" font-size="10.5" font-weight="bold" fill="#15803d"&gt;③ 離散化 Q-learning（テスト平均 472.6 歩・完走率 89%）&lt;/text&gt;</span></span>
-<span id="cb4-315"><a href="#cb4-315" aria-label="315"></a><span class="in">  &lt;line x1="347" y1="143" x2="375" y2="143" stroke="#2563eb" stroke-width="2.5"/&gt;</span></span>
-<span id="cb4-316"><a href="#cb4-316" aria-label="316"></a><span class="in">  &lt;text x="383" y="147" font-size="10.5" font-weight="bold" fill="#1d4ed8"&gt;② 離散化モンテカルロ法（テスト平均 149.3 歩で頭打ち）&lt;/text&gt;</span></span>
-<span id="cb4-317"><a href="#cb4-317" aria-label="317"></a><span class="in">  &lt;line x1="347" y1="164" x2="375" y2="164" stroke="#dc2626" stroke-width="2.2"/&gt;</span></span>
-<span id="cb4-318"><a href="#cb4-318" aria-label="318"></a><span class="in">  &lt;text x="383" y="168" font-size="10.5" fill="#b91c1c"&gt;① ランダム方策（学習なし：テスト平均 21.1 歩で即転倒）&lt;/text&gt;</span></span>
-<span id="cb4-319"><a href="#cb4-319" aria-label="319"></a><span class="in">  &lt;line x1="347" y1="181" x2="375" y2="181" stroke="#047857" stroke-width="1.5" stroke-dasharray="5,3"/&gt;</span></span>
-<span id="cb4-320"><a href="#cb4-320" aria-label="320"></a><span class="in">  &lt;text x="383" y="184" font-size="9.5" fill="#047857"&gt;クリア上限（500 ステップ満点）&lt;/text&gt;</span></span>
-<span id="cb4-321"><a href="#cb4-321" aria-label="321"></a></span>
-<span id="cb4-322"><a href="#cb4-322" aria-label="322"></a><span class="in">  &lt;!-- Explanation Box --&gt;</span></span>
-<span id="cb4-323"><a href="#cb4-323" aria-label="323"></a><span class="in">  &lt;rect x="315" y="198" width="378" height="50" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/&gt;</span></span>
-<span id="cb4-324"><a href="#cb4-324" aria-label="324"></a><span class="in">  &lt;text x="325" y="216" font-size="9.5" font-weight="bold" fill="#14532d"&gt;★ Q-learning は1歩ごとに移動先の見込みを手掛かりにして即座に更新するため、&lt;/text&gt;</span></span>
-<span id="cb4-325"><a href="#cb4-325" aria-label="325"></a><span class="in">  &lt;text x="325" y="234" font-size="9.5" fill="#15803d"&gt;　 約 500〜600 エピソード付近で急成長し、ほぼ 500 ステップ満点に到達する！&lt;/text&gt;</span></span>
-<span id="cb4-326"><a href="#cb4-326" aria-label="326"></a><span class="in">&lt;/svg&gt;</span></span>
-<span id="cb4-327"><a href="#cb4-327" aria-label="327"></a><span class="in">```</span></span>
-<span id="cb4-328"><a href="#cb4-328" aria-label="328"></a></span>
-<span id="cb4-329"><a href="#cb4-329" aria-label="329"></a>なぜブラックジャックでは互角だった「モンテカルロ法」と「Q-learning」に、Cart Pole ではこれほど劇的な差が生まれたのでしょうか？第9回で学んだ両者の仕組みの違いから整理してみましょう。</span>
-<span id="cb4-330"><a href="#cb4-330" aria-label="330"></a></span>
-<span id="cb4-331"><a href="#cb4-331" aria-label="331"></a><span class="ss">1. </span>**モンテカルロ法が 150 ステップ前後で伸び悩む理由（「どの1手が悪かったか」がぼやける）**:</span>
-<span id="cb4-332"><a href="#cb4-332" aria-label="332"></a><span class="ss">   - </span>モンテカルロ法は、棒が倒れて1エピソードが終了したあとに、「そのエピソード全体で何ステップ維持できたか（合計報酬 $G$）」を、通過したすべてのステップの行動にまとめて割り当てて平均をとります。</span>
-<span id="cb4-333"><a href="#cb4-333" aria-label="333"></a><span class="ss">   - </span>たとえば、100ステップ目までは完璧なバランス制御をしていたのに、101ステップ目で誤った方向に押して棒が倒れてしまったとします。このときモンテカルロ法では、**「前半の99回の素晴らしい行動」にも「最後の1回の致命的な悪手」にも、まったく同じ『101点』という結果を割り当てて平均化**してしまいます。そのため、ステップ数が長くなるほど「途中のどの行動が良くて、最後のどの行動が悪かったのか」の区別がつきにくくなり、学習が頭打ちになってしまいます。</span>
-<span id="cb4-334"><a href="#cb4-334" aria-label="334"></a><span class="ss">2. </span>**Q-learning が急速に 500 ステップ近くに到達する理由（1歩ごとの即座のバケツリレー更新）**:</span>
-<span id="cb4-335"><a href="#cb4-335" aria-label="335"></a><span class="ss">   - </span>一方 Q-learning は、エピソード終了を待たず、**1ステップ進むごとに「直後の報酬（$+1.0$）」と「移動先の状態が持つ最高の見込み（最大Q値）」だけを手掛かりにしてその場で評価を更新**します。</span>
-<span id="cb4-336"><a href="#cb4-336" aria-label="336"></a><span class="ss">   - </span>割引率 $\gamma = 1.0$ のとき、Q値は「その行動を選んだあと、棒が倒れるまでにこれから先あと何ステップ維持できるか（将来の獲得報酬の合計の見込み）」を表しています。棒が倒れずに次の状態へ進めたときは「直後の報酬 ($+1.0$) ＋ 移動先の最大Q値（たとえば $+100$ や $+200$ といった大きな見込み）」により評価が保たれますが、棒が倒れてエピソードが終了した瞬間（<span class="in">`terminated = True`</span>）には、**その先の状態が存在しないため「移動先の見込み $= 0$」となり、評価値が一気に直後の報酬（$+1.0$）だけに落ち込みます**。</span>
-<span id="cb4-337"><a href="#cb4-337" aria-label="337"></a><span class="ss">   - </span>これにより、マイナスの報酬がなくても、「この行動を選べばこの先も長く生き残れるはずだ」と思っていた評価が、**「倒れる直前に選んだその1手」だけピンポイントで引き下げられ**、失敗行動を素早く避けられるようになります。このバケツリレー方式のおかげで、わずか 500〜600 エピソードの学習でほぼ 500 ステップ満点の制御を獲得できるのです。</span>
-<span id="cb4-338"><a href="#cb4-338" aria-label="338"></a></span>
-<span id="cb4-339"><a href="#cb4-339" aria-label="339"></a>::: {.callout-note icon=false}</span>
-<span id="cb4-340"><a href="#cb4-340" aria-label="340"></a><span class="fu">### 練習問題 10-03：`cartpole_cmp.py` の実行と区間数の変更実験</span></span>
-<span id="cb4-341"><a href="#cb4-341" aria-label="341"></a><span class="ss">1. </span><span class="co">[</span><span class="ot">`cartpole_cmp.py`</span><span class="co">](cartpole_cmp.py)</span>{download="cartpole_cmp.py"} をダウンロードして実行し、ランダム方策・離散化モンテカルロ法・離散化 Q-learning の「テストでの平均維持ステップ数」と、最後に表示される Pygame ウィンドウでのカートの動きを確認してみましょう。</span>
-<span id="cb4-342"><a href="#cb4-342" aria-label="342"></a><span class="ss">2. </span>最大500ステップ続く Cart Pole において、エピソード終了後にまとめて平均をとる「モンテカルロ法」よりも、1ステップごとに更新する「Q-learning」の方が圧倒的に効率よく学習できるのはなぜですか？自分の言葉で説明してみましょう。</span>
-<span id="cb4-343"><a href="#cb4-343" aria-label="343"></a><span class="ss">3. </span>ダウンロードした <span class="in">`cartpole_cmp.py`</span> をエディタで開き、48行目付近にあるリスト <span class="in">`BINS`</span> のうち、**ポールの角度 $\theta$**（3行目）と **ポールの角速度 $\omega$**（4行目）の境界値を2つだけ（例：角度を `[-DEG_6, DEG_6]`、角速度を `[-2.0, 2.0]`）に変更して、それぞれ **3区間** にして学習させてみましょう。</span>
-<span id="cb4-344"><a href="#cb4-344" aria-label="344"></a><span class="ss">   - </span>カートの位置・速度が6区間、ポールの角度・角速度が3区間のとき、状態の総数は何通りになりますか？</span>
-<span id="cb4-345"><a href="#cb4-345" aria-label="345"></a><span class="ss">   - </span>プログラムを再実行すると、Q-learning の平均維持ステップ数や500ステップ完走率は6区間のときと比べてどのように変化しますか？また、なぜそのような結果になるのかを考えてみましょう。</span>
-<span id="cb4-346"><a href="#cb4-346" aria-label="346"></a>:::</span>
-<span id="cb4-347"><a href="#cb4-347" aria-label="347"></a></span>
-<span id="cb4-348"><a href="#cb4-348" aria-label="348"></a>---</span>
-<span id="cb4-349"><a href="#cb4-349" aria-label="349"></a></span>
-<span id="cb4-350"><a href="#cb4-350" aria-label="350"></a><span class="fu">## 表形式（Qテーブル）の限界</span></span>
-<span id="cb4-351"><a href="#cb4-351" aria-label="351"></a></span>
-<span id="cb4-352"><a href="#cb4-352" aria-label="352"></a>離散化（Binning）と Q-learning を組み合わせることで Cart Pole を制御できましたが、この「連続値を区間に分けて Qテーブルを作る方法」には大きな壁があります。</span>
-<span id="cb4-353"><a href="#cb4-353" aria-label="353"></a></span>
-<span id="cb4-354"><a href="#cb4-354" aria-label="354"></a><span class="ss">- </span>**粗く区切りすぎると**：本当は異なる状況（たとえば微妙な角度や角速度の違い）がすべて同じ「箱」にまとめられてしまい、繊細な制御ができなくなります。実際に練習問題 10-03 でポールの角度と角速度を **6区間から3区間** に減らすと、たとえば角度 $-6^\circ \sim +6^\circ$ がすべて同じ1つの区間（真ん中の箱）にまとめられてしまうため、「いま棒がわずかに左に傾いているのか、右に傾いているのか」を区別して逆向きに押すといった細かいバランス調整ができなくなり、Q-learning の平均維持ステップ数は約473歩（完走率89%）から約107歩（完走率0%）へと大きく低下してしまいます。</span>
-<span id="cb4-355"><a href="#cb4-355" aria-label="355"></a><span class="ss">- </span>**細かく区切りすぎると（または状態変数の数が増えると）**：掛け算によって**状態の組み合わせ数が爆発的に増加**します。たとえば状態変数が10個ある少し複雑なゲームで、それぞれの変数を20区間に細かく分けたとすると、状態の総数は $20^{10} \approx 10\text{兆}$ 通りとなり、メモリ上に表（Qテーブル）を作ることも、すべてのマスを訪問して学習することも不可能になります。</span>
-<span id="cb4-356"><a href="#cb4-356" aria-label="356"></a></span>
-<span id="cb4-357"><a href="#cb4-357" aria-label="357"></a>この「表形式（Qテーブル）の限界」を根本から打ち破るために登場したのが、次章（第11回）で学ぶ**深層強化学習（DQN：Deep Q-Network）**です。</span>
-<span id="cb4-358"><a href="#cb4-358" aria-label="358"></a></span>
-<span id="cb4-359"><a href="#cb4-359" aria-label="359"></a>---</span>
-<span id="cb4-360"><a href="#cb4-360" aria-label="360"></a></span>
-<span id="cb4-361"><a href="#cb4-361" aria-label="361"></a><span class="fu">## ミニプロジェクト(1)：自作ゲームの企画とプロトタイプ作成</span></span>
-<span id="cb4-362"><a href="#cb4-362" aria-label="362"></a></span>
-<span id="cb4-363"><a href="#cb4-363" aria-label="363"></a>今週から第13回までの4回をかけて、**オリジナルのゲーム環境を作成し、強化学習でそのゲームのAIプレーヤーを育てる「ミニプロジェクト」**を進めます（第14回に成果発表を行います）。</span>
-<span id="cb4-364"><a href="#cb4-364" aria-label="364"></a></span>
-<span id="cb4-365"><a href="#cb4-365" aria-label="365"></a><span class="fu">### ミニプロジェクトの全体スケジュール</span></span>
-<span id="cb4-366"><a href="#cb4-366" aria-label="366"></a></span>
-<span id="cb4-367"><a href="#cb4-367" aria-label="367"></a><span class="ss">- </span>**第10回（今回）**：ゲームの企画（「状態・行動・報酬・終了条件」の設計）と、人間が遊べるプロトタイプの作成</span>
-<span id="cb4-368"><a href="#cb4-368" aria-label="368"></a><span class="ss">- </span>**第11回**：ゲームを Gymnasium の <span class="in">`Env`</span> クラスに変換し、ランダムAIで動作確認する</span>
-<span id="cb4-369"><a href="#cb4-369" aria-label="369"></a><span class="ss">- </span>**第12回**：強化学習（Q-learning / DQN / 方策勾配法など）を接続してAIプレーヤーを訓練し、報酬設計を改善する</span>
-<span id="cb4-370"><a href="#cb4-370" aria-label="370"></a><span class="ss">- </span>**第13回**：訓練結果のグラフ分析・考察と、第14回の成果発表の準備</span>
-<span id="cb4-371"><a href="#cb4-371" aria-label="371"></a><span class="ss">- </span>**第14回**：ミニプロジェクト成果発表</span>
-<span id="cb4-372"><a href="#cb4-372" aria-label="372"></a></span>
-<span id="cb4-373"><a href="#cb4-373" aria-label="373"></a><span class="fu">### ミニプロジェクトの評価基準</span></span>
-<span id="cb4-374"><a href="#cb4-374" aria-label="374"></a></span>
-<span id="cb4-375"><a href="#cb4-375" aria-label="375"></a>できあがったゲームや強化学習のプログラムは評価対象ではありません（コーディングエージェントが作ってくれるので）。評価するのは途中経過と最後の考察です。</span>
-<span id="cb4-376"><a href="#cb4-376" aria-label="376"></a></span>
-<span id="cb4-377"><a href="#cb4-377" aria-label="377"></a><span class="ss">- </span>毎週、やったことをまとめて提出してください。</span>
-<span id="cb4-378"><a href="#cb4-378" aria-label="378"></a><span class="ss">  - </span>コーディングエージェント（Antigravityなど）を使った作業だけでなく、chat型AIや通常の検索などの作業も含めてください。</span>
-<span id="cb4-379"><a href="#cb4-379" aria-label="379"></a><span class="ss">  - </span>自分が何を指示して、その結果どうなったかということを書いてください。</span>
-<span id="cb4-380"><a href="#cb4-380" aria-label="380"></a><span class="ss">  - </span>試行錯誤を評価します。一発でできてしまった場合は、機能を追加したり、複数の案を比較検討したりしてください。</span>
-<span id="cb4-381"><a href="#cb4-381" aria-label="381"></a><span class="ss">  - </span>分量は、A4に印刷した時に1〜2ページ程度です。</span>
-<span id="cb4-382"><a href="#cb4-382" aria-label="382"></a><span class="ss">- </span>最後に分析・考察を行い、レポートにまとめます。詳しくは第13回で説明します。</span>
-<span id="cb4-383"><a href="#cb4-383" aria-label="383"></a></span>
-<span id="cb4-384"><a href="#cb4-384" aria-label="384"></a><span class="fu">### ステップ1：どんなゲームを作るか考え、「状態・行動・報酬」を設計する</span></span>
-<span id="cb4-385"><a href="#cb4-385" aria-label="385"></a></span>
-<span id="cb4-386"><a href="#cb4-386" aria-label="386"></a>まずは、自分が作りたいシンプルなゲームを1つ企画します。次章以降で **DQN** や **方策勾配法** も学ぶため、マス目のゲームだけでなく、**座標や速度が連続的に変化するアクションゲーム**も選ぶことができます。</span>
-<span id="cb4-387"><a href="#cb4-387" aria-label="387"></a></span>
-<span id="cb4-388"><a href="#cb4-388" aria-label="388"></a><span class="ss">- </span>**ゲームのアイデア例**:</span>
-<span id="cb4-389"><a href="#cb4-389" aria-label="389"></a><span class="ss">  - </span>**グリッド探索型**（宝探し、氷の迷路、動くモンスターから逃げてゴールへ行くゲーム）</span>
-<span id="cb4-390"><a href="#cb4-390" aria-label="390"></a><span class="ss">  - </span>**キャッチ＆回避型**（上から降ってくるリンゴをカゴで拾い、爆弾を避けるゲーム）</span>
-<span id="cb4-391"><a href="#cb4-391" aria-label="391"></a><span class="ss">  - </span>**ジャンプ＆バランス型**（障害物をタイミングよくジャンプで飛び越えるゲーム、1人用ピンポン・ブロック崩し）</span>
-<span id="cb4-392"><a href="#cb4-392" aria-label="392"></a></span>
-<span id="cb4-393"><a href="#cb4-393" aria-label="393"></a>::: {.callout-tip icon=true}</span>
-<span id="cb4-394"><a href="#cb4-394" aria-label="394"></a><span class="fu">### アイデアの参考に：Gymnasium 公式の実験環境ギャラリーを覗いてみよう</span></span>
-<span id="cb4-395"><a href="#cb4-395" aria-label="395"></a>世界中の強化学習研究で使われている Gymnasium の公式ウェブサイトには、多様な制御課題やゲーム環境が**アニメーション（GIF動画）付き**で紹介されています。自分がどんなゲームを作りたいか、またそのゲームで「何が状態（Observation）で、何が行動（Action）・報酬（Reward）になっているか」を考えるヒントとして、ぜひ以下のページを眺めてみてください。</span>
-<span id="cb4-396"><a href="#cb4-396" aria-label="396"></a></span>
-<span id="cb4-397"><a href="#cb4-397" aria-label="397"></a><span class="ss">- </span>**[Gymnasium 公式ウェブサイト（トップページ）](https://gymnasium.farama.org/)**</span>
-<span id="cb4-398"><a href="#cb4-398" aria-label="398"></a><span class="ss">- </span>**[Classic Control（古典制御）](https://gymnasium.farama.org/environments/classic_control/)**：Cart Pole（倒立振子）や Mountain Car（坂道登り）など、シンプルで物理法則に基づいた制御環境</span>
-<span id="cb4-399"><a href="#cb4-399" aria-label="399"></a><span class="ss">- </span>**[Box2D（2D物理アクション）](https://gymnasium.farama.org/environments/box2d/)**：Lunar Lander（月面着陸船の制御）や Car Racing（見下ろし型カーレース）などの2Dアクション環境</span>
-<span id="cb4-400"><a href="#cb4-400" aria-label="400"></a><span class="ss">- </span>**[Toy Text（グリッド・カードゲーム）](https://gymnasium.farama.org/environments/toy_text/)**：Blackjack、Frozen Lake（氷の湖の迷路）、Cliff Walking（崖っぷち歩き）、Taxi（タクシーの乗客送迎）などのマス目環境</span>
-<span id="cb4-401"><a href="#cb4-401" aria-label="401"></a><span class="ss">- </span>**[Atari（レトロビデオゲーム）](https://ale.farama.org/environments/)**：Breakout（ブロック崩し）、Pong（ピンポン）、Space Invaders（インベーダー）などのアーケードゲーム環境</span>
-<span id="cb4-402"><a href="#cb4-402" aria-label="402"></a>:::</span>
-<span id="cb4-403"><a href="#cb4-403" aria-label="403"></a></span>
-<span id="cb4-404"><a href="#cb4-404" aria-label="404"></a>企画が決まったら、AIに学習させるための**4つの要素**を書き出します：</span>
-<span id="cb4-405"><a href="#cb4-405" aria-label="405"></a></span>
-<span id="cb4-406"><a href="#cb4-406" aria-label="406"></a><span class="ss">1. </span>**状態（State）**：AIが判断するために必要な情報は何か？（例：プレイヤーの座標、落ちてくる物体の座標と速度など）</span>
-<span id="cb4-407"><a href="#cb4-407" aria-label="407"></a><span class="ss">2. </span>**行動（Action）**：AIが毎ステップ選べるボタンは何か？（例：<span class="in">`0`</span>:左移動、<span class="in">`1`</span>:静止、<span class="in">`2`</span>:右移動）</span>
-<span id="cb4-408"><a href="#cb4-408" aria-label="408"></a><span class="ss">3. </span>**報酬（Reward）**：何をしたときにプラスを与え、何をしたときにマイナスを与えるか？</span>
-<span id="cb4-409"><a href="#cb4-409" aria-label="409"></a><span class="ss">4. </span>**終了条件（Termination / Truncation）**：どうなったらゲームクリア／ゲームオーバーか？最大何ステップで打ち切るか？</span>
-<span id="cb4-410"><a href="#cb4-410" aria-label="410"></a></span>
-<span id="cb4-411"><a href="#cb4-411" aria-label="411"></a><span class="fu">### ステップ2：vibe coding で「人間が遊べるプロトタイプ」を作る</span></span>
-<span id="cb4-412"><a href="#cb4-412" aria-label="412"></a></span>
-<span id="cb4-413"><a href="#cb4-413" aria-label="413"></a>最初から強化学習のコードを書くのではなく、まずは **Pygame を使って人間がキーボード操作で実際に遊べるゲームのプロトタイプ** を Antigravity と対話しながら作成します。自分で遊んでみることで、「敵のスピードが速すぎて人間でも無理」「画面端に隠れていればずっと生き残れてしまう（ゲームの抜け穴）」といった問題点を早期に発見して調整することができます。</span>
-<span id="cb4-414"><a href="#cb4-414" aria-label="414"></a></span>
-<span id="cb4-415"><a href="#cb4-415" aria-label="415"></a>---</span>
-<span id="cb4-416"><a href="#cb4-416" aria-label="416"></a></span>
-<span id="cb4-417"><a href="#cb4-417" aria-label="417"></a><span class="fu">## まとめ</span></span>
-<span id="cb4-418"><a href="#cb4-418" aria-label="418"></a></span>
-<span id="cb4-419"><a href="#cb4-419" aria-label="419"></a><span class="ss">- </span>**連続状態の離散化（Binning）**: コンピュータ上の浮動小数点数は有限個であるものの、そのままでは組み合わせが天文学的な数になるため Qテーブルを作れない。カートの位置や棒の角度のような連続値を少数の「区間（箱）」に分類してグループ化することで、連続状態の環境でも Qテーブルを用いた強化学習を適用できる。</span>
-<span id="cb4-420"><a href="#cb4-420" aria-label="420"></a><span class="ss">- </span>**長いステップ続く問題におけるモンテカルロ法と Q-learning の違い**: 最大500ステップ続く Cart Pole では、エピソード終了後にまとめて平均をとるモンテカルロ法だと「途中の良い制御」と「最後に倒した悪手」が混ざってしまい学習が伸び悩むのに対し、1ステップごとに移動先の見込みから即座に更新する Q-learning は直前の悪手を素早く修正して高い性能に到達する。</span>
-<span id="cb4-421"><a href="#cb4-421" aria-label="421"></a><span class="ss">- </span>**表形式（Qテーブル）の限界**: 区間を粗く分けすぎると繊細な制御ができず、逆に細かく分けすぎたり状態変数の数が増えたりすると、状態の組み合わせ数が爆発的に増大して表形式で記録・学習することが困難になる。</span>
-<span id="cb4-422"><a href="#cb4-422" aria-label="422"></a><span class="ss">- </span>**ミニプロジェクトの開始**: オリジナルゲームのAI育成に向けて、まずは「状態・行動・報酬・終了条件」を明確に定義し、人間が遊んでルールや難易度を確認できるプロトタイプを作成する。</span></code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-label="1"></a><span class="fu"># Cart Poleと連続状態の離散化</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-label="2"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-label="3"></a><span class="fu">## 本章のねらい</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-label="4"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-label="5"></a>前章で扱ったブラックジャックは、状態が「プレイヤーの合計点数（12〜21）」「ディーラーの表カード（1〜10）」「使えるエースの有無（True/False）」のような**飛び飛びの整数や真偽値（離散値）**で表され、わずか2〜3ステップで勝負がつく短い環境でした。そのため、エピソード終了後にまとめて振り返る「モンテカルロ法」でも、1歩ごとに更新する「Q-learning」でも、同じように最適戦略を学習することができました。</span>
+<span id="cb6-6"><a href="#cb6-6" aria-label="6"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-label="7"></a>本章の前半では、ロボットの姿勢制御や物理シミュレーションの基本問題である **`"CartPole-v1"`（倒立振子）** を題材に、位置や速度・角度といった**連続値（小数）の状態**を区間に分ける**離散化（Binning）**の考え方を学びます。そして、あらかじめ用意された実験プログラムを実行して、最大500ステップ続く制御問題における**「モンテカルロ法」と「Q-learning」の学習効率の違い**を比較するとともに、**「表形式（Qテーブル）の限界」**を確認します。</span>
+<span id="cb6-8"><a href="#cb6-8" aria-label="8"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-label="9"></a>後半からは、第14回の成果発表に向けた**「ミニプロジェクト（自作ゲームの作成とAI育成）」**をスタートします。第1回となる今回は、作りたいゲームの企画と「状態・行動・報酬・終了条件」の設計を行い、まずは人間が操作して遊べるプロトタイプを **vibe coding** で作成します。</span>
+<span id="cb6-10"><a href="#cb6-10" aria-label="10"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-label="11"></a>---</span>
+<span id="cb6-12"><a href="#cb6-12" aria-label="12"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-label="13"></a><span class="fu">## Cart Pole（倒立振子）環境</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-label="14"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-label="15"></a><span class="in">`"CartPole-v1"`</span> は、左右に動く台車（カート）の上にピンで留められた棒（ポール）が倒れないように、台車を左右に押してバランスを取り続ける課題です（手のひらの上にほうきや傘を立ててバランスをとる遊びと同じ仕組みです）。</span>
+<span id="cb6-16"><a href="#cb6-16" aria-label="16"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-label="17"></a><span class="in">```{=html}</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-label="18"></a><span class="in">&lt;svg viewBox="0 0 740 310" width="100%" height="310" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-label="19"></a><span class="in">  &lt;defs&gt;</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-label="20"></a><span class="in">    &lt;marker id="cp-arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-label="21"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#1976d2" /&gt;</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-label="22"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-label="23"></a><span class="in">    &lt;marker id="cp-arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-label="24"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#d32f2f" /&gt;</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-label="25"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-label="26"></a><span class="in">    &lt;marker id="cp-arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-label="27"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#2e7d32" /&gt;</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-label="28"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-label="29"></a><span class="in">  &lt;/defs&gt;</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-label="30"></a></span>
+<span id="cb6-31"><a href="#cb6-31" aria-label="31"></a><span class="in">  &lt;text x="370" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b"&gt;【CartPole-v1（倒立振子）環境】4つの連続状態を観測し、左右どちらにカートを押すかを選び続ける&lt;/text&gt;</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-label="32"></a></span>
+<span id="cb6-33"><a href="#cb6-33" aria-label="33"></a><span class="in">  &lt;!-- Track &amp; Boundary Lines --&gt;</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-label="34"></a><span class="in">  &lt;line x1="60" y1="225" x2="680" y2="225" stroke="#475569" stroke-width="3"/&gt;</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-label="35"></a><span class="in">  &lt;line x1="90" y1="185" x2="90" y2="245" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/&gt;</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-label="36"></a><span class="in">  &lt;text x="90" y="262" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#dc2626"&gt;左端 x = -2.4&lt;/text&gt;</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-label="37"></a><span class="in">  &lt;text x="90" y="276" text-anchor="middle" font-size="9.5" fill="#b91c1c"&gt;（超えると終了）&lt;/text&gt;</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-label="38"></a></span>
+<span id="cb6-39"><a href="#cb6-39" aria-label="39"></a><span class="in">  &lt;line x1="650" y1="185" x2="650" y2="245" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/&gt;</span></span>
+<span id="cb6-40"><a href="#cb6-40" aria-label="40"></a><span class="in">  &lt;text x="650" y="262" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#dc2626"&gt;右端 x = +2.4&lt;/text&gt;</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-label="41"></a><span class="in">  &lt;text x="650" y="276" text-anchor="middle" font-size="9.5" fill="#b91c1c"&gt;（超えると終了）&lt;/text&gt;</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-label="42"></a></span>
+<span id="cb6-43"><a href="#cb6-43" aria-label="43"></a><span class="in">  &lt;line x1="370" y1="218" x2="370" y2="232" stroke="#64748b" stroke-width="2"/&gt;</span></span>
+<span id="cb6-44"><a href="#cb6-44" aria-label="44"></a><span class="in">  &lt;text x="370" y="248" text-anchor="middle" font-size="10" fill="#475569"&gt;中央 (x = 0)&lt;/text&gt;</span></span>
+<span id="cb6-45"><a href="#cb6-45" aria-label="45"></a></span>
+<span id="cb6-46"><a href="#cb6-46" aria-label="46"></a><span class="in">  &lt;!-- Vertical Reference Line from Cart Pivot --&gt;</span></span>
+<span id="cb6-47"><a href="#cb6-47" aria-label="47"></a><span class="in">  &lt;line x1="390" y1="60" x2="390" y2="188" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb6-48"><a href="#cb6-48" aria-label="48"></a><span class="in">  &lt;text x="390" y="52" text-anchor="middle" font-size="10" fill="#64748b"&gt;垂直 (0°)&lt;/text&gt;</span></span>
+<span id="cb6-49"><a href="#cb6-49" aria-label="49"></a></span>
+<span id="cb6-50"><a href="#cb6-50" aria-label="50"></a><span class="in">  &lt;!-- Angle Limit Lines (±12°) --&gt;</span></span>
+<span id="cb6-51"><a href="#cb6-51" aria-label="51"></a><span class="in">  &lt;line x1="390" y1="188" x2="335" y2="66" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="3,3"/&gt;</span></span>
+<span id="cb6-52"><a href="#cb6-52" aria-label="52"></a><span class="in">  &lt;text x="315" y="64" text-anchor="middle" font-size="9.5" fill="#dc2626"&gt;-12° 限界&lt;/text&gt;</span></span>
+<span id="cb6-53"><a href="#cb6-53" aria-label="53"></a><span class="in">  &lt;line x1="390" y1="188" x2="445" y2="66" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="3,3"/&gt;</span></span>
+<span id="cb6-54"><a href="#cb6-54" aria-label="54"></a><span class="in">  &lt;text x="468" y="64" text-anchor="middle" font-size="9.5" fill="#dc2626"&gt;+12° 限界&lt;/text&gt;</span></span>
+<span id="cb6-55"><a href="#cb6-55" aria-label="55"></a></span>
+<span id="cb6-56"><a href="#cb6-56" aria-label="56"></a><span class="in">  &lt;!-- Pole (Tilted Right) --&gt;</span></span>
+<span id="cb6-57"><a href="#cb6-57" aria-label="57"></a><span class="in">  &lt;line x1="390" y1="188" x2="424" y2="74" stroke="#d97706" stroke-width="10" stroke-linecap="round"/&gt;</span></span>
+<span id="cb6-58"><a href="#cb6-58" aria-label="58"></a></span>
+<span id="cb6-59"><a href="#cb6-59" aria-label="59"></a><span class="in">  &lt;!-- Angle Arc &amp; Omega Arrow --&gt;</span></span>
+<span id="cb6-60"><a href="#cb6-60" aria-label="60"></a><span class="in">  &lt;path d="M 390,128 A 60,60 0 0,1 408,131" fill="none" stroke="#b45309" stroke-width="2"/&gt;</span></span>
+<span id="cb6-61"><a href="#cb6-61" aria-label="61"></a><span class="in">  &lt;text x="415" y="122" font-size="11" font-weight="bold" fill="#b45309"&gt;③ 角度 θ&lt;/text&gt;</span></span>
+<span id="cb6-62"><a href="#cb6-62" aria-label="62"></a></span>
+<span id="cb6-63"><a href="#cb6-63" aria-label="63"></a><span class="in">  &lt;path d="M 432,85 Q 458,95 466,116" fill="none" stroke="#d32f2f" stroke-width="2.2" marker-end="url(#cp-arrow-red)"/&gt;</span></span>
+<span id="cb6-64"><a href="#cb6-64" aria-label="64"></a><span class="in">  &lt;text x="520" y="102" font-size="11" font-weight="bold" fill="#c62828"&gt;④ 角速度 ω&lt;/text&gt;</span></span>
+<span id="cb6-65"><a href="#cb6-65" aria-label="65"></a><span class="in">  &lt;text x="520" y="117" font-size="9.5" fill="#b71c1c"&gt;（倒れようとする速さ）&lt;/text&gt;</span></span>
+<span id="cb6-66"><a href="#cb6-66" aria-label="66"></a></span>
+<span id="cb6-67"><a href="#cb6-67" aria-label="67"></a><span class="in">  &lt;!-- Cart --&gt;</span></span>
+<span id="cb6-68"><a href="#cb6-68" aria-label="68"></a><span class="in">  &lt;rect x="340" y="185" width="100" height="32" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="2"/&gt;</span></span>
+<span id="cb6-69"><a href="#cb6-69" aria-label="69"></a><span class="in">  &lt;circle cx="360" cy="220" r="7" fill="#475569"/&gt;</span></span>
+<span id="cb6-70"><a href="#cb6-70" aria-label="70"></a><span class="in">  &lt;circle cx="420" cy="220" r="7" fill="#475569"/&gt;</span></span>
+<span id="cb6-71"><a href="#cb6-71" aria-label="71"></a><span class="in">  &lt;circle cx="390" cy="188" r="5" fill="#fbbf24" stroke="#78350f" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-72"><a href="#cb6-72" aria-label="72"></a></span>
+<span id="cb6-73"><a href="#cb6-73" aria-label="73"></a><span class="in">  &lt;!-- State 1 &amp; 2 Labels (Cart x and v) --&gt;</span></span>
+<span id="cb6-74"><a href="#cb6-74" aria-label="74"></a><span class="in">  &lt;rect x="125" y="92" width="175" height="54" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-75"><a href="#cb6-75" aria-label="75"></a><span class="in">  &lt;text x="212" y="113" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8"&gt;① カートの位置 x&lt;/text&gt;</span></span>
+<span id="cb6-76"><a href="#cb6-76" aria-label="76"></a><span class="in">  &lt;text x="212" y="133" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8"&gt;② カートの速度 v&lt;/text&gt;</span></span>
+<span id="cb6-77"><a href="#cb6-77" aria-label="77"></a></span>
+<span id="cb6-78"><a href="#cb6-78" aria-label="78"></a><span class="in">  &lt;!-- Action Arrows (0: Left, 1: Right) --&gt;</span></span>
+<span id="cb6-79"><a href="#cb6-79" aria-label="79"></a><span class="in">  &lt;path d="M 332,201 L 265,201" fill="none" stroke="#1976d2" stroke-width="3" marker-end="url(#cp-arrow-blue)"/&gt;</span></span>
+<span id="cb6-80"><a href="#cb6-80" aria-label="80"></a><span class="in">  &lt;rect x="155" y="184" width="105" height="32" rx="5" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-81"><a href="#cb6-81" aria-label="81"></a><span class="in">  &lt;text x="207" y="199" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0d47a1"&gt;行動 0：左へ押す&lt;/text&gt;</span></span>
+<span id="cb6-82"><a href="#cb6-82" aria-label="82"></a><span class="in">  &lt;text x="207" y="211" text-anchor="middle" font-size="9" fill="#1565c0"&gt;左向きの力を加える&lt;/text&gt;</span></span>
+<span id="cb6-83"><a href="#cb6-83" aria-label="83"></a></span>
+<span id="cb6-84"><a href="#cb6-84" aria-label="84"></a><span class="in">  &lt;path d="M 448,201 L 515,201" fill="none" stroke="#2e7d32" stroke-width="3" marker-end="url(#cp-arrow-green)"/&gt;</span></span>
+<span id="cb6-85"><a href="#cb6-85" aria-label="85"></a><span class="in">  &lt;rect x="520" y="184" width="105" height="32" rx="5" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-86"><a href="#cb6-86" aria-label="86"></a><span class="in">  &lt;text x="572" y="199" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1b5e20"&gt;行動 1：右へ押す&lt;/text&gt;</span></span>
+<span id="cb6-87"><a href="#cb6-87" aria-label="87"></a><span class="in">  &lt;text x="572" y="211" text-anchor="middle" font-size="9" fill="#2e7d32"&gt;右向きの力を加える&lt;/text&gt;</span></span>
+<span id="cb6-88"><a href="#cb6-88" aria-label="88"></a></span>
+<span id="cb6-89"><a href="#cb6-89" aria-label="89"></a><span class="in">  &lt;text x="370" y="298" text-anchor="middle" font-size="10.5" fill="#334155"&gt;※ 倒れずに1ステップ維持するごとに報酬 +1.0（最大 500 ステップ維持できれば満点クリア！）&lt;/text&gt;</span></span>
+<span id="cb6-90"><a href="#cb6-90" aria-label="90"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb6-91"><a href="#cb6-91" aria-label="91"></a><span class="in">```</span></span>
+<span id="cb6-92"><a href="#cb6-92" aria-label="92"></a></span>
+<span id="cb6-93"><a href="#cb6-93" aria-label="93"></a><span class="ss">- </span>**状態（4つの連続値）**:</span>
+<span id="cb6-94"><a href="#cb6-94" aria-label="94"></a><span class="ss">  1. </span>**カートの位置 $x$**（$-4.8 \sim +4.8$、画面端の $\pm 2.4$ を超えると終了）</span>
+<span id="cb6-95"><a href="#cb6-95" aria-label="95"></a><span class="ss">  2. </span>**カートの速度 $v$**（$-\infty \sim +\infty$）</span>
+<span id="cb6-96"><a href="#cb6-96" aria-label="96"></a><span class="ss">  3. </span>**ポールの角度 $\theta$**（約 $-24^\circ \sim +24^\circ$、$\pm 12^\circ$（約 $\pm 0.2095$ ラジアン）を超えると倒れたとみなされ終了）</span>
+<span id="cb6-97"><a href="#cb6-97" aria-label="97"></a><span class="ss">  4. </span>**ポールの角速度 $\omega$**（$-\infty \sim +\infty$、棒が倒れようとする速さ）</span>
+<span id="cb6-98"><a href="#cb6-98" aria-label="98"></a><span class="ss">- </span>**行動（2択の離散値）**:</span>
+<span id="cb6-99"><a href="#cb6-99" aria-label="99"></a><span class="ss">  - </span>**`0`**：カートを**左**へ押す</span>
+<span id="cb6-100"><a href="#cb6-100" aria-label="100"></a><span class="ss">  - </span>**`1`**：カートを**右**へ押す</span>
+<span id="cb6-101"><a href="#cb6-101" aria-label="101"></a><span class="ss">- </span>**報酬と終了条件**:</span>
+<span id="cb6-102"><a href="#cb6-102" aria-label="102"></a><span class="ss">  - </span>棒が倒れずに1ステップ維持できるごとに **$+1.0$** の報酬が与えられます。</span>
+<span id="cb6-103"><a href="#cb6-103" aria-label="103"></a><span class="ss">  - </span>棒が $\pm 12^\circ$ 以上傾くか、カートが $\pm 2.4$ の画面外に出るとエピソード終了（<span class="in">`terminated = True`</span>）となります。</span>
+<span id="cb6-104"><a href="#cb6-104" aria-label="104"></a><span class="ss">  - </span>**500ステップ**倒さずに維持できればクリア（<span class="in">`truncated = True`</span>）となります。</span>
+<span id="cb6-105"><a href="#cb6-105" aria-label="105"></a></span>
+<span id="cb6-106"><a href="#cb6-106" aria-label="106"></a>::: {.callout-note icon=false}</span>
+<span id="cb6-107"><a href="#cb6-107" aria-label="107"></a><span class="fu">### 練習問題 10-01：Cart Pole 環境のルールと状態</span></span>
+<span id="cb6-108"><a href="#cb6-108" aria-label="108"></a><span class="ss">1. </span><span class="in">`"CartPole-v1"`</span> において、エージェントが観測する「状態」はどのような4つの数値で表されますか？また、選べる「行動」は何通りありますか？</span>
+<span id="cb6-109"><a href="#cb6-109" aria-label="109"></a><span class="ss">2. </span>棒が右（プラスの角度）に傾きつつあるとき、棒を倒さないためにはカートを「右」と「左」のどちらに押す必要があるでしょうか？手のひらの上の棒をイメージして答えてみましょう。</span>
+<span id="cb6-110"><a href="#cb6-110" aria-label="110"></a><span class="ss">3. </span>割引率を $\gamma = 1$ としたとき、この環境で得られる収益の最大値はいくらになりますか？</span>
+<span id="cb6-111"><a href="#cb6-111" aria-label="111"></a>:::</span>
+<span id="cb6-112"><a href="#cb6-112" aria-label="112"></a></span>
+<span id="cb6-113"><a href="#cb6-113" aria-label="113"></a>---</span>
+<span id="cb6-114"><a href="#cb6-114" aria-label="114"></a></span>
+<span id="cb6-115"><a href="#cb6-115" aria-label="115"></a><span class="fu">## 連続状態と「離散化（Binning）」</span></span>
+<span id="cb6-116"><a href="#cb6-116" aria-label="116"></a></span>
+<span id="cb6-117"><a href="#cb6-117" aria-label="117"></a><span class="fu">### なぜそのままでは Q テーブルが作れないのか？</span></span>
+<span id="cb6-118"><a href="#cb6-118" aria-label="118"></a></span>
+<span id="cb6-119"><a href="#cb6-119" aria-label="119"></a>ブラックジャックでは、状態の組み合わせが約200通りしかなかったため、すべての状態を並べた表（Qテーブル）を作ることができました。</span>
+<span id="cb6-120"><a href="#cb6-120" aria-label="120"></a></span>
+<span id="cb6-121"><a href="#cb6-121" aria-label="121"></a>しかし Cart Pole の状態は、カートの位置 <span class="in">`0.04128...`</span> やポールの角度 <span class="in">`-0.08391...`</span> のような**連続的な実数（小数）**です。数学的な実数は無数（無限個）に存在します。もっとも、コンピュータの内部では小数を**浮動小数点数（`float` 型）**という限られた桁数（ビット数）で表現するため、**厳密にはコンピュータで表現できる浮動小数点数の個数は有限**です。</span>
+<span id="cb6-122"><a href="#cb6-122" aria-label="122"></a></span>
+<span id="cb6-123"><a href="#cb6-123" aria-label="123"></a>それでも、<span class="in">`"CartPole-v1"`</span> で使われる32ビット浮動小数点数（<span class="in">`float32`</span>）では1つの変数だけで約40億通り（Python 標準の64ビット浮動小数点数 <span class="in">`float`</span> なら約 $1.8 \times 10^{19}$ 通り）もの値が存在し、4つの状態変数を組み合わせると $(40\text{億})^4 \approx 2.5 \times 10^{38}$ 通りという天文学的な数になってしまいます。そのため、すべての状態をそのまま並べた表（Qテーブル）をメモリ上に作ることは事実上不可能であり、また「以前と小数点以下の最後の桁までまったく同じ状態」に再び出会うこともほぼ起きません。</span>
+<span id="cb6-124"><a href="#cb6-124" aria-label="124"></a></span>
+<span id="cb6-125"><a href="#cb6-125" aria-label="125"></a><span class="fu">### 連続値を「箱（区間）」に分ける離散化（Binning）</span></span>
+<span id="cb6-126"><a href="#cb6-126" aria-label="126"></a></span>
+<span id="cb6-127"><a href="#cb6-127" aria-label="127"></a>この問題を解決して従来の Qテーブルを使えるようにする最もシンプルな工夫が、連続的な数値をいくつかの**区間（ビン / 箱）**に区切ってグループ化する**離散化（Discretization / Binning）**です。</span>
+<span id="cb6-128"><a href="#cb6-128" aria-label="128"></a></span>
+<span id="cb6-129"><a href="#cb6-129" aria-label="129"></a>たとえば、ポールの角度（$-12^\circ \sim +12^\circ$）を次の6つの区間に分けたとします：</span>
+<span id="cb6-130"><a href="#cb6-130" aria-label="130"></a></span>
+<span id="cb6-131"><a href="#cb6-131" aria-label="131"></a><span class="ss">- </span>区間 <span class="in">`0`</span>：$-12^\circ \sim -6^\circ$（大きく左に傾いている）</span>
+<span id="cb6-132"><a href="#cb6-132" aria-label="132"></a><span class="ss">- </span>区間 <span class="in">`1`</span>：$-6^\circ \sim -1^\circ$（少し左に傾いている）</span>
+<span id="cb6-133"><a href="#cb6-133" aria-label="133"></a><span class="ss">- </span>区間 <span class="in">`2`</span>：$-1^\circ \sim 0^\circ$（ほぼ垂直・わずかに左）</span>
+<span id="cb6-134"><a href="#cb6-134" aria-label="134"></a><span class="ss">- </span>区間 <span class="in">`3`</span>：$0^\circ \sim +1^\circ$（ほぼ垂直・わずかに右）</span>
+<span id="cb6-135"><a href="#cb6-135" aria-label="135"></a><span class="ss">- </span>区間 <span class="in">`4`</span>：$+1^\circ \sim +6^\circ$（少し右に傾いている）</span>
+<span id="cb6-136"><a href="#cb6-136" aria-label="136"></a><span class="ss">- </span>区間 <span class="in">`5`</span>：$+6^\circ \sim +12^\circ$（大きく右に傾いている）</span>
+<span id="cb6-137"><a href="#cb6-137" aria-label="137"></a></span>
+<span id="cb6-138"><a href="#cb6-138" aria-label="138"></a><span class="in">```{=html}</span></span>
+<span id="cb6-139"><a href="#cb6-139" aria-label="139"></a><span class="in">&lt;svg viewBox="0 0 740 245" width="100%" height="245" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb6-140"><a href="#cb6-140" aria-label="140"></a><span class="in">  &lt;defs&gt;</span></span>
+<span id="cb6-141"><a href="#cb6-141" aria-label="141"></a><span class="in">    &lt;marker id="bin-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb6-142"><a href="#cb6-142" aria-label="142"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#1976d2" /&gt;</span></span>
+<span id="cb6-143"><a href="#cb6-143" aria-label="143"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb6-144"><a href="#cb6-144" aria-label="144"></a><span class="in">  &lt;/defs&gt;</span></span>
+<span id="cb6-145"><a href="#cb6-145" aria-label="145"></a></span>
+<span id="cb6-146"><a href="#cb6-146" aria-label="146"></a><span class="in">  &lt;text x="370" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b"&gt;【離散化（Binning）の仕組み】小数の状態を「6つの箱（0〜5）」に分類して Q テーブルの行番号にする&lt;/text&gt;</span></span>
+<span id="cb6-147"><a href="#cb6-147" aria-label="147"></a></span>
+<span id="cb6-148"><a href="#cb6-148" aria-label="148"></a><span class="in">  &lt;!-- Continuous Number Line &amp; 6 Bins --&gt;</span></span>
+<span id="cb6-149"><a href="#cb6-149" aria-label="149"></a><span class="in">  &lt;text x="55" y="54" font-size="11" font-weight="bold" fill="#334155"&gt;例：ポールの角度 θ の6区間分割（バランスに重要な中央 0° 付近を細かく区切る）&lt;/text&gt;</span></span>
+<span id="cb6-150"><a href="#cb6-150" aria-label="150"></a></span>
+<span id="cb6-151"><a href="#cb6-151" aria-label="151"></a><span class="in">  &lt;rect x="55" y="66" width="105" height="44" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-152"><a href="#cb6-152" aria-label="152"></a><span class="in">  &lt;text x="107" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#b91c1c"&gt;区間 0&lt;/text&gt;</span></span>
+<span id="cb6-153"><a href="#cb6-153" aria-label="153"></a><span class="in">  &lt;text x="107" y="101" text-anchor="middle" font-size="9.5" fill="#7f1d1d"&gt;-12° 〜 -6°&lt;/text&gt;</span></span>
+<span id="cb6-154"><a href="#cb6-154" aria-label="154"></a></span>
+<span id="cb6-155"><a href="#cb6-155" aria-label="155"></a><span class="in">  &lt;rect x="160" y="66" width="105" height="44" fill="#ffedd5" stroke="#f97316" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-156"><a href="#cb6-156" aria-label="156"></a><span class="in">  &lt;text x="212" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#c2410c"&gt;区間 1&lt;/text&gt;</span></span>
+<span id="cb6-157"><a href="#cb6-157" aria-label="157"></a><span class="in">  &lt;text x="212" y="101" text-anchor="middle" font-size="9.5" fill="#9a3412"&gt;-6° 〜 -1°&lt;/text&gt;</span></span>
+<span id="cb6-158"><a href="#cb6-158" aria-label="158"></a></span>
+<span id="cb6-159"><a href="#cb6-159" aria-label="159"></a><span class="in">  &lt;rect x="265" y="66" width="105" height="44" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-160"><a href="#cb6-160" aria-label="160"></a><span class="in">  &lt;text x="317" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d"&gt;区間 2&lt;/text&gt;</span></span>
+<span id="cb6-161"><a href="#cb6-161" aria-label="161"></a><span class="in">  &lt;text x="317" y="101" text-anchor="middle" font-size="9.5" fill="#14532d"&gt;-1° 〜 0°&lt;/text&gt;</span></span>
+<span id="cb6-162"><a href="#cb6-162" aria-label="162"></a></span>
+<span id="cb6-163"><a href="#cb6-163" aria-label="163"></a><span class="in">  &lt;rect x="370" y="66" width="105" height="44" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-164"><a href="#cb6-164" aria-label="164"></a><span class="in">  &lt;text x="422" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d"&gt;区間 3&lt;/text&gt;</span></span>
+<span id="cb6-165"><a href="#cb6-165" aria-label="165"></a><span class="in">  &lt;text x="422" y="101" text-anchor="middle" font-size="9.5" fill="#14532d"&gt;0° 〜 +1°&lt;/text&gt;</span></span>
+<span id="cb6-166"><a href="#cb6-166" aria-label="166"></a></span>
+<span id="cb6-167"><a href="#cb6-167" aria-label="167"></a><span class="in">  &lt;rect x="475" y="66" width="105" height="44" fill="#ffedd5" stroke="#f97316" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-168"><a href="#cb6-168" aria-label="168"></a><span class="in">  &lt;text x="527" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#c2410c"&gt;区間 4&lt;/text&gt;</span></span>
+<span id="cb6-169"><a href="#cb6-169" aria-label="169"></a><span class="in">  &lt;text x="527" y="101" text-anchor="middle" font-size="9.5" fill="#9a3412"&gt;+1° 〜 +6°&lt;/text&gt;</span></span>
+<span id="cb6-170"><a href="#cb6-170" aria-label="170"></a></span>
+<span id="cb6-171"><a href="#cb6-171" aria-label="171"></a><span class="in">  &lt;rect x="580" y="66" width="105" height="44" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-172"><a href="#cb6-172" aria-label="172"></a><span class="in">  &lt;text x="632" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#b91c1c"&gt;区間 5&lt;/text&gt;</span></span>
+<span id="cb6-173"><a href="#cb6-173" aria-label="173"></a><span class="in">  &lt;text x="632" y="101" text-anchor="middle" font-size="9.5" fill="#7f1d1d"&gt;+6° 〜 +12°&lt;/text&gt;</span></span>
+<span id="cb6-174"><a href="#cb6-174" aria-label="174"></a></span>
+<span id="cb6-175"><a href="#cb6-175" aria-label="175"></a><span class="in">  &lt;!-- Conversion Flow at Bottom --&gt;</span></span>
+<span id="cb6-176"><a href="#cb6-176" aria-label="176"></a><span class="in">  &lt;rect x="40" y="140" width="225" height="78" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/&gt;</span></span>
+<span id="cb6-177"><a href="#cb6-177" aria-label="177"></a><span class="in">  &lt;text x="152" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155"&gt;観測された連続状態（float32）&lt;/text&gt;</span></span>
+<span id="cb6-178"><a href="#cb6-178" aria-label="178"></a><span class="in">  &lt;text x="152" y="180" text-anchor="middle" font-size="10.5" fill="#0f172a"&gt;[x=-0.12, v=0.08, θ=+2.4°, ω=0.15]&lt;/text&gt;</span></span>
+<span id="cb6-179"><a href="#cb6-179" aria-label="179"></a><span class="in">  &lt;text x="152" y="200" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;（そのままでは表の行にできない）&lt;/text&gt;</span></span>
+<span id="cb6-180"><a href="#cb6-180" aria-label="180"></a></span>
+<span id="cb6-181"><a href="#cb6-181" aria-label="181"></a><span class="in">  &lt;path d="M 265,179 L 330,179" fill="none" stroke="#1976d2" stroke-width="2.5" marker-end="url(#bin-arrow)"/&gt;</span></span>
+<span id="cb6-182"><a href="#cb6-182" aria-label="182"></a><span class="in">  &lt;text x="297" y="170" text-anchor="middle" font-size="10" font-weight="bold" fill="#1976d2"&gt;離散化&lt;/text&gt;</span></span>
+<span id="cb6-183"><a href="#cb6-183" aria-label="183"></a></span>
+<span id="cb6-184"><a href="#cb6-184" aria-label="184"></a><span class="in">  &lt;rect x="338" y="140" width="165" height="78" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/&gt;</span></span>
+<span id="cb6-185"><a href="#cb6-185" aria-label="185"></a><span class="in">  &lt;text x="420" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#0d47a1"&gt;離散状態（整数タプル）&lt;/text&gt;</span></span>
+<span id="cb6-186"><a href="#cb6-186" aria-label="186"></a><span class="in">  &lt;text x="420" y="183" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a"&gt;(2, 3, 4, 3)&lt;/text&gt;</span></span>
+<span id="cb6-187"><a href="#cb6-187" aria-label="187"></a><span class="in">  &lt;text x="420" y="202" text-anchor="middle" font-size="9.5" fill="#1565c0"&gt;全 6×6×6×6 = 1,296 通り&lt;/text&gt;</span></span>
+<span id="cb6-188"><a href="#cb6-188" aria-label="188"></a></span>
+<span id="cb6-189"><a href="#cb6-189" aria-label="189"></a><span class="in">  &lt;path d="M 503,179 L 550,179" fill="none" stroke="#1976d2" stroke-width="2.5" marker-end="url(#bin-arrow)"/&gt;</span></span>
+<span id="cb6-190"><a href="#cb6-190" aria-label="190"></a></span>
+<span id="cb6-191"><a href="#cb6-191" aria-label="191"></a><span class="in">  &lt;rect x="558" y="140" width="150" height="78" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/&gt;</span></span>
+<span id="cb6-192"><a href="#cb6-192" aria-label="192"></a><span class="in">  &lt;text x="633" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d"&gt;Q テーブルを参照&lt;/text&gt;</span></span>
+<span id="cb6-193"><a href="#cb6-193" aria-label="193"></a><span class="in">  &lt;text x="633" y="180" text-anchor="middle" font-size="10" fill="#14532d"&gt;左(0)のQ値: +18.4&lt;/text&gt;</span></span>
+<span id="cb6-194"><a href="#cb6-194" aria-label="194"></a><span class="in">  &lt;text x="633" y="198" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#15803d"&gt;右(1)のQ値: +45.2 ★&lt;/text&gt;</span></span>
+<span id="cb6-195"><a href="#cb6-195" aria-label="195"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb6-196"><a href="#cb6-196" aria-label="196"></a><span class="in">```</span></span>
+<span id="cb6-197"><a href="#cb6-197" aria-label="197"></a></span>
+<span id="cb6-198"><a href="#cb6-198" aria-label="198"></a>このように4つの状態変数（位置・速度・角度・角速度）をそれぞれ6つの区間に分類すれば、どんな連続値の状態であっても <span class="in">`(2, 3, 4, 3)`</span> のような4つの整数（<span class="in">`0`</span>〜<span class="in">`5`</span>）の組み合わせ（タプル）に変換できます。すると、状態の総数は $6 \times 6 \times 6 \times 6 = 1,296$ 通りという有限の小さな個数に収まり、これまでと同じ **Qテーブルを使った強化学習** がそのまま適用できるようになります。</span>
+<span id="cb6-199"><a href="#cb6-199" aria-label="199"></a></span>
+<span id="cb6-200"><a href="#cb6-200" aria-label="200"></a>::: {.callout-note icon=false}</span>
+<span id="cb6-201"><a href="#cb6-201" aria-label="201"></a><span class="fu">### 練習問題 10-02：離散化と状態数の計算</span></span>
+<span id="cb6-202"><a href="#cb6-202" aria-label="202"></a><span class="ss">1. </span>コンピュータで表現できる浮動小数点数（<span class="in">`float`</span>）をそのまま辞書のキーや表の行にして Q テーブルを作ろうとすると、どのような問題が起きますか？</span>
+<span id="cb6-203"><a href="#cb6-203" aria-label="203"></a><span class="ss">2. </span>もし4つの状態変数をそれぞれ **10区間** に細かく分けた場合、離散化された状態の総数は何通りになりますか？また、状態変数が **8個** あるゲームでそれぞれ10区間に分けた場合は何通りになるでしょうか？</span>
+<span id="cb6-204"><a href="#cb6-204" aria-label="204"></a>:::</span>
+<span id="cb6-205"><a href="#cb6-205" aria-label="205"></a></span>
+<span id="cb6-206"><a href="#cb6-206" aria-label="206"></a>---</span>
+<span id="cb6-207"><a href="#cb6-207" aria-label="207"></a></span>
+<span id="cb6-208"><a href="#cb6-208" aria-label="208"></a><span class="fu">## 離散化による Cart Pole の制御：モンテカルロ法と Q-learning の比較</span></span>
+<span id="cb6-209"><a href="#cb6-209" aria-label="209"></a></span>
+<span id="cb6-210"><a href="#cb6-210" aria-label="210"></a>前章（第9回）のブラックジャックでは、エピソード終了後にまとめて平均を更新する**「モンテカルロ法」**と、1ステップごとに移動先の見込みからその場で更新する**「Q-learning」**は、どちらもほぼ同じ速さで最適戦略に到達しました。</span>
+<span id="cb6-211"><a href="#cb6-211" aria-label="211"></a></span>
+<span id="cb6-212"><a href="#cb6-212" aria-label="212"></a>では、最大500ステップ続く <span class="in">`"CartPole-v1"`</span> の制御問題では、モンテカルロ法と Q-learning の学習効率にどのような違いが現れるでしょうか？</span>
+<span id="cb6-213"><a href="#cb6-213" aria-label="213"></a></span>
+<span id="cb6-214"><a href="#cb6-214" aria-label="214"></a>::: {.callout-important icon=true}</span>
+<span id="cb6-215"><a href="#cb6-215" aria-label="215"></a><span class="fu">### 実験プログラムをダウンロードして実行しよう（Quota の温存）</span></span>
+<span id="cb6-216"><a href="#cb6-216" aria-label="216"></a>今週の後半からは「ミニプロジェクト（自作ゲームの作成）」が始まり、そこで Antigravity をたくさん活用します。Antigravity の利用枠（Quota）をミニプロジェクトのために温存できるよう、前半の Cart Pole 実験では自分で vibe coding を行うのではなく、**あらかじめ用意された比較プログラムをダウンロードして手元のパソコンで実行**します。</span>
+<span id="cb6-217"><a href="#cb6-217" aria-label="217"></a>:::</span>
+<span id="cb6-218"><a href="#cb6-218" aria-label="218"></a></span>
+<span id="cb6-219"><a href="#cb6-219" aria-label="219"></a><span class="fu">### 実験プログラム `cartpole_cmp.py` のダウンロードと実行手順</span></span>
+<span id="cb6-220"><a href="#cb6-220" aria-label="220"></a></span>
+<span id="cb6-221"><a href="#cb6-221" aria-label="221"></a><span class="ss">1. </span>**プログラムのダウンロード**:</span>
+<span id="cb6-222"><a href="#cb6-222" aria-label="222"></a>   以下のリンクをクリック（または右クリックして「リンク先を別名で保存」）し、作業フォルダに <span class="in">`cartpole_cmp.py`</span> を保存してください。</span>
+<span id="cb6-223"><a href="#cb6-223" aria-label="223"></a><span class="ss">   - </span>📥 **[`cartpole_cmp.py` をダウンロードする](cartpole_cmp.py){download="cartpole_cmp.py"}**</span>
+<span id="cb6-224"><a href="#cb6-224" aria-label="224"></a></span>
+<span id="cb6-225"><a href="#cb6-225" aria-label="225"></a><span class="ss">2. </span>**プログラムが行う処理**:</span>
+<span id="cb6-226"><a href="#cb6-226" aria-label="226"></a>   <span class="in">`cartpole_cmp.py`</span> は、4つの連続状態をそれぞれ6区間（合計 $6^4 = 1,296$ 状態）に離散化し、**割引率を $\gamma = 1.0$（割引なし）**としたうえで、次の**3つの手法**をそれぞれ **1,500 エピソード** 実行して学習効率を比較します：</span>
+<span id="cb6-227"><a href="#cb6-227" aria-label="227"></a><span class="ss">   - </span>**① ランダム方策（学習なし）**：毎回ランダムに左右を選んでカートを押す。</span>
+<span id="cb6-228"><a href="#cb6-228" aria-label="228"></a><span class="ss">   - </span>**② 離散化モンテカルロ法**：1エピソード（棒が倒れるか500ステップ完走するまで）が終わったあと、そのエピソードで得られた総報酬（維持ステップ数）を使って、通過したすべての <span class="in">`(状態, 行動)`</span> の平均評価値をまとめて更新する。</span>
+<span id="cb6-229"><a href="#cb6-229" aria-label="229"></a><span class="ss">   - </span>**③ 離散化 Q-learning**：1ステップ進むごとに、直後の報酬（$+1.0$）と移動先の状態での最大Q値を使ってその場で即座に評価を更新する（棒が倒れてエピソードが終了したステップでは、その先の状態がないため移動先の見込みを $0$ として更新する）。</span>
+<span id="cb6-230"><a href="#cb6-230" aria-label="230"></a><span class="ss">   - </span>**グラフ描画と Pygame 実演**：学習完了後、3手法のテスト成績（100エピソードの平均維持ステップ数と500ステップ完走率）を表示し、学習曲線の比較グラフ <span class="in">`cartpole_cmp_result.png`</span> を保存・表示したあと、学習済みの Q-learning エージェントが Pygame ウィンドウで実際に棒のバランスを取り続ける様子を2エピソード実演します。</span>
+<span id="cb6-231"><a href="#cb6-231" aria-label="231"></a></span>
+<span id="cb6-232"><a href="#cb6-232" aria-label="232"></a><span class="ss">3. </span>**ターミナルからの実行方法**:</span>
+<span id="cb6-233"><a href="#cb6-233" aria-label="233"></a>   ファイルが保存されているフォルダでターミナル（コマンドプロンプト / PowerShell）を開き、以下のコマンドを実行します：</span>
+<span id="cb6-234"><a href="#cb6-234" aria-label="234"></a><span class="ss">   - </span>**Windows の場合**:</span>
+<span id="cb6-235"><a href="#cb6-235" aria-label="235"></a>     <span class="in">```bash</span></span>
+<span id="cb6-236"><a href="#cb6-236" aria-label="236"></a>     <span class="ex">python</span> cartpole_cmp.py</span>
+<span id="cb6-237"><a href="#cb6-237" aria-label="237"></a>     <span class="in">```</span></span>
+<span id="cb6-238"><a href="#cb6-238" aria-label="238"></a><span class="ss">   - </span>**macOS の場合**:</span>
+<span id="cb6-239"><a href="#cb6-239" aria-label="239"></a>     <span class="in">```bash</span></span>
+<span id="cb6-240"><a href="#cb6-240" aria-label="240"></a>     <span class="ex">python3</span> cartpole_cmp.py</span>
+<span id="cb6-241"><a href="#cb6-241" aria-label="241"></a>     <span class="in">```</span></span>
+<span id="cb6-242"><a href="#cb6-242" aria-label="242"></a></span>
+<span id="cb6-243"><a href="#cb6-243" aria-label="243"></a><span class="fu">### 実行結果と学習効率の比較・考察</span></span>
+<span id="cb6-244"><a href="#cb6-244" aria-label="244"></a></span>
+<span id="cb6-245"><a href="#cb6-245" aria-label="245"></a><span class="in">`cartpole_cmp.py`</span> を実行すると、数秒で 1,500 エピソードのシミュレーションが完了し、ターミナルに以下のようなテスト結果が表示されます：</span>
+<span id="cb6-246"><a href="#cb6-246" aria-label="246"></a></span>
+<span id="cb6-247"><a href="#cb6-247" aria-label="247"></a><span class="in">```text</span></span>
+<span id="cb6-248"><a href="#cb6-248" aria-label="248"></a><span class="in">====================================================================</span></span>
+<span id="cb6-249"><a href="#cb6-249" aria-label="249"></a><span class="in">  学習完了後のテスト評価 (100 エピソード, 探索なし ε = 0)</span></span>
+<span id="cb6-250"><a href="#cb6-250" aria-label="250"></a><span class="in">====================================================================</span></span>
+<span id="cb6-251"><a href="#cb6-251" aria-label="251"></a><span class="in">手法                              平均維持ステップ数       500ステップ完走率</span></span>
+<span id="cb6-252"><a href="#cb6-252" aria-label="252"></a><span class="in">--------------------------------------------------------------</span></span>
+<span id="cb6-253"><a href="#cb6-253" aria-label="253"></a><span class="in">① ランダム方策                         21.1 歩             0.0%</span></span>
+<span id="cb6-254"><a href="#cb6-254" aria-label="254"></a><span class="in">② 離散化モンテカルロ法                 149.3 歩             0.0%</span></span>
+<span id="cb6-255"><a href="#cb6-255" aria-label="255"></a><span class="in">③ 離散化 Q-learning               472.6 歩            89.0%</span></span>
+<span id="cb6-256"><a href="#cb6-256" aria-label="256"></a><span class="in">--------------------------------------------------------------</span></span>
+<span id="cb6-257"><a href="#cb6-257" aria-label="257"></a><span class="in">```</span></span>
+<span id="cb6-258"><a href="#cb6-258" aria-label="258"></a></span>
+<span id="cb6-259"><a href="#cb6-259" aria-label="259"></a>また、エピソード数に伴う平均維持ステップ数の推移（学習曲線）は以下のようになります：</span>
+<span id="cb6-260"><a href="#cb6-260" aria-label="260"></a></span>
+<span id="cb6-261"><a href="#cb6-261" aria-label="261"></a><span class="in">```{=html}</span></span>
+<span id="cb6-262"><a href="#cb6-262" aria-label="262"></a><span class="in">&lt;svg viewBox="0 0 740 390" width="100%" height="390" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb6-263"><a href="#cb6-263" aria-label="263"></a><span class="in">  &lt;text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;CartPole-v1 における学習効率の比較：モンテカルロ法 vs Q-learning（割引率 γ = 1.0）&lt;/text&gt;</span></span>
+<span id="cb6-264"><a href="#cb6-264" aria-label="264"></a></span>
+<span id="cb6-265"><a href="#cb6-265" aria-label="265"></a><span class="in">  &lt;!-- Plot Area Background --&gt;</span></span>
+<span id="cb6-266"><a href="#cb6-266" aria-label="266"></a><span class="in">  &lt;rect x="70" y="42" width="640" height="280" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/&gt;</span></span>
+<span id="cb6-267"><a href="#cb6-267" aria-label="267"></a></span>
+<span id="cb6-268"><a href="#cb6-268" aria-label="268"></a><span class="in">  &lt;!-- Horizontal Grid Lines (y=0: 322, y=100: 270, y=200: 218, y=300: 166, y=400: 114, y=500: 62) --&gt;</span></span>
+<span id="cb6-269"><a href="#cb6-269" aria-label="269"></a><span class="in">  &lt;line x1="70" y1="270" x2="710" y2="270" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb6-270"><a href="#cb6-270" aria-label="270"></a><span class="in">  &lt;line x1="70" y1="218" x2="710" y2="218" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb6-271"><a href="#cb6-271" aria-label="271"></a><span class="in">  &lt;line x1="70" y1="166" x2="710" y2="166" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb6-272"><a href="#cb6-272" aria-label="272"></a><span class="in">  &lt;line x1="70" y1="114" x2="710" y2="114" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb6-273"><a href="#cb6-273" aria-label="273"></a><span class="in">  &lt;line x1="70" y1="62" x2="710" y2="62" stroke="#047857" stroke-width="1.5" stroke-dasharray="6,4"/&gt;</span></span>
+<span id="cb6-274"><a href="#cb6-274" aria-label="274"></a></span>
+<span id="cb6-275"><a href="#cb6-275" aria-label="275"></a><span class="in">  &lt;!-- Vertical Grid Lines (x=0: 70, 300: 198, 600: 326, 900: 454, 1200: 582, 1500: 710) --&gt;</span></span>
+<span id="cb6-276"><a href="#cb6-276" aria-label="276"></a><span class="in">  &lt;line x1="198" y1="42" x2="198" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb6-277"><a href="#cb6-277" aria-label="277"></a><span class="in">  &lt;line x1="326" y1="42" x2="326" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb6-278"><a href="#cb6-278" aria-label="278"></a><span class="in">  &lt;line x1="454" y1="42" x2="454" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb6-279"><a href="#cb6-279" aria-label="279"></a><span class="in">  &lt;line x1="582" y1="42" x2="582" y2="322" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/&gt;</span></span>
+<span id="cb6-280"><a href="#cb6-280" aria-label="280"></a></span>
+<span id="cb6-281"><a href="#cb6-281" aria-label="281"></a><span class="in">  &lt;!-- Y Axis Labels --&gt;</span></span>
+<span id="cb6-282"><a href="#cb6-282" aria-label="282"></a><span class="in">  &lt;text x="62" y="326" text-anchor="end" font-size="10.5" fill="#475569"&gt;0&lt;/text&gt;</span></span>
+<span id="cb6-283"><a href="#cb6-283" aria-label="283"></a><span class="in">  &lt;text x="62" y="274" text-anchor="end" font-size="10.5" fill="#475569"&gt;100&lt;/text&gt;</span></span>
+<span id="cb6-284"><a href="#cb6-284" aria-label="284"></a><span class="in">  &lt;text x="62" y="222" text-anchor="end" font-size="10.5" fill="#475569"&gt;200&lt;/text&gt;</span></span>
+<span id="cb6-285"><a href="#cb6-285" aria-label="285"></a><span class="in">  &lt;text x="62" y="170" text-anchor="end" font-size="10.5" fill="#475569"&gt;300&lt;/text&gt;</span></span>
+<span id="cb6-286"><a href="#cb6-286" aria-label="286"></a><span class="in">  &lt;text x="62" y="118" text-anchor="end" font-size="10.5" fill="#475569"&gt;400&lt;/text&gt;</span></span>
+<span id="cb6-287"><a href="#cb6-287" aria-label="287"></a><span class="in">  &lt;text x="62" y="66" text-anchor="end" font-size="10.5" font-weight="bold" fill="#047857"&gt;500&lt;/text&gt;</span></span>
+<span id="cb6-288"><a href="#cb6-288" aria-label="288"></a><span class="in">  &lt;text x="22" y="182" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155" transform="rotate(-90 22,182)"&gt;平均維持ステップ数（上限 500）&lt;/text&gt;</span></span>
+<span id="cb6-289"><a href="#cb6-289" aria-label="289"></a></span>
+<span id="cb6-290"><a href="#cb6-290" aria-label="290"></a><span class="in">  &lt;!-- X Axis Labels --&gt;</span></span>
+<span id="cb6-291"><a href="#cb6-291" aria-label="291"></a><span class="in">  &lt;text x="70" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;0&lt;/text&gt;</span></span>
+<span id="cb6-292"><a href="#cb6-292" aria-label="292"></a><span class="in">  &lt;text x="198" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;300&lt;/text&gt;</span></span>
+<span id="cb6-293"><a href="#cb6-293" aria-label="293"></a><span class="in">  &lt;text x="326" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;600&lt;/text&gt;</span></span>
+<span id="cb6-294"><a href="#cb6-294" aria-label="294"></a><span class="in">  &lt;text x="454" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;900&lt;/text&gt;</span></span>
+<span id="cb6-295"><a href="#cb6-295" aria-label="295"></a><span class="in">  &lt;text x="582" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;1,200&lt;/text&gt;</span></span>
+<span id="cb6-296"><a href="#cb6-296" aria-label="296"></a><span class="in">  &lt;text x="710" y="340" text-anchor="middle" font-size="10.5" fill="#475569"&gt;1,500&lt;/text&gt;</span></span>
+<span id="cb6-297"><a href="#cb6-297" aria-label="297"></a><span class="in">  &lt;text x="390" y="362" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155"&gt;学習エピソード数&lt;/text&gt;</span></span>
+<span id="cb6-298"><a href="#cb6-298" aria-label="298"></a></span>
+<span id="cb6-299"><a href="#cb6-299" aria-label="299"></a><span class="in">  &lt;!-- Curve 1: Random Policy (~21 steps -&gt; y=311) --&gt;</span></span>
+<span id="cb6-300"><a href="#cb6-300" aria-label="300"></a><span class="in">  &lt;polyline fill="none" stroke="#dc2626" stroke-width="2.2"</span></span>
+<span id="cb6-301"><a href="#cb6-301" aria-label="301"></a><span class="in">    points="91,311 134,309 177,310 220,311 262,310 305,311 347,310 390,311 433,310 475,311 518,310 561,311 603,310 646,311 689,310 710,311"/&gt;</span></span>
+<span id="cb6-302"><a href="#cb6-302" aria-label="302"></a></span>
+<span id="cb6-303"><a href="#cb6-303" aria-label="303"></a><span class="in">  &lt;!-- Curve 2: Monte Carlo (~42 -&gt; 140 -&gt; 149 steps -&gt; y=245..250) --&gt;</span></span>
+<span id="cb6-304"><a href="#cb6-304" aria-label="304"></a><span class="in">  &lt;polyline fill="none" stroke="#2563eb" stroke-width="2.5"</span></span>
+<span id="cb6-305"><a href="#cb6-305" aria-label="305"></a><span class="in">    points="91,300 112,280 155,254 198,250 241,247 283,245 326,243 369,246 411,245 454,245 497,246 539,245 582,247 625,246 667,245 710,246"/&gt;</span></span>
+<span id="cb6-306"><a href="#cb6-306" aria-label="306"></a></span>
+<span id="cb6-307"><a href="#cb6-307" aria-label="307"></a><span class="in">  &lt;!-- Curve 3: Q-learning (rises rapidly to ~485 steps -&gt; y=70) --&gt;</span></span>
+<span id="cb6-308"><a href="#cb6-308" aria-label="308"></a><span class="in">  &lt;polyline fill="none" stroke="#16a34a" stroke-width="2.8"</span></span>
+<span id="cb6-309"><a href="#cb6-309" aria-label="309"></a><span class="in">    points="91,302 112,288 134,262 155,235 177,212 198,207 220,165 241,122 262,92 283,78 305,72 326,70 369,72 411,68 454,72 497,69 539,74 582,68 625,71 667,69 710,73"/&gt;</span></span>
+<span id="cb6-310"><a href="#cb6-310" aria-label="310"></a></span>
+<span id="cb6-311"><a href="#cb6-311" aria-label="311"></a><span class="in">  &lt;!-- Legend Box --&gt;</span></span>
+<span id="cb6-312"><a href="#cb6-312" aria-label="312"></a><span class="in">  &lt;rect x="335" y="106" width="358" height="84" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" opacity="0.96"/&gt;</span></span>
+<span id="cb6-313"><a href="#cb6-313" aria-label="313"></a><span class="in">  &lt;line x1="347" y1="122" x2="375" y2="122" stroke="#16a34a" stroke-width="3"/&gt;</span></span>
+<span id="cb6-314"><a href="#cb6-314" aria-label="314"></a><span class="in">  &lt;text x="383" y="126" font-size="10.5" font-weight="bold" fill="#15803d"&gt;③ 離散化 Q-learning（テスト平均 472.6 歩・完走率 89%）&lt;/text&gt;</span></span>
+<span id="cb6-315"><a href="#cb6-315" aria-label="315"></a><span class="in">  &lt;line x1="347" y1="143" x2="375" y2="143" stroke="#2563eb" stroke-width="2.5"/&gt;</span></span>
+<span id="cb6-316"><a href="#cb6-316" aria-label="316"></a><span class="in">  &lt;text x="383" y="147" font-size="10.5" font-weight="bold" fill="#1d4ed8"&gt;② 離散化モンテカルロ法（テスト平均 149.3 歩で頭打ち）&lt;/text&gt;</span></span>
+<span id="cb6-317"><a href="#cb6-317" aria-label="317"></a><span class="in">  &lt;line x1="347" y1="164" x2="375" y2="164" stroke="#dc2626" stroke-width="2.2"/&gt;</span></span>
+<span id="cb6-318"><a href="#cb6-318" aria-label="318"></a><span class="in">  &lt;text x="383" y="168" font-size="10.5" fill="#b91c1c"&gt;① ランダム方策（学習なし：テスト平均 21.1 歩で即転倒）&lt;/text&gt;</span></span>
+<span id="cb6-319"><a href="#cb6-319" aria-label="319"></a><span class="in">  &lt;line x1="347" y1="181" x2="375" y2="181" stroke="#047857" stroke-width="1.5" stroke-dasharray="5,3"/&gt;</span></span>
+<span id="cb6-320"><a href="#cb6-320" aria-label="320"></a><span class="in">  &lt;text x="383" y="184" font-size="9.5" fill="#047857"&gt;クリア上限（500 ステップ満点）&lt;/text&gt;</span></span>
+<span id="cb6-321"><a href="#cb6-321" aria-label="321"></a></span>
+<span id="cb6-322"><a href="#cb6-322" aria-label="322"></a><span class="in">  &lt;!-- Explanation Box --&gt;</span></span>
+<span id="cb6-323"><a href="#cb6-323" aria-label="323"></a><span class="in">  &lt;rect x="315" y="198" width="378" height="50" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/&gt;</span></span>
+<span id="cb6-324"><a href="#cb6-324" aria-label="324"></a><span class="in">  &lt;text x="325" y="216" font-size="9.5" font-weight="bold" fill="#14532d"&gt;★ Q-learning は1歩ごとに移動先の見込みを手掛かりにして即座に更新するため、&lt;/text&gt;</span></span>
+<span id="cb6-325"><a href="#cb6-325" aria-label="325"></a><span class="in">  &lt;text x="325" y="234" font-size="9.5" fill="#15803d"&gt;　 約 500〜600 エピソード付近で急成長し、ほぼ 500 ステップ満点に到達する！&lt;/text&gt;</span></span>
+<span id="cb6-326"><a href="#cb6-326" aria-label="326"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb6-327"><a href="#cb6-327" aria-label="327"></a><span class="in">```</span></span>
+<span id="cb6-328"><a href="#cb6-328" aria-label="328"></a></span>
+<span id="cb6-329"><a href="#cb6-329" aria-label="329"></a>なぜブラックジャックでは互角だった「モンテカルロ法」と「Q-learning」に、Cart Pole ではこれほど劇的な差が生まれたのでしょうか？第9回で学んだ両者の仕組みの違いから整理してみましょう。</span>
+<span id="cb6-330"><a href="#cb6-330" aria-label="330"></a></span>
+<span id="cb6-331"><a href="#cb6-331" aria-label="331"></a><span class="ss">1. </span>**モンテカルロ法が 150 ステップ前後で伸び悩む理由（「どの1手が悪かったか」がぼやける）**:</span>
+<span id="cb6-332"><a href="#cb6-332" aria-label="332"></a><span class="ss">   - </span>モンテカルロ法は、棒が倒れて1エピソードが終了したあとに、「そのエピソード全体で何ステップ維持できたか（合計報酬 $G$）」を、通過したすべてのステップの行動にまとめて割り当てて平均をとります。</span>
+<span id="cb6-333"><a href="#cb6-333" aria-label="333"></a><span class="ss">   - </span>たとえば、100ステップ目までは完璧なバランス制御をしていたのに、101ステップ目で誤った方向に押して棒が倒れてしまったとします。このときモンテカルロ法では、**「前半の99回の素晴らしい行動」にも「最後の1回の致命的な悪手」にも、まったく同じ『101点』という結果を割り当てて平均化**してしまいます。そのため、ステップ数が長くなるほど「途中のどの行動が良くて、最後のどの行動が悪かったのか」の区別がつきにくくなり、学習が頭打ちになってしまいます。</span>
+<span id="cb6-334"><a href="#cb6-334" aria-label="334"></a><span class="ss">2. </span>**Q-learning が急速に 500 ステップ近くに到達する理由（1歩ごとの即座のバケツリレー更新）**:</span>
+<span id="cb6-335"><a href="#cb6-335" aria-label="335"></a><span class="ss">   - </span>一方 Q-learning は、エピソード終了を待たず、**1ステップ進むごとに「直後の報酬（$+1.0$）」と「移動先の状態が持つ最高の見込み（最大Q値）」だけを手掛かりにしてその場で評価を更新**します。</span>
+<span id="cb6-336"><a href="#cb6-336" aria-label="336"></a><span class="ss">   - </span>割引率 $\gamma = 1.0$ のとき、Q値は「その行動を選んだあと、棒が倒れるまでにこれから先あと何ステップ維持できるか（将来の獲得報酬の合計の見込み）」を表しています。棒が倒れずに次の状態へ進めたときは「直後の報酬 ($+1.0$) ＋ 移動先の最大Q値（たとえば $+100$ や $+200$ といった大きな見込み）」により評価が保たれますが、棒が倒れてエピソードが終了した瞬間（<span class="in">`terminated = True`</span>）には、**その先の状態が存在しないため「移動先の見込み $= 0$」となり、評価値が一気に直後の報酬（$+1.0$）だけに落ち込みます**。</span>
+<span id="cb6-337"><a href="#cb6-337" aria-label="337"></a><span class="ss">   - </span>これにより、マイナスの報酬がなくても、「この行動を選べばこの先も長く生き残れるはずだ」と思っていた評価が、**「倒れる直前に選んだその1手」だけピンポイントで引き下げられ**、失敗行動を素早く避けられるようになります。このバケツリレー方式のおかげで、わずか 500〜600 エピソードの学習でほぼ 500 ステップ満点の制御を獲得できるのです。</span>
+<span id="cb6-338"><a href="#cb6-338" aria-label="338"></a></span>
+<span id="cb6-339"><a href="#cb6-339" aria-label="339"></a>::: {.callout-note icon=false}</span>
+<span id="cb6-340"><a href="#cb6-340" aria-label="340"></a><span class="fu">### 練習問題 10-03：`cartpole_cmp.py` の実行と区間数の変更実験</span></span>
+<span id="cb6-341"><a href="#cb6-341" aria-label="341"></a><span class="ss">1. </span><span class="co">[</span><span class="ot">`cartpole_cmp.py`</span><span class="co">](cartpole_cmp.py)</span>{download="cartpole_cmp.py"} をダウンロードして実行し、ランダム方策・離散化モンテカルロ法・離散化 Q-learning の「テストでの平均維持ステップ数」と、最後に表示される Pygame ウィンドウでのカートの動きを確認してみましょう。</span>
+<span id="cb6-342"><a href="#cb6-342" aria-label="342"></a><span class="ss">2. </span>最大500ステップ続く Cart Pole において、エピソード終了後にまとめて平均をとる「モンテカルロ法」よりも、1ステップごとに更新する「Q-learning」の方が圧倒的に効率よく学習できるのはなぜですか？自分の言葉で説明してみましょう。</span>
+<span id="cb6-343"><a href="#cb6-343" aria-label="343"></a><span class="ss">3. </span>ダウンロードした <span class="in">`cartpole_cmp.py`</span> をエディタで開き、48行目付近にあるリスト <span class="in">`BINS`</span> のうち、**ポールの角度 $\theta$**（3行目）と **ポールの角速度 $\omega$**（4行目）の境界値を2つだけ（例：角度を `[-DEG_6, DEG_6]`、角速度を `[-2.0, 2.0]`）に変更して、それぞれ **3区間** にして学習させてみましょう。</span>
+<span id="cb6-344"><a href="#cb6-344" aria-label="344"></a><span class="ss">   - </span>カートの位置・速度が6区間、ポールの角度・角速度が3区間のとき、状態の総数は何通りになりますか？</span>
+<span id="cb6-345"><a href="#cb6-345" aria-label="345"></a><span class="ss">   - </span>プログラムを再実行すると、Q-learning の平均維持ステップ数や500ステップ完走率は6区間のときと比べてどのように変化しますか？また、なぜそのような結果になるのかを考えてみましょう。</span>
+<span id="cb6-346"><a href="#cb6-346" aria-label="346"></a>:::</span>
+<span id="cb6-347"><a href="#cb6-347" aria-label="347"></a></span>
+<span id="cb6-348"><a href="#cb6-348" aria-label="348"></a>---</span>
+<span id="cb6-349"><a href="#cb6-349" aria-label="349"></a></span>
+<span id="cb6-350"><a href="#cb6-350" aria-label="350"></a><span class="fu">## 表形式（Qテーブル）の限界</span></span>
+<span id="cb6-351"><a href="#cb6-351" aria-label="351"></a></span>
+<span id="cb6-352"><a href="#cb6-352" aria-label="352"></a>離散化（Binning）と Q-learning を組み合わせることで Cart Pole を制御できましたが、この「連続値を区間に分けて Qテーブルを作る方法」には大きな壁があります。</span>
+<span id="cb6-353"><a href="#cb6-353" aria-label="353"></a></span>
+<span id="cb6-354"><a href="#cb6-354" aria-label="354"></a><span class="ss">- </span>**粗く区切りすぎると**：本当は異なる状況（たとえば微妙な角度や角速度の違い）がすべて同じ「箱」にまとめられてしまい、繊細な制御ができなくなります。実際に練習問題 10-03 でポールの角度と角速度を **6区間から3区間** に減らすと、たとえば角度 $-6^\circ \sim +6^\circ$ がすべて同じ1つの区間（真ん中の箱）にまとめられてしまうため、「いま棒がわずかに左に傾いているのか、右に傾いているのか」を区別して逆向きに押すといった細かいバランス調整ができなくなり、Q-learning の平均維持ステップ数は約473歩（完走率89%）から約107歩（完走率0%）へと大きく低下してしまいます。</span>
+<span id="cb6-355"><a href="#cb6-355" aria-label="355"></a><span class="ss">- </span>**細かく区切りすぎると（または状態変数の数が増えると）**：掛け算によって**状態の組み合わせ数が爆発的に増加**します。たとえば状態変数が10個ある少し複雑なゲームで、それぞれの変数を20区間に細かく分けたとすると、状態の総数は $20^{10} \approx 10\text{兆}$ 通りとなり、メモリ上に表（Qテーブル）を作ることも、すべてのマスを訪問して学習することも不可能になります。</span>
+<span id="cb6-356"><a href="#cb6-356" aria-label="356"></a></span>
+<span id="cb6-357"><a href="#cb6-357" aria-label="357"></a>この「表形式（Qテーブル）の限界」を根本から打ち破るために登場したのが、次章（第11回）で学ぶ**深層強化学習（DQN：Deep Q-Network）**です。</span>
+<span id="cb6-358"><a href="#cb6-358" aria-label="358"></a></span>
+<span id="cb6-359"><a href="#cb6-359" aria-label="359"></a>---</span>
+<span id="cb6-360"><a href="#cb6-360" aria-label="360"></a></span>
+<span id="cb6-361"><a href="#cb6-361" aria-label="361"></a><span class="fu">## ミニプロジェクト(1)：自作ゲームの企画とプロトタイプ作成</span></span>
+<span id="cb6-362"><a href="#cb6-362" aria-label="362"></a></span>
+<span id="cb6-363"><a href="#cb6-363" aria-label="363"></a>今週から第13回までの4回をかけて、**オリジナルのゲーム環境を作成し、強化学習でそのゲームのAIプレーヤーを育てる「ミニプロジェクト」**を進めます（第14回に成果発表を行います）。</span>
+<span id="cb6-364"><a href="#cb6-364" aria-label="364"></a></span>
+<span id="cb6-365"><a href="#cb6-365" aria-label="365"></a><span class="fu">### ミニプロジェクトの全体スケジュール</span></span>
+<span id="cb6-366"><a href="#cb6-366" aria-label="366"></a></span>
+<span id="cb6-367"><a href="#cb6-367" aria-label="367"></a><span class="ss">- </span>**第10回（今回）**：ゲームの企画（「状態・行動・報酬・終了条件」の設計）と、人間が遊べるプロトタイプの作成</span>
+<span id="cb6-368"><a href="#cb6-368" aria-label="368"></a><span class="ss">- </span>**第11回**：ゲームを Gymnasium の <span class="in">`Env`</span> クラスに変換し、ランダムAIで動作確認する</span>
+<span id="cb6-369"><a href="#cb6-369" aria-label="369"></a><span class="ss">- </span>**第12回**：強化学習（Q-learning / DQN / 方策勾配法など）を接続してAIプレーヤーを訓練し、報酬設計を改善する</span>
+<span id="cb6-370"><a href="#cb6-370" aria-label="370"></a><span class="ss">- </span>**第13回**：訓練結果のグラフ分析・考察と、第14回の成果発表の準備</span>
+<span id="cb6-371"><a href="#cb6-371" aria-label="371"></a><span class="ss">- </span>**第14回**：ミニプロジェクト成果発表</span>
+<span id="cb6-372"><a href="#cb6-372" aria-label="372"></a></span>
+<span id="cb6-373"><a href="#cb6-373" aria-label="373"></a><span class="fu">### ミニプロジェクトの評価基準</span></span>
+<span id="cb6-374"><a href="#cb6-374" aria-label="374"></a></span>
+<span id="cb6-375"><a href="#cb6-375" aria-label="375"></a>できあがったゲームや強化学習のプログラムは評価対象ではありません（コーディングエージェントが作ってくれるので）。評価するのは途中経過と最後の考察です。</span>
+<span id="cb6-376"><a href="#cb6-376" aria-label="376"></a></span>
+<span id="cb6-377"><a href="#cb6-377" aria-label="377"></a><span class="ss">- </span>毎週、やったことをまとめて提出してください。</span>
+<span id="cb6-378"><a href="#cb6-378" aria-label="378"></a><span class="ss">  - </span>コーディングエージェント（Antigravityなど）を使った作業だけでなく、chat型AIや通常の検索などの作業も含めてください。</span>
+<span id="cb6-379"><a href="#cb6-379" aria-label="379"></a><span class="ss">  - </span>自分が何を指示して、その結果どうなったかということを書いてください。</span>
+<span id="cb6-380"><a href="#cb6-380" aria-label="380"></a><span class="ss">  - </span>試行錯誤を評価します。一発でできてしまった場合は、機能を追加したり、複数の案を比較検討したりしてください。</span>
+<span id="cb6-381"><a href="#cb6-381" aria-label="381"></a><span class="ss">  - </span>分量は、A4に印刷した時に1〜2ページ程度です。</span>
+<span id="cb6-382"><a href="#cb6-382" aria-label="382"></a><span class="ss">  - </span>今回（第10回）の作業レポートの記入例は以下からダウンロードできます：</span>
+<span id="cb6-383"><a href="#cb6-383" aria-label="383"></a><span class="ss">    - </span>📥 **[提出物サンプル（`mini_project_report_sample_10.pdf`）をダウンロードする](mini_project_report_sample_10.pdf){download="mini_project_report_sample_10.pdf"}**</span>
+<span id="cb6-384"><a href="#cb6-384" aria-label="384"></a><span class="ss">- </span>最後に分析・考察を行い、レポートにまとめます。詳しくは第13回で説明します。</span>
+<span id="cb6-385"><a href="#cb6-385" aria-label="385"></a></span>
+<span id="cb6-386"><a href="#cb6-386" aria-label="386"></a><span class="fu">### ステップ1：どんなゲームを作るか考え、「状態・行動・報酬」を設計する</span></span>
+<span id="cb6-387"><a href="#cb6-387" aria-label="387"></a></span>
+<span id="cb6-388"><a href="#cb6-388" aria-label="388"></a>まずは、自分が作りたいシンプルなゲームを1つ企画します。次章以降で **DQN** や **方策勾配法** も学ぶため、マス目のゲームだけでなく、**座標や速度が連続的に変化するアクションゲーム**も選ぶことができます。</span>
+<span id="cb6-389"><a href="#cb6-389" aria-label="389"></a></span>
+<span id="cb6-390"><a href="#cb6-390" aria-label="390"></a><span class="ss">- </span>**ゲームのアイデア例**:</span>
+<span id="cb6-391"><a href="#cb6-391" aria-label="391"></a><span class="ss">  - </span>**グリッド探索型**（宝探し、氷の迷路、動くモンスターから逃げてゴールへ行くゲーム）</span>
+<span id="cb6-392"><a href="#cb6-392" aria-label="392"></a><span class="ss">  - </span>**キャッチ＆回避型**（上から降ってくるリンゴをカゴで拾い、爆弾を避けるゲーム）</span>
+<span id="cb6-393"><a href="#cb6-393" aria-label="393"></a><span class="ss">  - </span>**ジャンプ＆バランス型**（障害物をタイミングよくジャンプで飛び越えるゲーム、1人用ピンポン・ブロック崩し）</span>
+<span id="cb6-394"><a href="#cb6-394" aria-label="394"></a></span>
+<span id="cb6-395"><a href="#cb6-395" aria-label="395"></a>::: {.callout-tip icon=true}</span>
+<span id="cb6-396"><a href="#cb6-396" aria-label="396"></a><span class="fu">### アイデアの参考に：Gymnasium 公式の実験環境ギャラリーを覗いてみよう</span></span>
+<span id="cb6-397"><a href="#cb6-397" aria-label="397"></a>世界中の強化学習研究で使われている Gymnasium の公式ウェブサイトには、多様な制御課題やゲーム環境が**アニメーション（GIF動画）付き**で紹介されています。自分がどんなゲームを作りたいか、またそのゲームで「何が状態（Observation）で、何が行動（Action）・報酬（Reward）になっているか」を考えるヒントとして、ぜひ以下のページを眺めてみてください。</span>
+<span id="cb6-398"><a href="#cb6-398" aria-label="398"></a></span>
+<span id="cb6-399"><a href="#cb6-399" aria-label="399"></a><span class="ss">- </span>**[Gymnasium 公式ウェブサイト（トップページ）](https://gymnasium.farama.org/)**</span>
+<span id="cb6-400"><a href="#cb6-400" aria-label="400"></a><span class="ss">- </span>**[Classic Control（古典制御）](https://gymnasium.farama.org/environments/classic_control/)**：Cart Pole（倒立振子）や Mountain Car（坂道登り）など、シンプルで物理法則に基づいた制御環境</span>
+<span id="cb6-401"><a href="#cb6-401" aria-label="401"></a><span class="ss">- </span>**[Box2D（2D物理アクション）](https://gymnasium.farama.org/environments/box2d/)**：Lunar Lander（月面着陸船の制御）や Car Racing（見下ろし型カーレース）などの2Dアクション環境</span>
+<span id="cb6-402"><a href="#cb6-402" aria-label="402"></a><span class="ss">- </span>**[Toy Text（グリッド・カードゲーム）](https://gymnasium.farama.org/environments/toy_text/)**：Blackjack、Frozen Lake（氷の湖の迷路）、Cliff Walking（崖っぷち歩き）、Taxi（タクシーの乗客送迎）などのマス目環境</span>
+<span id="cb6-403"><a href="#cb6-403" aria-label="403"></a><span class="ss">- </span>**[Atari（レトロビデオゲーム）](https://ale.farama.org/environments/)**：Breakout（ブロック崩し）、Pong（ピンポン）、Space Invaders（インベーダー）などのアーケードゲーム環境</span>
+<span id="cb6-404"><a href="#cb6-404" aria-label="404"></a>:::</span>
+<span id="cb6-405"><a href="#cb6-405" aria-label="405"></a></span>
+<span id="cb6-406"><a href="#cb6-406" aria-label="406"></a>企画が決まったら、AIに学習させるための**4つの要素**を書き出します：</span>
+<span id="cb6-407"><a href="#cb6-407" aria-label="407"></a></span>
+<span id="cb6-408"><a href="#cb6-408" aria-label="408"></a><span class="ss">1. </span>**状態（State）**：AIが判断するために必要な情報は何か？（例：プレイヤーの座標、落ちてくる物体の座標と速度など）</span>
+<span id="cb6-409"><a href="#cb6-409" aria-label="409"></a><span class="ss">2. </span>**行動（Action）**：AIが毎ステップ選べるボタンは何か？（例：<span class="in">`0`</span>:左移動、<span class="in">`1`</span>:静止、<span class="in">`2`</span>:右移動）</span>
+<span id="cb6-410"><a href="#cb6-410" aria-label="410"></a><span class="ss">3. </span>**報酬（Reward）**：何をしたときにプラスを与え、何をしたときにマイナスを与えるか？</span>
+<span id="cb6-411"><a href="#cb6-411" aria-label="411"></a><span class="ss">4. </span>**終了条件（Termination / Truncation）**：どうなったらゲームクリア／ゲームオーバーか？最大何ステップで打ち切るか？</span>
+<span id="cb6-412"><a href="#cb6-412" aria-label="412"></a></span>
+<span id="cb6-413"><a href="#cb6-413" aria-label="413"></a><span class="fu">### ステップ2：vibe coding で「人間が遊べるプロトタイプ」を作る</span></span>
+<span id="cb6-414"><a href="#cb6-414" aria-label="414"></a></span>
+<span id="cb6-415"><a href="#cb6-415" aria-label="415"></a>最初から強化学習のコードを書くのではなく、まずは **Pygame を使って人間がキーボード操作で実際に遊べるゲームのプロトタイプ** を Antigravity と対話しながら作成します。自分で遊んでみることで、「敵のスピードが速すぎて人間でも無理」「画面端に隠れていればずっと生き残れてしまう（ゲームの抜け穴）」といった問題点を早期に発見して調整することができます。</span>
+<span id="cb6-416"><a href="#cb6-416" aria-label="416"></a></span>
+<span id="cb6-417"><a href="#cb6-417" aria-label="417"></a>ここでは具体例として、**上から斜めに落ちてくるボールを、画面下のパッドをキーボードで左右に動かして受け取る「斜めボールキャッチ」ゲーム**を vibe coding で作成する手順を見てみましょう。ステップ1の4つの要素に当てはめると、次のように整理できます：</span>
+<span id="cb6-418"><a href="#cb6-418" aria-label="418"></a></span>
+<span id="cb6-419"><a href="#cb6-419" aria-label="419"></a><span class="ss">- </span>**状態（State）**：パッドの横位置、ボールの位置 $(x, y)$ と速度 $(v_x, v_y)$</span>
+<span id="cb6-420"><a href="#cb6-420" aria-label="420"></a><span class="ss">- </span>**行動（Action）**：<span class="in">`0`</span>（左移動）、<span class="in">`1`</span>（静止）、<span class="in">`2`</span>（右移動）の3択</span>
+<span id="cb6-421"><a href="#cb6-421" aria-label="421"></a><span class="ss">- </span>**報酬（Reward）**：ボールをキャッチしたら $+1$、画面下に落としたら $-1$</span>
+<span id="cb6-422"><a href="#cb6-422" aria-label="422"></a><span class="ss">- </span>**終了条件**：10個キャッチしたらゲームクリア、ライフ（初期値3）が0になったらゲームオーバー</span>
+<span id="cb6-423"><a href="#cb6-423" aria-label="423"></a></span>
+<span id="cb6-424"><a href="#cb6-424" aria-label="424"></a><span class="fu">#### エージェントへの指示（プロンプト例）</span></span>
+<span id="cb6-425"><a href="#cb6-425" aria-label="425"></a></span>
+<span id="cb6-426"><a href="#cb6-426" aria-label="426"></a>Antigravity のチャット欄に、ゲームの仕様と画面表示、さらに次週（第11回）の Gymnasium 環境化を見据えた構造の希望をまとめて次のように入力します。</span>
+<span id="cb6-427"><a href="#cb6-427" aria-label="427"></a></span>
+<span id="cb6-428"><a href="#cb6-428" aria-label="428"></a>::: {.callout-tip icon=true}</span>
+<span id="cb6-429"><a href="#cb6-429" aria-label="429"></a><span class="fu">### プロンプト入力例</span></span>
+<span id="cb6-430"><a href="#cb6-430" aria-label="430"></a>Pygame を使って、上から斜めに落ちてくるボールを下部のパッドで受け取る「斜めボールキャッチ」ゲーム（ファイル名：<span class="in">`ball_catch_game.py`</span>）を作成してください。</span>
+<span id="cb6-431"><a href="#cb6-431" aria-label="431"></a></span>
+<span id="cb6-432"><a href="#cb6-432" aria-label="432"></a>【ゲームのルールと仕様】</span>
+<span id="cb6-433"><a href="#cb6-433" aria-label="433"></a></span>
+<span id="cb6-434"><a href="#cb6-434" aria-label="434"></a><span class="ss">- </span>画面サイズは幅 600 × 高さ 500 ピクセル、フレームレートは 60 FPS にします。</span>
+<span id="cb6-435"><a href="#cb6-435" aria-label="435"></a><span class="ss">- </span>画面下部に横長のパッド（幅 100 ピクセル程度）を配置し、キーボードの左右矢印キー（<span class="in">`←`</span> / <span class="in">`→`</span>）または <span class="in">`A`</span> / <span class="in">`D`</span> キーで左右に動かせるようにします（画面の左右端からはみ出さないようにする）。</span>
+<span id="cb6-436"><a href="#cb6-436" aria-label="436"></a><span class="ss">- </span>画面上部（ランダムな横位置）からボールが1個出現し、斜め下方向（ランダムな横速度と縦速度）に落ちてきます。</span>
+<span id="cb6-437"><a href="#cb6-437" aria-label="437"></a><span class="ss">- </span>ボールが画面の左右の壁に当たったら跳ね返る（横速度が反転する）ようにします。</span>
+<span id="cb6-438"><a href="#cb6-438" aria-label="438"></a><span class="ss">- </span>ボールがパッドに当たれば「キャッチ成功」としてスコアを +1 し、新しいボールを上から出現させます。</span>
+<span id="cb6-439"><a href="#cb6-439" aria-label="439"></a><span class="ss">- </span>ボールがパッドに当たらず画面下端に落ちたら「ミス」としてライフを 1 減らし、新しいボールを上から出現させます。</span>
+<span id="cb6-440"><a href="#cb6-440" aria-label="440"></a><span class="ss">- </span>初期ライフは 3 とし、スコアが 10 に達したら「ゲームクリア」、ライフが 0 になったら「ゲームオーバー」を表示します。</span>
+<span id="cb6-441"><a href="#cb6-441" aria-label="441"></a><span class="ss">- </span>ゲーム終了後（またはプレイ中）に <span class="in">`R`</span> キーでリスタート、<span class="in">`ESC`</span> キーで終了できるようにしてください。</span>
+<span id="cb6-442"><a href="#cb6-442" aria-label="442"></a></span>
+<span id="cb6-443"><a href="#cb6-443" aria-label="443"></a>【画面表示とプログラム構造の工夫】</span>
+<span id="cb6-444"><a href="#cb6-444" aria-label="444"></a></span>
+<span id="cb6-445"><a href="#cb6-445" aria-label="445"></a><span class="ss">- </span>画面上部に現在のスコア・残りライフ・操作方法を表示してください（日本語が文字化けしないよう OS に合わせたフォント設定を行ってください）。</span>
+<span id="cb6-446"><a href="#cb6-446" aria-label="446"></a><span class="ss">- </span>キャッチ成功時やミス時に簡単な視覚エフェクト（フラッシュやメッセージなど）があると分かりやすいです。</span>
+<span id="cb6-447"><a href="#cb6-447" aria-label="447"></a><span class="ss">- </span>将来的に強化学習（Gymnasium 環境）へ変換しやすいよう、ゲームの1ステップ更新処理（移動・反射・当たり判定）と画面描画処理はメソッドとして分けて実装してください。</span>
+<span id="cb6-448"><a href="#cb6-448" aria-label="448"></a><span class="ss">- </span>作成後、プログラムを実行して動作を確認してください。</span>
+<span id="cb6-449"><a href="#cb6-449" aria-label="449"></a>:::</span>
+<span id="cb6-450"><a href="#cb6-450" aria-label="450"></a></span>
+<span id="cb6-451"><a href="#cb6-451" aria-label="451"></a><span class="fu">#### 生成されたプログラムのダウンロードと実行</span></span>
+<span id="cb6-452"><a href="#cb6-452" aria-label="452"></a></span>
+<span id="cb6-453"><a href="#cb6-453" aria-label="453"></a>上記のプロンプトによって作成されたサンプルプログラムは、以下からダウンロードして実際に遊ぶことができます。</span>
+<span id="cb6-454"><a href="#cb6-454" aria-label="454"></a></span>
+<span id="cb6-455"><a href="#cb6-455" aria-label="455"></a><span class="ss">- </span>📥 **[`ball_catch_game.py` をダウンロードする](ball_catch_game.py){download="ball_catch_game.py"}**</span>
+<span id="cb6-456"><a href="#cb6-456" aria-label="456"></a></span>
+<span id="cb6-457"><a href="#cb6-457" aria-label="457"></a>ダウンロードしたフォルダでターミナルを開き、次のコマンドで起動して操作感や難易度を確かめてみましょう（<span class="in">`←`</span> / <span class="in">`→`</span> または <span class="in">`A`</span> / <span class="in">`D`</span> キーでパッドを移動、<span class="in">`R`</span> キーでやり直し、<span class="in">`ESC`</span> キーで終了します）：</span>
+<span id="cb6-458"><a href="#cb6-458" aria-label="458"></a></span>
+<span id="cb6-459"><a href="#cb6-459" aria-label="459"></a><span class="ss">- </span>**Windows の場合**:</span>
+<span id="cb6-460"><a href="#cb6-460" aria-label="460"></a>  <span class="in">```bash</span></span>
+<span id="cb6-461"><a href="#cb6-461" aria-label="461"></a>  <span class="ex">python</span> ball_catch_game.py</span>
+<span id="cb6-462"><a href="#cb6-462" aria-label="462"></a>  <span class="in">```</span></span>
+<span id="cb6-463"><a href="#cb6-463" aria-label="463"></a><span class="ss">- </span>**macOS の場合**:</span>
+<span id="cb6-464"><a href="#cb6-464" aria-label="464"></a>  <span class="in">```bash</span></span>
+<span id="cb6-465"><a href="#cb6-465" aria-label="465"></a>  <span class="ex">python3</span> ball_catch_game.py</span>
+<span id="cb6-466"><a href="#cb6-466" aria-label="466"></a>  <span class="in">```</span></span>
+<span id="cb6-467"><a href="#cb6-467" aria-label="467"></a></span>
+<span id="cb6-468"><a href="#cb6-468" aria-label="468"></a>自分のミニプロジェクトでは、このプロンプトの書き方（ゲームのルール・操作方法・終了条件・画面表示・将来の強化学習化を見据えた構造指定）を参考にしながら、**自分で企画したオリジナルゲームのプロトタイプ**を Antigravity で作成し、実際に遊んでルールや難易度を調整してみてください。</span>
+<span id="cb6-469"><a href="#cb6-469" aria-label="469"></a></span>
+<span id="cb6-470"><a href="#cb6-470" aria-label="470"></a>---</span>
+<span id="cb6-471"><a href="#cb6-471" aria-label="471"></a></span>
+<span id="cb6-472"><a href="#cb6-472" aria-label="472"></a><span class="fu">## まとめ</span></span>
+<span id="cb6-473"><a href="#cb6-473" aria-label="473"></a></span>
+<span id="cb6-474"><a href="#cb6-474" aria-label="474"></a><span class="ss">- </span>**連続状態の離散化（Binning）**: コンピュータ上の浮動小数点数は有限個であるものの、そのままでは組み合わせが天文学的な数になるため Qテーブルを作れない。カートの位置や棒の角度のような連続値を少数の「区間（箱）」に分類してグループ化することで、連続状態の環境でも Qテーブルを用いた強化学習を適用できる。</span>
+<span id="cb6-475"><a href="#cb6-475" aria-label="475"></a><span class="ss">- </span>**長いステップ続く問題におけるモンテカルロ法と Q-learning の違い**: 最大500ステップ続く Cart Pole では、エピソード終了後にまとめて平均をとるモンテカルロ法だと「途中の良い制御」と「最後に倒した悪手」が混ざってしまい学習が伸び悩むのに対し、1ステップごとに移動先の見込みから即座に更新する Q-learning は直前の悪手を素早く修正して高い性能に到達する。</span>
+<span id="cb6-476"><a href="#cb6-476" aria-label="476"></a><span class="ss">- </span>**表形式（Qテーブル）の限界**: 区間を粗く分けすぎると繊細な制御ができず、逆に細かく分けすぎたり状態変数の数が増えたりすると、状態の組み合わせ数が爆発的に増大して表形式で記録・学習することが困難になる。</span>
+<span id="cb6-477"><a href="#cb6-477" aria-label="477"></a><span class="ss">- </span>**ミニプロジェクトの開始**: オリジナルゲームのAI育成に向けて、まずは「状態・行動・報酬・終了条件」を明確に定義し、人間が遊んでルールや難易度を確認できるプロトタイプを作成する。</span></code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 
