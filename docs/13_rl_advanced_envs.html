@@ -854,8 +854,23 @@ window.Quarto = {
 <section id="vibe-coding-具体例斜めボールキャッチaiの多角的評価と戦略分析" class="level3" data-number="13.4.4">
 <h3 data-number="13.4.4" class="anchored" data-anchor-id="vibe-coding-具体例斜めボールキャッチaiの多角的評価と戦略分析"><span class="header-section-number">13.4.4</span> vibe coding 具体例：「斜めボールキャッチ」AIの多角的評価と戦略分析</h3>
 <p>ここでは具体例として、第10回〜第12回で作成・訓練してきた「斜めボールキャッチ」（<a href="ball_catch_game.py" download="ball_catch_game.py"><code>ball_catch_game.py</code></a>・<a href="ball_catch_env.py" download="ball_catch_env.py"><code>ball_catch_env.py</code></a>・<a href="ball_catch_train.py" download="ball_catch_train.py"><code>ball_catch_train.py</code></a>）に対して、上記の3つの観点すべてを一度に集計・可視化する分析プログラム <code>ball_catch_eval.py</code> を vibe coding で作成する例を見てみましょう。</p>
-<section id="エージェントへの指示プロンプト例" class="level4" data-number="13.4.4.1">
-<h4 data-number="13.4.4.1" class="anchored" data-anchor-id="エージェントへの指示プロンプト例"><span class="header-section-number">13.4.4.1</span> エージェントへの指示（プロンプト例）</h4>
+<section id="比較対象として用意する直前反応ルールとは" class="level4" data-number="13.4.4.1">
+<h4 data-number="13.4.4.1" class="anchored" data-anchor-id="比較対象として用意する直前反応ルールとは"><span class="header-section-number">13.4.4.1</span> 比較対象として用意する「直前反応ルール」とは？</h4>
+<p>強化学習で育てたAIの賢さを測るとき、デタラメに動くだけの「ランダム方策」に勝つだけでは物足りない場合があります。そこで今回は、人間が簡単な <code>if</code> 文だけで書いた固定ルールとして<strong>「直前反応ルール」</strong>も比較対象に加えます。</p>
+<ul>
+<li><strong>直前反応ルールの仕組み</strong>：
+<ul>
+<li>ボールがまだ画面の上側〜中盤にあるうち（正規化Y座標が <span class="math inline">\(y \le 0.65\)</span> の間）は動かずに様子見（<code>1</code>: 静止）をする。</li>
+<li>ボールが<strong>画面の下3分の1付近（<span class="math inline">\(y &gt; 0.65\)</span>）まで落ちてきてから</strong>初めて反応し、その瞬間のボールのX座標がパッド中央より左にあれば <code>0</code>（左移動）、右にあれば <code>2</code>（右移動）を選ぶ。</li>
+</ul></li>
+<li><strong>比較のねらい</strong>：
+<ul>
+<li>このルールは「ボールの速度 <span class="math inline">\((v_x, v_y)\)</span>」も「壁での跳ね返り」も一切予測せず、近くに来てから慌てて追いかける初心者プレイヤーのような動きをします。これに対し、状態から試行錯誤で学んだ <strong>DQN（第11回）</strong> や <strong>PPO（第12回）</strong> が「早い段階からの先回り」や「壁反射への対応」でどれほど差をつけられるかを検証します。</li>
+</ul></li>
+</ul>
+</section>
+<section id="エージェントへの指示プロンプト例" class="level4" data-number="13.4.4.2">
+<h4 data-number="13.4.4.2" class="anchored" data-anchor-id="エージェントへの指示プロンプト例"><span class="header-section-number">13.4.4.2</span> エージェントへの指示（プロンプト例）</h4>
 <p>Antigravity のチャット欄に、これまでのファイルがあるフォルダを開いた状態で次のように指示します。</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -884,8 +899,8 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="生成されたプログラムのダウンロードと分析結果" class="level4" data-number="13.4.4.2">
-<h4 data-number="13.4.4.2" class="anchored" data-anchor-id="生成されたプログラムのダウンロードと分析結果"><span class="header-section-number">13.4.4.2</span> 生成されたプログラムのダウンロードと分析結果</h4>
+<section id="生成されたプログラムのダウンロードと分析結果" class="level4" data-number="13.4.4.3">
+<h4 data-number="13.4.4.3" class="anchored" data-anchor-id="生成されたプログラムのダウンロードと分析結果"><span class="header-section-number">13.4.4.3</span> 生成されたプログラムのダウンロードと分析結果</h4>
 <p>上記のプロンプトによって作成された分析プログラムは、以下からダウンロードできます。第10回〜第12回の3ファイル（<a href="ball_catch_game.py" download="ball_catch_game.py"><code>ball_catch_game.py</code></a>・<a href="ball_catch_env.py" download="ball_catch_env.py"><code>ball_catch_env.py</code></a>・<a href="ball_catch_train.py" download="ball_catch_train.py"><code>ball_catch_train.py</code></a>）と同じフォルダに保存して実行してください。</p>
 <ul>
 <li>📥 <strong><a href="ball_catch_eval.py" download="ball_catch_eval.py"><code>ball_catch_eval.py</code> をダウンロードする</a></strong></li>
@@ -1891,85 +1906,95 @@ window.Quarto = {
 <span id="cb5-468"><a href="#cb5-468" aria-label="468"></a></span>
 <span id="cb5-469"><a href="#cb5-469" aria-label="469"></a>ここでは具体例として、第10回〜第12回で作成・訓練してきた「斜めボールキャッチ」（<span class="co">[</span><span class="ot">`ball_catch_game.py`</span><span class="co">](ball_catch_game.py)</span>{download="ball_catch_game.py"}・<span class="co">[</span><span class="ot">`ball_catch_env.py`</span><span class="co">](ball_catch_env.py)</span>{download="ball_catch_env.py"}・<span class="co">[</span><span class="ot">`ball_catch_train.py`</span><span class="co">](ball_catch_train.py)</span>{download="ball_catch_train.py"}）に対して、上記の3つの観点すべてを一度に集計・可視化する分析プログラム <span class="in">`ball_catch_eval.py`</span> を vibe coding で作成する例を見てみましょう。</span>
 <span id="cb5-470"><a href="#cb5-470" aria-label="470"></a></span>
-<span id="cb5-471"><a href="#cb5-471" aria-label="471"></a><span class="fu">#### エージェントへの指示（プロンプト例）</span></span>
+<span id="cb5-471"><a href="#cb5-471" aria-label="471"></a><span class="fu">#### 比較対象として用意する「直前反応ルール」とは？</span></span>
 <span id="cb5-472"><a href="#cb5-472" aria-label="472"></a></span>
-<span id="cb5-473"><a href="#cb5-473" aria-label="473"></a>Antigravity のチャット欄に、これまでのファイルがあるフォルダを開いた状態で次のように指示します。</span>
+<span id="cb5-473"><a href="#cb5-473" aria-label="473"></a>強化学習で育てたAIの賢さを測るとき、デタラメに動くだけの「ランダム方策」に勝つだけでは物足りない場合があります。そこで今回は、人間が簡単な <span class="in">`if`</span> 文だけで書いた固定ルールとして**「直前反応ルール」**も比較対象に加えます。</span>
 <span id="cb5-474"><a href="#cb5-474" aria-label="474"></a></span>
-<span id="cb5-475"><a href="#cb5-475" aria-label="475"></a>::: {.callout-tip icon=true}</span>
-<span id="cb5-476"><a href="#cb5-476" aria-label="476"></a><span class="fu">### プロンプト入力例</span></span>
-<span id="cb5-477"><a href="#cb5-477" aria-label="477"></a>第10回〜第12回で作成した <span class="in">`ball_catch_env.py`</span> と <span class="in">`ball_catch_train.py`</span> を使って、ミニプロジェクトの最終分析・考察用の評価プログラム <span class="in">`ball_catch_eval.py`</span> を作成してください（NumPy・Matplotlib のみで実装してください）。</span>
-<span id="cb5-478"><a href="#cb5-478" aria-label="478"></a></span>
-<span id="cb5-479"><a href="#cb5-479" aria-label="479"></a>【比較する4つのプレーヤー（訓練は各 80 エピソード、誘導報酬係数 <span class="in">`0.8`</span>）】</span>
+<span id="cb5-475"><a href="#cb5-475" aria-label="475"></a><span class="ss">- </span>**直前反応ルールの仕組み**：</span>
+<span id="cb5-476"><a href="#cb5-476" aria-label="476"></a><span class="ss">  - </span>ボールがまだ画面の上側〜中盤にあるうち（正規化Y座標が $y \le 0.65$ の間）は動かずに様子見（<span class="in">`1`</span>: 静止）をする。</span>
+<span id="cb5-477"><a href="#cb5-477" aria-label="477"></a><span class="ss">  - </span>ボールが**画面の下3分の1付近（$y &gt; 0.65$）まで落ちてきてから**初めて反応し、その瞬間のボールのX座標がパッド中央より左にあれば <span class="in">`0`</span>（左移動）、右にあれば <span class="in">`2`</span>（右移動）を選ぶ。</span>
+<span id="cb5-478"><a href="#cb5-478" aria-label="478"></a><span class="ss">- </span>**比較のねらい**：</span>
+<span id="cb5-479"><a href="#cb5-479" aria-label="479"></a><span class="ss">  - </span>このルールは「ボールの速度 $(v_x, v_y)$」も「壁での跳ね返り」も一切予測せず、近くに来てから慌てて追いかける初心者プレイヤーのような動きをします。これに対し、状態から試行錯誤で学んだ **DQN（第11回）** や **PPO（第12回）** が「早い段階からの先回り」や「壁反射への対応」でどれほど差をつけられるかを検証します。</span>
 <span id="cb5-480"><a href="#cb5-480" aria-label="480"></a></span>
-<span id="cb5-481"><a href="#cb5-481" aria-label="481"></a><span class="ss">1. </span>ランダム方策（未学習ベースライン）</span>
-<span id="cb5-482"><a href="#cb5-482" aria-label="482"></a><span class="ss">2. </span>単純な固定ルール方策（ボールが画面の下3分の1 <span class="in">`y &gt; 0.65`</span> に近づいてからボールのX座標へ向かう直前反応ルール）</span>
-<span id="cb5-483"><a href="#cb5-483" aria-label="483"></a><span class="ss">3. </span>DQN（第11回の価値ベース手法：経験再生＋ターゲットネットワーク）</span>
-<span id="cb5-484"><a href="#cb5-484" aria-label="484"></a><span class="ss">4. </span>Actor-Critic / PPO（第12回の方策ベース手法）</span>
-<span id="cb5-485"><a href="#cb5-485" aria-label="485"></a></span>
-<span id="cb5-486"><a href="#cb5-486" aria-label="486"></a>【集計・可視化してほしい3つの分析データ】</span>
-<span id="cb5-487"><a href="#cb5-487" aria-label="487"></a></span>
-<span id="cb5-488"><a href="#cb5-488" aria-label="488"></a><span class="ss">- </span>**観点①（学習曲線とばらつき）**：DQN と PPO の訓練中のキャッチ数について、各エピソードの生の値（薄い線）と10エピソード移動平均（太い線）を重ねたグラフを描く。</span>
-<span id="cb5-489"><a href="#cb5-489" aria-label="489"></a><span class="ss">- </span>**観点②（定量比較）**：誘導報酬を除いた元のゲームルールで各プレーヤーを 100 エピソードずつ共通テストし、「平均キャッチ数 ± 標準偏差」「クリア率（%）」「壁反射を伴う難しいボールのキャッチ成功率（%）」を表形式で出力するとともに、誤差範囲（標準偏差）つきの棒グラフを並べて <span class="in">`ball_catch_eval_result.png`</span> に保存する。</span>
-<span id="cb5-490"><a href="#cb5-490" aria-label="490"></a><span class="ss">- </span>**観点③（行動傾向の分析）**：テスト中の各プレーヤーの行動選択比率（<span class="in">`左移動`</span> / <span class="in">`静止`</span> / <span class="in">`右移動`</span> の割合 %）を集計して表示する。</span>
-<span id="cb5-491"><a href="#cb5-491" aria-label="491"></a>:::</span>
-<span id="cb5-492"><a href="#cb5-492" aria-label="492"></a></span>
-<span id="cb5-493"><a href="#cb5-493" aria-label="493"></a><span class="fu">#### 生成されたプログラムのダウンロードと分析結果</span></span>
-<span id="cb5-494"><a href="#cb5-494" aria-label="494"></a></span>
-<span id="cb5-495"><a href="#cb5-495" aria-label="495"></a>上記のプロンプトによって作成された分析プログラムは、以下からダウンロードできます。第10回〜第12回の3ファイル（<span class="co">[</span><span class="ot">`ball_catch_game.py`</span><span class="co">](ball_catch_game.py)</span>{download="ball_catch_game.py"}・<span class="co">[</span><span class="ot">`ball_catch_env.py`</span><span class="co">](ball_catch_env.py)</span>{download="ball_catch_env.py"}・<span class="co">[</span><span class="ot">`ball_catch_train.py`</span><span class="co">](ball_catch_train.py)</span>{download="ball_catch_train.py"}）と同じフォルダに保存して実行してください。</span>
-<span id="cb5-496"><a href="#cb5-496" aria-label="496"></a></span>
-<span id="cb5-497"><a href="#cb5-497" aria-label="497"></a><span class="ss">- </span>📥 **[`ball_catch_eval.py` をダウンロードする](ball_catch_eval.py){download="ball_catch_eval.py"}**</span>
-<span id="cb5-498"><a href="#cb5-498" aria-label="498"></a></span>
-<span id="cb5-499"><a href="#cb5-499" aria-label="499"></a>ターミナルで <span class="in">`python ball_catch_eval.py`</span>（macOS は <span class="in">`python3 ball_catch_eval.py`</span>）を実行すると、約10秒で訓練と100エピソードの多角的分析が完了し、以下の結果が出力されます：</span>
-<span id="cb5-500"><a href="#cb5-500" aria-label="500"></a></span>
-<span id="cb5-501"><a href="#cb5-501" aria-label="501"></a><span class="in">```text</span></span>
-<span id="cb5-502"><a href="#cb5-502" aria-label="502"></a><span class="in">============================================================================</span></span>
-<span id="cb5-503"><a href="#cb5-503" aria-label="503"></a><span class="in">  【観点②：ベースラインとの定量比較】 (100 エピソード・元のゲームルール)</span></span>
-<span id="cb5-504"><a href="#cb5-504" aria-label="504"></a><span class="in">============================================================================</span></span>
-<span id="cb5-505"><a href="#cb5-505" aria-label="505"></a><span class="in">プレーヤー（方策）                         平均キャッチ数 (±標準偏差)       クリア率        壁反射球の成功率</span></span>
-<span id="cb5-506"><a href="#cb5-506" aria-label="506"></a><span class="in">----------------------------------------------------------------------------</span></span>
-<span id="cb5-507"><a href="#cb5-507" aria-label="507"></a><span class="in">① ランダム方策 (未学習)                 0.96 ± 1.21 / 10 個       0.0%           23.5%</span></span>
-<span id="cb5-508"><a href="#cb5-508" aria-label="508"></a><span class="in">② 直前反応ルール (y&gt;0.65)             8.76 ± 2.14 / 10 個      66.0%           80.3%</span></span>
-<span id="cb5-509"><a href="#cb5-509" aria-label="509"></a><span class="in">③ DQN (価値ベース・80回)              9.78 ± 1.09 / 10 個      95.0%           96.3%</span></span>
-<span id="cb5-510"><a href="#cb5-510" aria-label="510"></a><span class="in">④ PPO (方策ベース・80回)             10.00 ± 0.00 / 10 個     100.0%           99.8%</span></span>
-<span id="cb5-511"><a href="#cb5-511" aria-label="511"></a><span class="in">----------------------------------------------------------------------------</span></span>
-<span id="cb5-512"><a href="#cb5-512" aria-label="512"></a></span>
-<span id="cb5-513"><a href="#cb5-513" aria-label="513"></a><span class="in">  【観点③：行動選択比率の比較（左移動 / 静止 / 右移動）】</span></span>
-<span id="cb5-514"><a href="#cb5-514" aria-label="514"></a><span class="in">    ① ランダム方策 (未学習)          : 左  33.5%  |  静止  33.3%  |  右  33.2%</span></span>
-<span id="cb5-515"><a href="#cb5-515" aria-label="515"></a><span class="in">    ② 直前反応ルール (y&gt;0.65)      : 左  13.3%  |  静止  73.5%  |  右  13.3%</span></span>
-<span id="cb5-516"><a href="#cb5-516" aria-label="516"></a><span class="in">    ③ DQN (価値ベース・80回)       : 左  54.7%  |  静止   0.1%  |  右  45.2%</span></span>
-<span id="cb5-517"><a href="#cb5-517" aria-label="517"></a><span class="in">    ④ PPO (方策ベース・80回)       : 左  40.5%  |  静止  18.8%  |  右  40.6%</span></span>
-<span id="cb5-518"><a href="#cb5-518" aria-label="518"></a><span class="in">```</span></span>
-<span id="cb5-519"><a href="#cb5-519" aria-label="519"></a></span>
-<span id="cb5-520"><a href="#cb5-520" aria-label="520"></a>この数値データを見るだけでも、ただ「AIがクリアできました」と言うよりはるかに深い考察が可能になります：</span>
-<span id="cb5-521"><a href="#cb5-521" aria-label="521"></a></span>
-<span id="cb5-522"><a href="#cb5-522" aria-label="522"></a><span class="ss">- </span>**単純ルール方策との差を生んだ「先読み移動」**：② 直前反応ルールも平均 `8.76` 個と健闘していますが、横速度が速く壁で跳ね返るボールでは移動が間に合わず、壁反射球の成功率が `80.3%`（クリア率 `66.0%`、ばらつき `±2.14`）にとどまっています。一方、状態に速度 $(v_x, v_y)$ を含めて学習した ③ DQN や ④ PPO は、ボールが画面上部に出現した瞬間から壁反射後の落下地点へ先回りするため、壁反射球も **96〜99%以上** 確実に捕球できています。</span>
-<span id="cb5-523"><a href="#cb5-523" aria-label="523"></a><span class="ss">- </span>**DQN と PPO の「動き方の個性」の発見**：行動選択比率を見ると、③ DQN は `静止` がわずか **`0.1%`** しかなく、落下地点に着いたあとも左右（`54.7%` / `45.2%`）へ小刻みに揺れ続けているのに対し、④ PPO は左右対称（`40.5%` / `40.6%`）に動いて落下地点に入ると **`18.8%` の割合でピタッと静止して待つ**落ち着いた動きを獲得していることが数値から裏付けられます。</span>
-<span id="cb5-524"><a href="#cb5-524" aria-label="524"></a></span>
-<span id="cb5-525"><a href="#cb5-525" aria-label="525"></a><span class="fu">### 最終レポートと次回（第14回）成果発表の準備</span></span>
-<span id="cb5-526"><a href="#cb5-526" aria-label="526"></a></span>
-<span id="cb5-527"><a href="#cb5-527" aria-label="527"></a>自分のミニプロジェクトでも、上記のような比較テストや行動観察を行い、次回（第14回）の成果発表および最終レポートに向けて次の4項目を整理しておきましょう。</span>
-<span id="cb5-528"><a href="#cb5-528" aria-label="528"></a></span>
-<span id="cb5-529"><a href="#cb5-529" aria-label="529"></a><span class="ss">1. </span>**ゲームの企画と「状態・行動・報酬」の設計図**：どんなゲームを作り、AIに何を見せて（<span class="in">`observation_space`</span>）、どんな操作と報酬を与えたか。</span>
-<span id="cb5-530"><a href="#cb5-530" aria-label="530"></a><span class="ss">2. </span>**AI育成における試行錯誤のストーリー**：最初どんな失敗や抜け穴が見つかり、ゲームルール・状態・報酬をどう改善して解決したか。</span>
-<span id="cb5-531"><a href="#cb5-531" aria-label="531"></a><span class="ss">3. </span>**実験結果のグラフと定量比較表**：学習曲線と、ランダム方策や別案と比べた100回テストの数値比較。</span>
-<span id="cb5-532"><a href="#cb5-532" aria-label="532"></a><span class="ss">4. </span>**実演デモと獲得戦略の考察**：実際に育ったAIがプレイする画面と、そこから読み取れるAIならではの賢い動きや今後の課題。</span>
-<span id="cb5-533"><a href="#cb5-533" aria-label="533"></a></span>
-<span id="cb5-534"><a href="#cb5-534" aria-label="534"></a>::: {.callout-note icon=false}</span>
-<span id="cb5-535"><a href="#cb5-535" aria-label="535"></a><span class="fu">### 練習問題 13-03：ミニプロジェクトの分析整理と成果発表の構成メモ</span></span>
-<span id="cb5-536"><a href="#cb5-536" aria-label="536"></a>次回の成果発表と最終レポートに向けて、あなたのミニプロジェクトの分析結果を次の項目に沿って整理してみましょう。</span>
-<span id="cb5-537"><a href="#cb5-537" aria-label="537"></a></span>
-<span id="cb5-538"><a href="#cb5-538" aria-label="538"></a><span class="ss">1. </span>**定量比較の結果**：ランダム方策（および固定ルール方策や改善前のAI）と最終的な学習済みAIで、テスト時の「平均スコア（や標準偏差）」と「クリア率」はそれぞれいくらでしたか？</span>
-<span id="cb5-539"><a href="#cb5-539" aria-label="539"></a><span class="ss">2. </span>**最も効果があった工夫**：ゲームルール、状態表現、報酬設計、アルゴリズム選びの中で、AIを賢くするために一番効果があった改善ポイントは何でしたか？</span>
-<span id="cb5-540"><a href="#cb5-540" aria-label="540"></a><span class="ss">3. </span>**AIのプレイの見どころ**：次回の実演デモで見てもらいたい「AIならではの賢い立ち回り（または開発中に見つけた面白い失敗例）」はどのような場面ですか？</span>
-<span id="cb5-541"><a href="#cb5-541" aria-label="541"></a>:::</span>
-<span id="cb5-542"><a href="#cb5-542" aria-label="542"></a></span>
-<span id="cb5-543"><a href="#cb5-543" aria-label="543"></a>---</span>
-<span id="cb5-544"><a href="#cb5-544" aria-label="544"></a></span>
-<span id="cb5-545"><a href="#cb5-545" aria-label="545"></a><span class="fu">## まとめ</span></span>
-<span id="cb5-546"><a href="#cb5-546" aria-label="546"></a></span>
-<span id="cb5-547"><a href="#cb5-547" aria-label="547"></a><span class="ss">- </span>**画像ピクセルからの強化学習（`CarRacing-v3`）**: 座標などの数値が直接与えられない環境でも、画面ピクセル（$96 \times 96$ カラー画像）から道路の先読み位置やメーター表示といった本質的な視覚特徴を抽出することで、毎回ランダムに変わる未知のコースを自律走行できる。</span>
-<span id="cb5-548"><a href="#cb5-548" aria-label="548"></a><span class="ss">- </span>**離散行動（DQN）と連続行動（PPO）の違い**: 毎ステップ1つのボタンを選ぶ離散行動 DQN でも切り替え操作によって完走できるが、ハンドル角度・アクセル・ブレーキを連続値として同時に出力できる方策ベースの PPO は、減速と旋回を滑らかに両立してより速く安定した走行を実現できる。</span>
-<span id="cb5-549"><a href="#cb5-549" aria-label="549"></a><span class="ss">- </span>**訓練結果の科学的分析**: ①学習曲線とばらつきによる成長・収束過程の把握、②ランダム方策や固定ルールとの公平な定量比較（平均・標準偏差・クリア率）、③行動比率やプレイ観察に基づく獲得戦略と報酬設計の因果関係の考察という3つの視点でまとめることで、試行錯誤の成果を説得力をもって評価・発表できる。</span></code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb5-481"><a href="#cb5-481" aria-label="481"></a><span class="fu">#### エージェントへの指示（プロンプト例）</span></span>
+<span id="cb5-482"><a href="#cb5-482" aria-label="482"></a></span>
+<span id="cb5-483"><a href="#cb5-483" aria-label="483"></a>Antigravity のチャット欄に、これまでのファイルがあるフォルダを開いた状態で次のように指示します。</span>
+<span id="cb5-484"><a href="#cb5-484" aria-label="484"></a></span>
+<span id="cb5-485"><a href="#cb5-485" aria-label="485"></a>::: {.callout-tip icon=true}</span>
+<span id="cb5-486"><a href="#cb5-486" aria-label="486"></a><span class="fu">### プロンプト入力例</span></span>
+<span id="cb5-487"><a href="#cb5-487" aria-label="487"></a>第10回〜第12回で作成した <span class="in">`ball_catch_env.py`</span> と <span class="in">`ball_catch_train.py`</span> を使って、ミニプロジェクトの最終分析・考察用の評価プログラム <span class="in">`ball_catch_eval.py`</span> を作成してください（NumPy・Matplotlib のみで実装してください）。</span>
+<span id="cb5-488"><a href="#cb5-488" aria-label="488"></a></span>
+<span id="cb5-489"><a href="#cb5-489" aria-label="489"></a>【比較する4つのプレーヤー（訓練は各 80 エピソード、誘導報酬係数 <span class="in">`0.8`</span>）】</span>
+<span id="cb5-490"><a href="#cb5-490" aria-label="490"></a></span>
+<span id="cb5-491"><a href="#cb5-491" aria-label="491"></a><span class="ss">1. </span>ランダム方策（未学習ベースライン）</span>
+<span id="cb5-492"><a href="#cb5-492" aria-label="492"></a><span class="ss">2. </span>単純な固定ルール方策（ボールが画面の下3分の1 <span class="in">`y &gt; 0.65`</span> に近づいてからボールのX座標へ向かう直前反応ルール）</span>
+<span id="cb5-493"><a href="#cb5-493" aria-label="493"></a><span class="ss">3. </span>DQN（第11回の価値ベース手法：経験再生＋ターゲットネットワーク）</span>
+<span id="cb5-494"><a href="#cb5-494" aria-label="494"></a><span class="ss">4. </span>Actor-Critic / PPO（第12回の方策ベース手法）</span>
+<span id="cb5-495"><a href="#cb5-495" aria-label="495"></a></span>
+<span id="cb5-496"><a href="#cb5-496" aria-label="496"></a>【集計・可視化してほしい3つの分析データ】</span>
+<span id="cb5-497"><a href="#cb5-497" aria-label="497"></a></span>
+<span id="cb5-498"><a href="#cb5-498" aria-label="498"></a><span class="ss">- </span>**観点①（学習曲線とばらつき）**：DQN と PPO の訓練中のキャッチ数について、各エピソードの生の値（薄い線）と10エピソード移動平均（太い線）を重ねたグラフを描く。</span>
+<span id="cb5-499"><a href="#cb5-499" aria-label="499"></a><span class="ss">- </span>**観点②（定量比較）**：誘導報酬を除いた元のゲームルールで各プレーヤーを 100 エピソードずつ共通テストし、「平均キャッチ数 ± 標準偏差」「クリア率（%）」「壁反射を伴う難しいボールのキャッチ成功率（%）」を表形式で出力するとともに、誤差範囲（標準偏差）つきの棒グラフを並べて <span class="in">`ball_catch_eval_result.png`</span> に保存する。</span>
+<span id="cb5-500"><a href="#cb5-500" aria-label="500"></a><span class="ss">- </span>**観点③（行動傾向の分析）**：テスト中の各プレーヤーの行動選択比率（<span class="in">`左移動`</span> / <span class="in">`静止`</span> / <span class="in">`右移動`</span> の割合 %）を集計して表示する。</span>
+<span id="cb5-501"><a href="#cb5-501" aria-label="501"></a>:::</span>
+<span id="cb5-502"><a href="#cb5-502" aria-label="502"></a></span>
+<span id="cb5-503"><a href="#cb5-503" aria-label="503"></a><span class="fu">#### 生成されたプログラムのダウンロードと分析結果</span></span>
+<span id="cb5-504"><a href="#cb5-504" aria-label="504"></a></span>
+<span id="cb5-505"><a href="#cb5-505" aria-label="505"></a>上記のプロンプトによって作成された分析プログラムは、以下からダウンロードできます。第10回〜第12回の3ファイル（<span class="co">[</span><span class="ot">`ball_catch_game.py`</span><span class="co">](ball_catch_game.py)</span>{download="ball_catch_game.py"}・<span class="co">[</span><span class="ot">`ball_catch_env.py`</span><span class="co">](ball_catch_env.py)</span>{download="ball_catch_env.py"}・<span class="co">[</span><span class="ot">`ball_catch_train.py`</span><span class="co">](ball_catch_train.py)</span>{download="ball_catch_train.py"}）と同じフォルダに保存して実行してください。</span>
+<span id="cb5-506"><a href="#cb5-506" aria-label="506"></a></span>
+<span id="cb5-507"><a href="#cb5-507" aria-label="507"></a><span class="ss">- </span>📥 **[`ball_catch_eval.py` をダウンロードする](ball_catch_eval.py){download="ball_catch_eval.py"}**</span>
+<span id="cb5-508"><a href="#cb5-508" aria-label="508"></a></span>
+<span id="cb5-509"><a href="#cb5-509" aria-label="509"></a>ターミナルで <span class="in">`python ball_catch_eval.py`</span>（macOS は <span class="in">`python3 ball_catch_eval.py`</span>）を実行すると、約10秒で訓練と100エピソードの多角的分析が完了し、以下の結果が出力されます：</span>
+<span id="cb5-510"><a href="#cb5-510" aria-label="510"></a></span>
+<span id="cb5-511"><a href="#cb5-511" aria-label="511"></a><span class="in">```text</span></span>
+<span id="cb5-512"><a href="#cb5-512" aria-label="512"></a><span class="in">============================================================================</span></span>
+<span id="cb5-513"><a href="#cb5-513" aria-label="513"></a><span class="in">  【観点②：ベースラインとの定量比較】 (100 エピソード・元のゲームルール)</span></span>
+<span id="cb5-514"><a href="#cb5-514" aria-label="514"></a><span class="in">============================================================================</span></span>
+<span id="cb5-515"><a href="#cb5-515" aria-label="515"></a><span class="in">プレーヤー（方策）                         平均キャッチ数 (±標準偏差)       クリア率        壁反射球の成功率</span></span>
+<span id="cb5-516"><a href="#cb5-516" aria-label="516"></a><span class="in">----------------------------------------------------------------------------</span></span>
+<span id="cb5-517"><a href="#cb5-517" aria-label="517"></a><span class="in">① ランダム方策 (未学習)                 0.96 ± 1.21 / 10 個       0.0%           23.5%</span></span>
+<span id="cb5-518"><a href="#cb5-518" aria-label="518"></a><span class="in">② 直前反応ルール (y&gt;0.65)             8.76 ± 2.14 / 10 個      66.0%           80.3%</span></span>
+<span id="cb5-519"><a href="#cb5-519" aria-label="519"></a><span class="in">③ DQN (価値ベース・80回)              9.78 ± 1.09 / 10 個      95.0%           96.3%</span></span>
+<span id="cb5-520"><a href="#cb5-520" aria-label="520"></a><span class="in">④ PPO (方策ベース・80回)             10.00 ± 0.00 / 10 個     100.0%           99.8%</span></span>
+<span id="cb5-521"><a href="#cb5-521" aria-label="521"></a><span class="in">----------------------------------------------------------------------------</span></span>
+<span id="cb5-522"><a href="#cb5-522" aria-label="522"></a></span>
+<span id="cb5-523"><a href="#cb5-523" aria-label="523"></a><span class="in">  【観点③：行動選択比率の比較（左移動 / 静止 / 右移動）】</span></span>
+<span id="cb5-524"><a href="#cb5-524" aria-label="524"></a><span class="in">    ① ランダム方策 (未学習)          : 左  33.5%  |  静止  33.3%  |  右  33.2%</span></span>
+<span id="cb5-525"><a href="#cb5-525" aria-label="525"></a><span class="in">    ② 直前反応ルール (y&gt;0.65)      : 左  13.3%  |  静止  73.5%  |  右  13.3%</span></span>
+<span id="cb5-526"><a href="#cb5-526" aria-label="526"></a><span class="in">    ③ DQN (価値ベース・80回)       : 左  54.7%  |  静止   0.1%  |  右  45.2%</span></span>
+<span id="cb5-527"><a href="#cb5-527" aria-label="527"></a><span class="in">    ④ PPO (方策ベース・80回)       : 左  40.5%  |  静止  18.8%  |  右  40.6%</span></span>
+<span id="cb5-528"><a href="#cb5-528" aria-label="528"></a><span class="in">```</span></span>
+<span id="cb5-529"><a href="#cb5-529" aria-label="529"></a></span>
+<span id="cb5-530"><a href="#cb5-530" aria-label="530"></a>この数値データを見るだけでも、ただ「AIがクリアできました」と言うよりはるかに深い考察が可能になります：</span>
+<span id="cb5-531"><a href="#cb5-531" aria-label="531"></a></span>
+<span id="cb5-532"><a href="#cb5-532" aria-label="532"></a><span class="ss">- </span>**単純ルール方策との差を生んだ「先読み移動」**：② 直前反応ルールも平均 `8.76` 個と健闘していますが、横速度が速く壁で跳ね返るボールでは移動が間に合わず、壁反射球の成功率が `80.3%`（クリア率 `66.0%`、ばらつき `±2.14`）にとどまっています。一方、状態に速度 $(v_x, v_y)$ を含めて学習した ③ DQN や ④ PPO は、ボールが画面上部に出現した瞬間から壁反射後の落下地点へ先回りするため、壁反射球も **96〜99%以上** 確実に捕球できています。</span>
+<span id="cb5-533"><a href="#cb5-533" aria-label="533"></a><span class="ss">- </span>**DQN と PPO の「動き方の個性」の発見**：行動選択比率を見ると、③ DQN は `静止` がわずか **`0.1%`** しかなく、落下地点に着いたあとも左右（`54.7%` / `45.2%`）へ小刻みに揺れ続けているのに対し、④ PPO は左右対称（`40.5%` / `40.6%`）に動いて落下地点に入ると **`18.8%` の割合でピタッと静止して待つ**落ち着いた動きを獲得していることが数値から裏付けられます。</span>
+<span id="cb5-534"><a href="#cb5-534" aria-label="534"></a></span>
+<span id="cb5-535"><a href="#cb5-535" aria-label="535"></a><span class="fu">### 最終レポートと次回（第14回）成果発表の準備</span></span>
+<span id="cb5-536"><a href="#cb5-536" aria-label="536"></a></span>
+<span id="cb5-537"><a href="#cb5-537" aria-label="537"></a>自分のミニプロジェクトでも、上記のような比較テストや行動観察を行い、次回（第14回）の成果発表および最終レポートに向けて次の4項目を整理しておきましょう。</span>
+<span id="cb5-538"><a href="#cb5-538" aria-label="538"></a></span>
+<span id="cb5-539"><a href="#cb5-539" aria-label="539"></a><span class="ss">1. </span>**ゲームの企画と「状態・行動・報酬」の設計図**：どんなゲームを作り、AIに何を見せて（<span class="in">`observation_space`</span>）、どんな操作と報酬を与えたか。</span>
+<span id="cb5-540"><a href="#cb5-540" aria-label="540"></a><span class="ss">2. </span>**AI育成における試行錯誤のストーリー**：最初どんな失敗や抜け穴が見つかり、ゲームルール・状態・報酬をどう改善して解決したか。</span>
+<span id="cb5-541"><a href="#cb5-541" aria-label="541"></a><span class="ss">3. </span>**実験結果のグラフと定量比較表**：学習曲線と、ランダム方策や別案と比べた100回テストの数値比較。</span>
+<span id="cb5-542"><a href="#cb5-542" aria-label="542"></a><span class="ss">4. </span>**実演デモと獲得戦略の考察**：実際に育ったAIがプレイする画面と、そこから読み取れるAIならではの賢い動きや今後の課題。</span>
+<span id="cb5-543"><a href="#cb5-543" aria-label="543"></a></span>
+<span id="cb5-544"><a href="#cb5-544" aria-label="544"></a>::: {.callout-note icon=false}</span>
+<span id="cb5-545"><a href="#cb5-545" aria-label="545"></a><span class="fu">### 練習問題 13-03：ミニプロジェクトの分析整理と成果発表の構成メモ</span></span>
+<span id="cb5-546"><a href="#cb5-546" aria-label="546"></a>次回の成果発表と最終レポートに向けて、あなたのミニプロジェクトの分析結果を次の項目に沿って整理してみましょう。</span>
+<span id="cb5-547"><a href="#cb5-547" aria-label="547"></a></span>
+<span id="cb5-548"><a href="#cb5-548" aria-label="548"></a><span class="ss">1. </span>**定量比較の結果**：ランダム方策（および固定ルール方策や改善前のAI）と最終的な学習済みAIで、テスト時の「平均スコア（や標準偏差）」と「クリア率」はそれぞれいくらでしたか？</span>
+<span id="cb5-549"><a href="#cb5-549" aria-label="549"></a><span class="ss">2. </span>**最も効果があった工夫**：ゲームルール、状態表現、報酬設計、アルゴリズム選びの中で、AIを賢くするために一番効果があった改善ポイントは何でしたか？</span>
+<span id="cb5-550"><a href="#cb5-550" aria-label="550"></a><span class="ss">3. </span>**AIのプレイの見どころ**：次回の実演デモで見てもらいたい「AIならではの賢い立ち回り（または開発中に見つけた面白い失敗例）」はどのような場面ですか？</span>
+<span id="cb5-551"><a href="#cb5-551" aria-label="551"></a>:::</span>
+<span id="cb5-552"><a href="#cb5-552" aria-label="552"></a></span>
+<span id="cb5-553"><a href="#cb5-553" aria-label="553"></a>---</span>
+<span id="cb5-554"><a href="#cb5-554" aria-label="554"></a></span>
+<span id="cb5-555"><a href="#cb5-555" aria-label="555"></a><span class="fu">## まとめ</span></span>
+<span id="cb5-556"><a href="#cb5-556" aria-label="556"></a></span>
+<span id="cb5-557"><a href="#cb5-557" aria-label="557"></a><span class="ss">- </span>**画像ピクセルからの強化学習（`CarRacing-v3`）**: 座標などの数値が直接与えられない環境でも、画面ピクセル（$96 \times 96$ カラー画像）から道路の先読み位置やメーター表示といった本質的な視覚特徴を抽出することで、毎回ランダムに変わる未知のコースを自律走行できる。</span>
+<span id="cb5-558"><a href="#cb5-558" aria-label="558"></a><span class="ss">- </span>**離散行動（DQN）と連続行動（PPO）の違い**: 毎ステップ1つのボタンを選ぶ離散行動 DQN でも切り替え操作によって完走できるが、ハンドル角度・アクセル・ブレーキを連続値として同時に出力できる方策ベースの PPO は、減速と旋回を滑らかに両立してより速く安定した走行を実現できる。</span>
+<span id="cb5-559"><a href="#cb5-559" aria-label="559"></a><span class="ss">- </span>**訓練結果の科学的分析**: ①学習曲線とばらつきによる成長・収束過程の把握、②ランダム方策や固定ルールとの公平な定量比較（平均・標準偏差・クリア率）、③行動比率やプレイ観察に基づく獲得戦略と報酬設計の因果関係の考察という3つの視点でまとめることで、試行錯誤の成果を説得力をもって評価・発表できる。</span></code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 
