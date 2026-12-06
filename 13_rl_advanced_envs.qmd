@@ -2,102 +2,548 @@
 
 ## 本章のねらい
 
-前半では、Gymnasium に収録されているより本格的でゲーム性の高い物理シミュレーション環境である **`"LunarLander-v3"`（月面着陸ゲーム）** や **`"CarRacing-v3"`（トップビューのカーレース）** を取り上げます。これらの環境がどのように「状態・行動・報酬」を設計しているかを学び、DQN や PPO（方策勾配法）を使って高度な制御AIを育てる実験を行います。
+前章では、`LunarLander-v3`（月面着陸船の制御）を題材として、8次元の物理状態（座標・速度・角度など）から行動確率を直接学習する Actor-Critic（PPO）を学びました。
 
-後半の**ミニプロジェクト(4)**では、これまでに育てた自作ゲームAIの訓練結果を客観的・科学的に評価するための**「分析・考察の手法」**を学び、次回（第14回）の成果発表に向けた準備を仕上げます。
+本章の前半では、これまでの環境からさらに一段ステップアップし、Gymnasium の本格的なレーシング環境である **`"CarRacing-v3"`（トップビューのカーレース）** に挑戦します。この環境では、車の座標やコースの形といった数値データは与えられず、**上空から見た $96 \times 96$ ピクセルのカラー画像そのもの**が「状態」として渡されます。さらに、ハンドル・アクセル・ブレーキを小数のまま同時に操作する**「連続値の行動空間」**も備えています。実験プログラムをダウンロードして実行し、画像ピクセルからの特徴抽出と、**離散行動 DQN（5択ボタン操作）** および **連続行動 PPO（滑らかな同時制御）** による走行の違いを体験します。
+
+後半の**ミニプロジェクト(4)**では、これまでに育てた自作ゲームAIの訓練結果を客観的・科学的に評価するための**「分析・考察の手法」**を学び、最終レポートと次回（第14回）の成果発表に向けた準備を仕上げます。
 
 ---
 
-## 高度な物理制御環境への挑戦：Lunar Lander と Car Racing
+## 画像ピクセルと連続行動を扱う環境：Car Racing
 
-Gymnasium には、2次元の物理エンジン（Box2D）を使った本格的なゲーム・制御環境が用意されています（`pip install "gymnasium[box2d]"` で導入できます）。
+### 数値の状態から「画面ピクセル（視覚）」の状態へ
 
-### 1. `LunarLander-v3`（月面着陸船の制御）
+第10回〜第12回で扱った `CartPole-v1`（4個の数値）や `LunarLander-v3`（8個の数値）、および自作ゲームの多くでは、プログラムの内部から「自分の座標 $(x, y)$」や「目標との距離・速度 $(v_x, v_y)$」をきれいに取り出してAIに渡していました。
 
-宇宙船のメインエンジンと左右の姿勢制御エンジンを噴射し、月面の旗が立った着陸パッドの上に、船体を傾けず静かに着陸させるゲームです。
+しかし、現実世界の自動運転車やロボット、あるいは人間と同じテレビ画面だけを見て遊ぶゲームAI（第11回で紹介した DeepMind の Atari ゲームAIなど）では、誰も「次のカーブまでの正確な座標」を数値で教えてはくれません。**カメラが映し出す「画像のピクセル（画素の色の並び）」だけを手掛かりに、いま自分がどこにいて、これからどう動くべきかを判断**する必要があります。
 
-- **状態（8次元の連続値）**:
-  - 着陸船の座標 $(x, y)$、速度 $(v_x, v_y)$、船体の角度 $\theta$、角速度 $\omega$、および左右の脚が地面に接しているか（`0` または `1`）の計8個。
-- **行動（4択の離散値、または連続値）**:
-  - `0`: 何もしない、`1`: 左エンジン噴射、`2`: メイン（下）エンジン噴射、`3`: 右エンジン噴射。
-- **お手本となる巧みな報酬設計**:
-  - 着陸パッドに近づくほどプラス、離れるとマイナス。
-  - 速度が速すぎたり船体が傾いたりするとマイナス、左右の脚が接地するとそれぞれ $+10$。
-  - 燃料節約のため、メインエンジンを噴射するたびに $-0.3$、左右エンジンで $-0.03$ の微小コスト。
-  - 最終的に無事着陸して静止すれば **$+100$**、墜落すると **$-100$**（合計報酬が $+200$ 以上になればクリア水準）。
+Gymnasium の **`"CarRacing-v3"`** は、こうした**「画面ピクセルからの制御学習」**と**「連続値のアクション制御」**を学ぶための最も代表的なベンチマーク環境です。
 
-### 2. `CarRacing-v3`（トップビューのカーレース）
+### トップビュー・カーレース `CarRacing-v3` の仕組み
 
-毎回ランダムに生成されるサーキットコースを、コースアウトせずにできるだけ速く1周走り切るレーシングゲームです。
+`CarRacing-v3` は、**エピソードごとに毎回ランダムな形で自動生成されるサーキットコース**を、コースアウトせずにできるだけ速く1周走り切るレーシングゲームです。毎回コースの形が変わるため、「何秒後に右へ曲がる」といった丸暗記は一切通用せず、目の前の映像を見て臨機応変に運転する**真の汎化能力**が試されます。
 
-- **状態（画像ピクセル）**:
-  - 上空から見たコースと車を描いた **$96 \times 96$ ピクセルのカラー画像（RGB）** そのものが状態として与えられます。
-- **行動**:
-  - ハンドル操作（左〜右）、アクセル、ブレーキ（連続値モードと5択の離散モードの両方に対応）。
-- **報酬**:
-  - コース上の新しいタイルを通過するごとにプラス報酬が与えられ、時間をかけるほど1フレームごとに $-0.1$ されるため、コースからはみ出さずに最速で走る戦略が求められます。
+```{=html}
+<svg viewBox="0 0 740 386" width="100%" height="386" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【CarRacing-v3 の環境設計】96×96 カラー画像の状態・2種類の行動モード・報酬設計</text>
+
+  <!-- Left: Visual Scene of 96x96 CarRacing Screen -->
+  <rect x="22" y="54" width="252" height="276" rx="8" fill="#66cc66" stroke="#334155" stroke-width="2"/>
+
+  <!-- Grass Checker Patches -->
+  <rect x="34" y="68" width="28" height="28" fill="#66e666" opacity="0.75"/>
+  <rect x="214" y="78" width="32" height="32" fill="#66e666" opacity="0.75"/>
+  <rect x="42" y="186" width="30" height="30" fill="#66e666" opacity="0.75"/>
+  <rect x="206" y="200" width="34" height="34" fill="#66e666" opacity="0.75"/>
+  <rect x="64" y="122" width="26" height="26" fill="#66e666" opacity="0.75"/>
+
+  <!-- Curving Gray Road (curving right toward top) -->
+  <path d="M 114,294 L 114,192 Q 114,114 192,72 L 254,56 L 274,56 L 274,108 L 222,122 Q 178,144 178,198 L 178,294 Z" fill="#686868"/>
+  <!-- Road Center Dashed Guide -->
+  <path d="M 146,284 L 146,194 Q 146,132 218,94" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5,5"/>
+
+  <!-- Red & White Curbs on Inner/Outer Sharp Turn -->
+  <path d="M 114,182 Q 114,146 134,116" fill="none" stroke="#ef4444" stroke-width="6"/>
+  <path d="M 114,182 Q 114,146 134,116" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="7,7"/>
+  <path d="M 178,192 Q 178,156 208,130" fill="none" stroke="#ef4444" stroke-width="5"/>
+  <path d="M 178,192 Q 178,156 208,130" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="6,6"/>
+
+  <!-- Red Race Car (Fixed at lower-center facing UP) -->
+  <g transform="translate(146, 244)">
+    <!-- 4 Black Wheels -->
+    <rect x="-10" y="-11" width="4" height="7" rx="1" fill="#111827"/>
+    <rect x="6" y="-11" width="4" height="7" rx="1" fill="#111827"/>
+    <rect x="-10" y="5" width="4" height="7" rx="1" fill="#111827"/>
+    <rect x="6" y="5" width="4" height="7" rx="1" fill="#111827"/>
+    <!-- Red Hull -->
+    <rect x="-7" y="-14" width="14" height="28" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
+    <rect x="-5" y="-6" width="10" height="7" rx="1.5" fill="#fca5a5" opacity="0.7"/>
+  </g>
+
+  <!-- Labels inside Track View -->
+  <rect x="30" y="62" width="122" height="20" rx="4" fill="#0f172a" opacity="0.78"/>
+  <text x="91" y="76" text-anchor="middle" font-size="9" font-weight="bold" fill="#f8fafc">96 × 96 ピクセル画像</text>
+  <text x="68" y="242" text-anchor="middle" font-size="9" font-weight="bold" fill="#14532d">芝生（滑りやすい）</text>
+  <text x="224" y="168" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#991b1b">赤白縁石（急カーブ）</text>
+
+  <!-- Bottom Black Indicator Bar (12 rows at bottom) -->
+  <rect x="22" y="294" width="252" height="36" rx="0" fill="#090d16"/>
+  <text x="44" y="317" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">0847</text>
+  <!-- Speed (white), 4 ABS (blue), Steer (green), Gyro (red) -->
+  <rect x="74" y="301" width="6" height="21" fill="#ffffff"/>
+  <rect x="86" y="304" width="5" height="18" fill="#3b82f6"/>
+  <rect x="93" y="304" width="5" height="18" fill="#3b82f6"/>
+  <rect x="100" y="303" width="5" height="19" fill="#6366f1"/>
+  <rect x="107" y="303" width="5" height="19" fill="#6366f1"/>
+  <rect x="148" y="308" width="24" height="7" fill="#22c55e"/>
+  <rect x="204" y="308" width="14" height="7" fill="#ef4444"/>
+  <text x="166" y="326" text-anchor="middle" font-size="7.8" fill="#cbd5e1">速度・ABS・舵角・回転メーター</text>
+
+  <!-- Right Column Box 1: State & Action (x=290..720) -->
+  <rect x="290" y="44" width="430" height="132" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="304" y="64" font-size="11" font-weight="bold" fill="#1e3a8a">■ 状態（27,648個の画素値）と 2種類の行動モード</text>
+  <text x="304" y="83" font-size="9.2" fill="#334155">・<tspan font-weight="bold">状態 s</tspan>：上空カメラの <tspan font-weight="bold" fill="#1d4ed8">96×96 カラー画像（RGB 各 0〜255 ＝ 計 27,648 個）</tspan></text>
+  <text x="316" y="98" font-size="8.6" fill="#475569">※ カメラは車の向きに回転追従し、下部黒帯に速度・舵角・回転メーターを表示</text>
+  <line x1="304" y1="107" x2="706" y2="107" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="304" y="124" font-size="9.0" fill="#334155">・<tspan font-weight="bold" fill="#c2410c">離散モード Discrete(5)</tspan>：0:なし / 1:右 / 2:左 / 3:アクセル / 4:ブレーキ（1つ選択）</text>
+  <text x="304" y="142" font-size="9.0" fill="#334155">・<tspan font-weight="bold" fill="#1d4ed8">連続モード Box(3)</tspan>：<tspan font-weight="bold">[ハンドル(-1〜+1), アクセル(0〜1), ブレーキ(0〜1)]</tspan> 同時操作</text>
+  <text x="304" y="162" font-size="8.6" fill="#64748b">→ DQN は離散5択のみ対応。方策ベースの PPO なら連続3軸の同時制御も直接扱える！</text>
+
+  <!-- Right Column Box 2: Reward Design (x=290..720) -->
+  <rect x="290" y="186" width="430" height="156" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="304" y="206" font-size="11" font-weight="bold" fill="#15803d">■ 報酬設計（速さと正確さの両立）と 終了条件</text>
+  <text x="304" y="226" font-size="9.2" fill="#14532d">① <tspan font-weight="bold">前進のプラス報酬</tspan>：未通過タイル（全 N 枚）を踏むごとに <tspan font-weight="bold" fill="#15803d">+1000 / N 点</tspan></text>
+  <text x="318" y="241" font-size="8.7" fill="#166534">（コースを 1 周すべて走破すると、タイル報酬の合計は +1000 点）</text>
+  <text x="304" y="260" font-size="9.2" fill="#14532d">② <tspan font-weight="bold">時間コスト</tspan>：1 フレーム（1/50 秒）ごとに <tspan font-weight="bold" fill="#b91c1c">-0.1 点</tspan></text>
+  <text x="318" y="275" font-size="8.7" fill="#166534">（例：700 フレームで 1 周完走なら 1000 - 70 = +930 点）</text>
+  <text x="304" y="294" font-size="9.2" fill="#14532d">③ <tspan font-weight="bold">コース外離脱</tspan>：場外へ大きく飛び出すと <tspan font-weight="bold" fill="#dc2626">-100 点</tspan> で即終了（上限 1,000 フレーム）</text>
+  <line x1="304" y1="305" x2="706" y2="305" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="304" y="321" font-size="8.6" fill="#166534">※ 芝生に出ると摩擦が落ちてスリップし、新タイルも踏めず</text>
+  <text x="316" y="335" font-size="8.6" fill="#166534">毎フレーム -0.1 点が削られ続けるため、コース維持と減速が不可欠！</text>
+
+  <text x="370" y="367" text-anchor="middle" font-size="9.2" fill="#475569">座標のヒントがなくても、画面の色とメーターバーから「加速・カーブ手前の減速・滑らかな舵角」を学習します。</text>
+</svg>
+```
+
+環境の各要素には、自動運転にも通じる興味深い特徴があります。
+
+- **状態（$96 \times 96 \times 3 = 27,648$ 個の画素値）**:
+  - 上空から見下ろしたカラー画像（縦96 × 横96ピクセル、RGB各 `0`〜`255`）そのものが渡されます。カメラは車の向きに合わせて回転・追従するため、**赤い自車は常に画面の中央やや下寄りに位置し、常に画面の上方向へ向かって進みます**。
+  - **なぜ画面下部に黒いメーターバーがあるのか？**：静止画1枚だけを見せられても、車が止まっているのか猛スピードで走っているのか、またスピンしかけているのかは判別しにくいという問題があります。そこで `CarRacing-v3` では、画面下部12ピクセルの黒帯に**車速（白）・4輪の回転（青）・ハンドル角（緑）・回転角速度（赤）のインジケータ**を描き込み、人間やAIが画面を見るだけで速度計も読み取れるように工夫されています。
+- **行動（離散5択モード と 連続3軸モード）**:
+  - `continuous=False` を指定すると **`Discrete(5)`**（`0`: 何もしない、`1`: 右ハンドル、`2`: 左ハンドル、`3`: アクセル、`4`: ブレーキ）になり、毎ステップどれか1つのボタンだけを選べます（DQN で学習可能）。
+  - `continuous=True`（標準）を指定すると **`Box(3)`** となり、`[ハンドル角度 (-1.0〜+1.0), アクセル開度 (0.0〜1.0), ブレーキ強さ (0.0〜1.0)]` という**3つの連続値を同時に出力**して繊細に運転できます（第12回で学んだ方策ベースの PPO ならではの強みです）。
+- **報酬と物理特性**:
+  - 新しい道路タイルを踏むたびに $+1000 / N$ 点（1周完走で計 $+1000$ 点）、1フレーム経過するごとに $-0.1$ 点が引かれます。
+  - 後輪駆動のパワフルな車として設計されており、スピードを出しすぎたまま赤白縁石のある急カーブに突っ込むと、タイヤの摩擦限界を超えて外側の芝生へ滑り出します（アンダーステア／スピン）。そのため、**「直線ではしっかり加速し、急カーブが近づいたら早めに減速して滑らかに曲がる」**という本格的な運転技術が求められます。
 
 ::: {.callout-note icon=false}
-### 練習問題 13-01：Lunar Lander の報酬設計から学ぶ工夫
-`LunarLander-v3` では、「無事着陸したら $+100$、墜落したら $-100$」という最終報酬だけでなく、途中のステップでも「パッドに近づいたらプラス・傾いたらマイナス・エンジンを吹かしたらわずかにマイナス」という細かい報酬が設定されています。
-
-1. もし途中の報酬が一切なく「着陸成功の $+100$ と墜落の $-100$ だけ」だった場合、学習初期のAIにはどのような困難が起きると考えられますか？
-2. エンジンを噴射するたびにわずかなマイナス報酬（$-0.3$）を与えているのは、AIにどのような動きを身につけさせるためでしょうか？
+### 練習問題 13-01：`CarRacing-v3` の状態・行動・報酬の特徴
+1. 第11回・第12回で扱った `CartPole-v1`（4個）や `LunarLander-v3`（8個）と比べて、`CarRacing-v3` がAIに渡す「状態（`observation`）」にはどのような違いがありますか？また、画面下部の黒い帯に速度や回転のメーターが描かれているのはなぜでしょうか？
+2. `CarRacing-v3` で1フレームごとに $-0.1$ のマイナス報酬が設定されているのは、AIにどのような走りを身につけさせるためですか？また、もしAIが「とにかく早くタイルを踏もうとしてアクセルだけを踏みっぱなしにする」と、急カーブで何が起きて報酬はどうなると考えられますか？
 :::
 
 ---
 
-## vibe coding：Lunar Lander（または Car Racing）の AI を育てる
+### 画像ピクセルからどうやって運転を学ぶのか？（特徴抽出と連続制御）
 
-**vibe coding** によって、`LunarLander-v3`（または `CarRacing-v3`）においてランダム方策の動き（墜落やコースアウト）を確認したあと、DQN や PPO を使って着陸・走行AIを訓練し、訓練前後の動きをアニメーションで比較するプログラムを作成しましょう。
+$96 \times 96 \times 3 = 27,648$ 個ものピクセル数値を、これまでのような全結合ニューラルネットワークへそのまま1列に並べて入力すると、入り口の重みだけで100万個以上に膨れ上がり、車が1ピクセル横にずれただけでも別の状態に見えてしまうため、学習に膨大な計算時間（GPUで数十万〜数百万ステップ）がかかります。
+
+そこで画像を入力とする強化学習では、まず**「生画像から運転判断に必要な視覚的特徴を取り出す（特徴抽出）」**というステップを挟みます。
+
+```{=html}
+<svg viewBox="0 0 740 285" width="100%" height="285" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="cr-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="cr-arrow-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c" />
+    </marker>
+    <marker id="cr-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" />
+    </marker>
+  </defs>
+
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【画像ピクセルからの強化学習】生画像（27,648値）から「特徴抽出」を経て行動を決める流れ</text>
+
+  <!-- Step 1: 96x96 Image with Scanlines -->
+  <rect x="20" y="48" width="176" height="196" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <text x="108" y="68" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e293b">① 生の画面（96×96×3）</text>
+  <!-- Mini Screen -->
+  <rect x="44" y="76" width="128" height="128" fill="#66cc66" stroke="#334155" stroke-width="1.2"/>
+  <path d="M 88,188 L 88,144 Q 88,104 138,84 L 172,78 L 172,106 L 146,112 Q 120,124 120,150 L 120,188 Z" fill="#686868"/>
+  <!-- Scanlines: Far (orange), Mid (yellow), Near (cyan) -->
+  <line x1="50" y1="98" x2="166" y2="98" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="3,2"/>
+  <circle cx="144" cy="98" r="4" fill="#f97316" stroke="#ffffff" stroke-width="1"/>
+  <line x1="50" y1="124" x2="166" y2="124" stroke="#facc15" stroke-width="1.8" stroke-dasharray="3,2"/>
+  <circle cx="118" cy="124" r="4" fill="#eab308" stroke="#ffffff" stroke-width="1"/>
+  <line x1="50" y1="154" x2="166" y2="154" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3,2"/>
+  <circle cx="104" cy="154" r="4" fill="#0284c7" stroke="#ffffff" stroke-width="1"/>
+  <!-- Mini Car -->
+  <rect x="100" y="164" width="8" height="15" rx="1.5" fill="#dc2626"/>
+  <!-- Mini Bottom Bar -->
+  <rect x="44" y="188" width="128" height="16" fill="#090d16"/>
+  <rect x="64" y="191" width="4" height="11" fill="#ffffff"/>
+  <rect x="108" y="194" width="14" height="4" fill="#22c55e"/>
+  <text x="108" y="220" text-anchor="middle" font-size="8.8" fill="#475569">橙・黄：前方カーブの先読み</text>
+  <text x="108" y="234" text-anchor="middle" font-size="8.8" fill="#475569">水色：足元 ／ 黒帯：速度・回転</text>
+
+  <line x1="196" y1="146" x2="226" y2="146" stroke="#2563eb" stroke-width="2.3" marker-end="url(#cr-arrow-blue)"/>
+
+  <!-- Step 2: Visual Feature Extraction -->
+  <rect x="232" y="54" width="206" height="184" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="335" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">② 視覚特徴の抽出（圧縮）</text>
+  <rect x="246" y="84" width="178" height="46" rx="5" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="335" y="101" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1e3a8a">大規模学習：CNN（畳み込み層）</text>
+  <text x="335" y="117" text-anchor="middle" font-size="8.7" fill="#334155">画像フィルターで道路輪郭を自動抽出</text>
+  <rect x="246" y="138" width="178" height="88" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="335" y="155" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1d4ed8">本実験：視覚走査センサー（12特徴）</text>
+  <text x="256" y="172" font-size="8.8" fill="#334155">・足元〜遠方の道路中心の横ズレ</text>
+  <text x="256" y="187" font-size="8.8" fill="#334155">・前方の赤白縁石（急カーブ警報）</text>
+  <text x="256" y="202" font-size="8.8" fill="#334155">・下部バーの車速・舵角・回転量</text>
+  <text x="335" y="218" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#15803d">27,648 ピクセル → 12 個の本質情報へ！</text>
+
+  <!-- Two Output Branches to DQN vs Continuous PPO -->
+  <path d="M 438,115 L 474,95" fill="none" stroke="#ea580c" stroke-width="2.2" marker-end="url(#cr-arrow-orange)"/>
+  <path d="M 438,178 L 474,196" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#cr-arrow-green)"/>
+
+  <!-- Branch A: Discrete DQN -->
+  <rect x="480" y="48" width="240" height="88" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+  <text x="600" y="68" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412">離散行動 DQN（Discrete(5)）</text>
+  <text x="600" y="86" text-anchor="middle" font-size="9" fill="#7c2d12">5択のQ値を予測し、毎回1つだけ押す</text>
+  <text x="600" y="103" text-anchor="middle" font-size="8.8" fill="#9a3412">「アクセル」と「右・左」を小刻みに連打</text>
+  <text x="600" y="120" text-anchor="middle" font-size="8.6" fill="#c2410c">△ 曲がる間はアクセルが離れ、角度も一定幅</text>
+
+  <!-- Branch B: Continuous PPO -->
+  <rect x="480" y="148" width="240" height="96" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="600" y="168" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#15803d">連続行動 PPO（Box(3) 同時制御）</text>
+  <text x="600" y="186" text-anchor="middle" font-size="9" fill="#14532d">連続値の平均 μ を直接出力して同時操作</text>
+  <rect x="488" y="195" width="224" height="38" rx="4" fill="#dcfce7" stroke="#4ade80" stroke-width="1"/>
+  <text x="600" y="211" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#15803d">例：[ハンドル +0.38, アクセル 0.72, ブレーキ 0.0]</text>
+  <text x="600" y="226" text-anchor="middle" font-size="8.4" fill="#166534">✔ 加速しつつ滑らかに曲がり、急カーブ手前で減速！</text>
+
+  <text x="370" y="269" text-anchor="middle" font-size="9.3" fill="#475569">人間が画面を見るときと同じように「足元の位置」だけでなく「少し先の道路の曲がり具合（先読み）」を捉えることが高速走行の鍵になります。</text>
+</svg>
+```
+
+1. **大規模な深層強化学習のアプローチ（CNN：畳み込みニューラルネットワーク）**:
+   - GPU を使って何十万ステップも訓練できる環境では、ネットワークの入り口に第5回で触れた**畳み込みニューラルネットワーク（CNN）**を配置し、小さな画像フィルターを走査させて「道路の境界線」や「カーブの向き」をゼロから自動抽出させます（さらに動きの速さを捉えるため、直近4フレームの画像を重ねて入力する**フレームスタック**がよく併用されます）。
+2. **ノートPCで十数秒で学ぶアプローチ（画像走査センサーによる特徴抽出）**:
+   - 人間がレースゲームを遊ぶとき、実際には画面全体の色を丸暗記しているのではなく、**「車のすぐ目の前の道路位置」「画面上部（少し先）で道路が左右どちらへ曲がっているか」「赤白縁石（急カーブ）が見えているか」「下部メーターの速度・回転」**に注目しています。
+   - 続く実験プログラムでは、$96 \times 96 \times 3$ のRGB画像ピクセルの色だけを走査してこれら **12個の視覚特徴** を取り出し、第11回の **離散行動 DQN** と第12回の **連続行動 Actor-Critic（PPO）** に入力することで、一般的なノートPCでも約20秒で本格的なサーキット走行AIを育てて比較します。
+
+---
+
+## Car Racing 環境における離散行動 DQN と連続行動 PPO の比較実験
+
+### 実験プログラム `carracing_ppo.py` のダウンロードと実行手順
+
+::: {.callout-important icon=true}
+### 実験プログラムをダウンロードして実行しよう（追加インストール不要・Quota 温存）
+後半のミニプロジェクト（訓練結果の分析・考察と発表準備）で Antigravity を活用するため、前半の Car Racing 実験ではあらかじめ用意された実験プログラムをダウンロードして実行します。
+
+公式の `"CarRacing-v3"` は `Box2D`（要 C++ ビルド環境）を必要とし、さらに毎フレーム高解像度描画を行うためノートPCのCPUだけでは学習に長い時間がかかります。そこで本プログラムは、**追加インストール不要（NumPy・Pygame・Matplotlib のみ）で約20秒で学習・比較が完了するよう、`CarRacing-v3` と同一仕様（毎回ランダム生成される周回コース・$96 \times 96$ カラー画像の状態・離散5行動／連続3行動・タイル報酬と時間コスト）の高速ピクセル環境**を内蔵しています。
+:::
+
+1. **プログラムのダウンロード**:
+   以下のリンクをクリック（または右クリックして「リンク先を別名で保存」）し、作業フォルダに `carracing_ppo.py` を保存してください。
+   - 📥 **[`carracing_ppo.py` をダウンロードする](carracing_ppo.py){download="carracing_ppo.py"}**
+
+2. **プログラムが行う処理**:
+   `carracing_ppo.py` は、毎回ランダムなコースが生成される $96 \times 96$ ピクセル環境に対して、次の**3つの手法**をそれぞれ **200 エピソード** 実行して比較します（シミュレータ内部の座標は一切使わず、すべて $96 \times 96$ 画像ピクセルの色だけを読み取って行動します）：
+   - **① ランダム方策（学習なし）**：5択の操作を毎回デタラメに選ぶ。
+   - **② 離散行動 DQN（`Discrete(5)`）**：「`0`: 何もしない、`1`: 右、`2`: 左、`3`: アクセル、`4`: ブレーキ」の5択から毎ステップ1つだけを選んで操作する（経験再生＋ターゲットネットワークを使用）。
+   - **③ 連続行動 Actor-Critic / PPO（`Box(3)`）**：ハンドル角度（$-1.0 \sim +1.0$）と加減速（アクセル $0.0 \sim 1.0$ ／ ブレーキ $0.0 \sim 1.0$）を**連続値として同時に出力**し、Critic の1歩ごとの採点と PPO のクリッピングを使って学習する。
+   - **未知コースでのテスト評価と Pygame 視覚実演**：学習完了後、訓練中には一度も走っていない**未知のランダムサーキット50本**でテスト評価（平均総報酬・平均コース走破率・1周完走率）を行い、学習曲線グラフ `carracing_ppo_result.png` を保存・表示します。さらに Pygame ウィンドウを開き、右側のパネルに**「AIが実際に見ている $96 \times 96$ 画像（先読み走査線つき）」**と**「ハンドル・アクセル・ブレーキのリアルタイム連続ゲージ」**を表示しながらサーキット走行を実演します。
+
+3. **ターミナルからの実行方法**:
+   ファイルが保存されているフォルダでターミナル（コマンドプロンプト / PowerShell）を開き、以下のコマンドを実行します：
+   - **Windows の場合**:
+     ```bash
+     python carracing_ppo.py
+     ```
+   - **macOS の場合**:
+     ```bash
+     python3 carracing_ppo.py
+     ```
+
+### 実行結果と考察
+
+`carracing_ppo.py` を実行すると、20〜25秒ほどで3手法の訓練と未知コース50本でのテスト評価が完了し、ターミナルに以下のような結果が表示されます：
+
+```text
+==========================================================================
+  学習完了後のテスト評価（未知のランダムサーキット 50 コース）
+==========================================================================
+手法                                      平均総報酬         平均コース走破率       1周完走率
+--------------------------------------------------------------------------
+① ランダム方策 (学習なし)                   -34.2 点            7.0%        0.0%
+② 離散行動 DQN (5択ボタン操作)            +723.5 点           82.9%       44.0%
+③ 連続行動 Actor-Critic (PPO)        +847.2 点           94.1%       80.0%
+--------------------------------------------------------------------------
+```
+
+また、エピソード数に伴う平均総報酬（直近20エピソード平均）の推移は以下のようになります：
+
+```{=html}
+<svg viewBox="0 0 740 390" width="100%" height="390" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <text x="370" y="26" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">CarRacing ピクセル環境における学習比較：ランダム vs 離散行動 DQN vs 連続行動 PPO</text>
+
+  <!-- Plot Area Background (x: 75..715 for ep 0..200, y: 45 (+900) .. 320 (-100), y=292.5 is 0) -->
+  <rect x="75" y="45" width="640" height="275" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- Horizontal Grid Lines -->
+  <line x1="75" y1="72.5" x2="715" y2="72.5" stroke="#047857" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <line x1="75" y1="127.5" x2="715" y2="127.5" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="75" y1="182.5" x2="715" y2="182.5" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="75" y1="237.5" x2="715" y2="237.5" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="75" y1="292.5" x2="715" y2="292.5" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="2,3"/>
+
+  <!-- Vertical Grid Lines (40: 203, 80: 331, 120: 459, 160: 587) -->
+  <line x1="203" y1="45" x2="203" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="331" y1="45" x2="331" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="459" y1="45" x2="459" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="587" y1="45" x2="587" y2="320" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- Y Axis Labels -->
+  <text x="67" y="50" text-anchor="end" font-size="10.5" fill="#475569">+900</text>
+  <text x="67" y="76.5" text-anchor="end" font-size="10.5" font-weight="bold" fill="#047857">+800</text>
+  <text x="67" y="131.5" text-anchor="end" font-size="10.5" fill="#475569">+600</text>
+  <text x="67" y="186.5" text-anchor="end" font-size="10.5" fill="#475569">+400</text>
+  <text x="67" y="241.5" text-anchor="end" font-size="10.5" fill="#475569">+200</text>
+  <text x="67" y="296.5" text-anchor="end" font-size="10.5" fill="#475569">0</text>
+  <text x="67" y="323" text-anchor="end" font-size="10.5" fill="#475569">-100</text>
+  <text x="22" y="182" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155" transform="rotate(-90 22,182)">直近 20 エピソードの平均総報酬（点）</text>
+
+  <!-- X Axis Labels -->
+  <text x="75" y="338" text-anchor="middle" font-size="10.5" fill="#475569">0</text>
+  <text x="203" y="338" text-anchor="middle" font-size="10.5" fill="#475569">40</text>
+  <text x="331" y="338" text-anchor="middle" font-size="10.5" fill="#475569">80</text>
+  <text x="459" y="338" text-anchor="middle" font-size="10.5" fill="#475569">120</text>
+  <text x="587" y="338" text-anchor="middle" font-size="10.5" fill="#475569">160</text>
+  <text x="715" y="338" text-anchor="middle" font-size="10.5" fill="#475569">200</text>
+  <text x="395" y="362" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155">学習エピソード数（毎回ランダムな新コースを生成）</text>
+
+  <!-- Curve 1: Random Policy (Red Dashed) -->
+  <polyline fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="6,4"
+    points="139,302.3 203,303.7 267,301.2 331,301.7 395,301.4 459,299.5 523,303.2 587,302.6 651,301.7 715,301.3"/>
+
+  <!-- Curve 2: Discrete DQN (Orange) -->
+  <polyline fill="none" stroke="#ea580c" stroke-width="2.4"
+    points="139,284.4 203,283.3 267,272.1 331,260.3 395,230.8 459,216.6 523,193.8 587,153.8 651,131.0 715,118.9"/>
+  <g fill="#ea580c">
+    <rect x="136" y="281.4" width="6" height="6"/><rect x="200" y="280.3" width="6" height="6"/>
+    <rect x="264" y="269.1" width="6" height="6"/><rect x="328" y="257.3" width="6" height="6"/>
+    <rect x="392" y="227.8" width="6" height="6"/><rect x="456" y="213.6" width="6" height="6"/>
+    <rect x="520" y="190.8" width="6" height="6"/><rect x="584" y="150.8" width="6" height="6"/>
+    <rect x="648" y="128.0" width="6" height="6"/><rect x="712" y="115.9" width="6" height="6"/>
+  </g>
+
+  <!-- Curve 3: Continuous PPO (Blue) -->
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.9"
+    points="139,279.4 203,269.9 267,259.0 331,228.6 395,209.2 459,193.1 523,157.4 587,135.4 651,138.2 715,95.2"/>
+  <g fill="#2563eb">
+    <circle cx="139" cy="279.4" r="3.8"/><circle cx="203" cy="269.9" r="3.8"/>
+    <circle cx="267" cy="259.0" r="3.8"/><circle cx="331" cy="228.6" r="3.8"/>
+    <circle cx="395" cy="209.2" r="3.8"/><circle cx="459" cy="193.1" r="3.8"/>
+    <circle cx="523" cy="157.4" r="3.8"/><circle cx="587" cy="135.4" r="3.8"/>
+    <circle cx="651" cy="138.2" r="3.8"/><circle cx="715" cy="95.2" r="3.8"/>
+  </g>
+
+  <!-- Legend Box (Placed cleanly in upper-left blank area x=88..506, y=82..166) -->
+  <rect x="88" y="82" width="418" height="84" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" opacity="0.96"/>
+  <line x1="100" y1="98" x2="128" y2="98" stroke="#2563eb" stroke-width="3"/>
+  <circle cx="114" cy="98" r="3.5" fill="#2563eb"/>
+  <text x="136" y="102" font-size="9.9" font-weight="bold" fill="#1d4ed8">③ 連続行動 PPO（テスト平均 +847.2 点・走破率 94.1%・完走率 80.0%）</text>
+  <line x1="100" y1="118" x2="128" y2="118" stroke="#ea580c" stroke-width="2.4"/>
+  <rect x="111" y="115" width="6" height="6" fill="#ea580c"/>
+  <text x="136" y="122" font-size="9.9" font-weight="bold" fill="#c2410c">② 離散行動 DQN（テスト平均 +723.5 点・走破率 82.9%・完走率 44.0%）</text>
+  <line x1="100" y1="138" x2="128" y2="138" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="5,3"/>
+  <text x="136" y="142" font-size="9.9" fill="#b91c1c">① ランダム方策（テスト平均 -34.2 点・走破率 7.0%・完走率 0.0%）</text>
+  <line x1="100" y1="155" x2="128" y2="155" stroke="#047857" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="136" y="158" font-size="9.3" fill="#047857">高速完走の目安（+800 点以上）</text>
+</svg>
+```
+
+この実験結果と Pygame の実演画面から、画像入力と連続制御における重要な性質が読み取れます：
+
+1. **未知のコースに対する「視覚からの汎化能力」**:
+   - テスト評価で使った50本のコースは、訓練中には一度も登場していない初見のランダムコースです。それでも ② 離散行動 DQN はコースの平均 **82.9%**、③ 連続行動 PPO は平均 **94.1%（1周完走率 80.0%・平均 $+847.2$ 点）** を走破しており、コースの形を丸暗記したのではなく**「画面上の道路の曲がり具合と車速メーターを見て運転する汎用スキル」**を獲得していることが分かります。
+2. **「離散ボタン操作（DQN）」と「連続同時制御（PPO）」の走りの違い**:
+   - **② 離散行動 DQN** も、アクセル（`3`）と左右ハンドル（`1`, `2`）を小刻みに切り替えながら走る技術を自力で身につけ、緩やかなコースではしっかり1周完走（44.0%）できています。ただし1ステップに1つの操作しか選べないため、ハンドルを切っている間はアクセルが離れてスピードが落ちやすく、1,000フレームの制限時間内にゴールへ届かないコースが出てきます。
+   - 一方、**③ 連続行動 PPO** は「アクセルを 70% 踏みながらハンドルを $+0.25$ だけ滑らかに切る」といった**同時かつ繊細な操作**ができるため、コーナリング中も速度を保ったままイン側の最短ラインを駆け抜け、完走率・平均報酬ともに大きく上回っています。
+3. **先読み走査線とブレーキゲージの連動（Pygame 実演画面の観察）**:
+   - 実演画面右側の「AIが見ている $96 \times 96$ 画像」を観察すると、直線では緑のアクセルゲージがほぼ100%に張り付いているのに対し、**上部のオレンジ色・黄色の先読み走査線が赤白縁石や大きなカーブを捉えた瞬間にアクセルを緩めて赤いブレーキゲージが点灯し、カーブの出口が見えると再び加速する**という、人間のレーシングドライバーさながらの運転が創発していることを確認できます。
+
+::: {.callout-note icon=false}
+### 練習問題 13-02：`carracing_ppo.py` の実行と視覚・報酬設定の変更実験
+1. [`carracing_ppo.py`](carracing_ppo.py){download="carracing_ppo.py"} をダウンロードして実行し、3つの手法のテスト成績（平均総報酬・1周完走率）と、Pygame 実演画面の右側にある「$96 \times 96$ 画像上の走査線」および「ハンドル・アクセル・ブレーキのゲージ」が急カーブ手前でどう動くかを確認してみましょう。
+2. `carracing_ppo.py` をエディタで開き、56〜58行目付近にある設定を次のように1つずつ変更して再実行し（変更後は元に戻してから次を試す）、特に ③ 連続行動 PPO のテスト成績や1周完走率がどう変化するか観察してみましょう。
+   - **実験 A（前方カーブの先読みを無効化）**：`USE_LOOKAHEAD = False` に変更する（画面上部の中・遠距離センサーを隠し、車のすぐ足元の道路しか見えない状態にする）
+   - **実験 B（時間コストを極端に重くする）**：`USE_LOOKAHEAD = True` に戻したうえで、`TIME_PENALTY = 2.5` に変更する（1フレームごとの時間コストを標準の $-0.1$ 点から $-2.5$ 点へ25倍重くする）
+3. 実験 A と実験 B でそれぞれ1周完走率が $0\%$ に落ち込んだ理由を、「状態（`observation`）に含まれる未来予測の手掛かり」「1ステップごとのマイナス報酬とコース外離脱ペナルティ（$-100$ 点）のバランス」という観点から考えてみましょう。
+:::
 
 ---
 
 ## ミニプロジェクト(4)：自作ゲームAIの訓練結果の分析と考察
 
-来週（第14回）はいよいよミニプロジェクトの成果発表会です。ただ「ゲームを作ってAIが動きました」と報告するだけでなく、**実験データ（グラフや数値）に基づいて「なぜそのような結果になったのか」を分析・考察する**ことで、説得力のある優れた発表になります。
+来週（第14回）はいよいよミニプロジェクトの成果発表会であり、最終レポートのまとめの段階に入ります。第10回でお伝えしたとおり、ミニプロジェクトで最も高く評価されるのは「プログラムが動いたこと」そのものではなく、**試行錯誤のプロセスと、実験データ（グラフや数値）に基づいて「なぜそのような結果・動きになったのか」を読み解く分析・考察**です。
 
 以下の**3つの観点**から、自分のミニプロジェクトの結果を整理・分析しましょう。
 
-### 観点①：学習曲線の分析（AIはどう成長したか？）
+```{=html}
+<svg viewBox="0 0 740 250" width="100%" height="250" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【ミニプロジェクト(4) 分析・考察の3本柱】データと観察から AI の成長を科学的に読み解く</text>
 
-訓練中の「エピソード数（横軸）」に対する「獲得報酬や移動平均（縦軸）」のグラフ（学習曲線）を見て、成長のプロセスを読み解きます：
+  <!-- Pillar 1: Learning Curve -->
+  <rect x="20" y="46" width="224" height="172" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="20" y="46" width="224" height="28" rx="8" fill="#bfdbfe"/>
+  <rect x="20" y="66" width="224" height="8" fill="#bfdbfe"/>
+  <text x="132" y="65" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">観点①：学習曲線の分析</text>
+  <!-- Mini Curve Illustration -->
+  <rect x="38" y="84" width="188" height="64" rx="4" fill="#ffffff" stroke="#93c5fd" stroke-width="1"/>
+  <path d="M 46,138 L 62,141 L 78,135 L 94,116 L 110,124 L 126,98 L 142,104 L 158,92 L 174,95 L 190,91 L 214,91" fill="none" stroke="#93c5fd" stroke-width="2"/>
+  <path d="M 46,139 Q 85,136 115,108 T 214,92" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+  <text x="64" y="130" font-size="7.8" fill="#64748b">探索期</text>
+  <text x="114" y="138" font-size="7.8" fill="#1d4ed8">急成長</text>
+  <text x="174" y="108" font-size="7.8" fill="#15803d">収束・安定</text>
+  <text x="32" y="166" font-size="9" fill="#1e3a8a">・いつ上がり始め、いつ収束したか？</text>
+  <text x="32" y="183" font-size="9" fill="#1e3a8a">・各回のばらつき（分散）は小さいか？</text>
+  <text x="32" y="200" font-size="9" fill="#1e3a8a">・途中で成績が崩れる現象はあったか？</text>
 
-- **初期・中期・終期の変化**：何エピソード目あたりから報酬が上がり始め、何エピソード目あたりで安定したか（収束したか）？
-- **ばらつき（分散）と安定性**：学習後半でもたまに大失敗して報酬が落ち込むことがあるか、それとも毎回安定して高得点を取れているか？
+  <!-- Pillar 2: Quantitative Baseline Comparison -->
+  <rect x="258" y="46" width="224" height="172" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="258" y="46" width="224" height="28" rx="8" fill="#bbf7d0"/>
+  <rect x="258" y="66" width="224" height="8" fill="#bbf7d0"/>
+  <text x="370" y="65" text-anchor="middle" font-size="11" font-weight="bold" fill="#14532d">観点②：ベースラインとの定量比較</text>
+  <!-- Mini Bar Chart Illustration -->
+  <rect x="276" y="84" width="188" height="64" rx="4" fill="#ffffff" stroke="#86efac" stroke-width="1"/>
+  <rect x="296" y="136" width="24" height="8" fill="#ef4444"/>
+  <rect x="338" y="112" width="24" height="32" fill="#64748b"/>
+  <rect x="380" y="96" width="24" height="48" fill="#ea580c"/>
+  <rect x="422" y="91" width="24" height="53" fill="#2563eb"/>
+  <text x="308" y="132" text-anchor="middle" font-size="7.5" fill="#b91c1c">乱数</text>
+  <text x="350" y="108" text-anchor="middle" font-size="7.5" fill="#475569">ルール</text>
+  <text x="392" y="93" text-anchor="middle" font-size="7.5" fill="#c2410c">DQN</text>
+  <text x="434" y="89" text-anchor="middle" font-size="7.5" fill="#1d4ed8">PPO</text>
+  <text x="270" y="166" font-size="9" fill="#14532d">・100回テストの平均スコアと標準偏差</text>
+  <text x="270" y="183" font-size="9" fill="#14532d">・ランダム／固定ルール／人間との比較</text>
+  <text x="270" y="200" font-size="9" fill="#14532d">・改善前後や DQN vs PPO の数値比較</text>
 
-### 観点②：ベースラインとの定量的な比較（どれだけ賢くなったか？）
+  <!-- Pillar 3: Strategy & Reward Design Discussion -->
+  <rect x="496" y="46" width="224" height="172" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <rect x="496" y="46" width="224" height="28" rx="8" fill="#fed7aa"/>
+  <rect x="496" y="66" width="224" height="8" fill="#fed7aa"/>
+  <text x="608" y="65" text-anchor="middle" font-size="11" font-weight="bold" fill="#9a3412">観点③：獲得戦略と試行錯誤の考察</text>
+  <rect x="514" y="84" width="188" height="64" rx="4" fill="#ffffff" stroke="#fdba74" stroke-width="1"/>
+  <text x="608" y="103" text-anchor="middle" font-size="9" font-weight="bold" fill="#c2410c">「なぜその動きが生まれたのか？」</text>
+  <text x="608" y="121" text-anchor="middle" font-size="8.5" fill="#7c2d12">状態・報酬の工夫 ⇔ 行動比率・立ち回り</text>
+  <text x="608" y="138" text-anchor="middle" font-size="8.5" fill="#7c2d12">の因果関係を自分の言葉で説明する</text>
+  <text x="508" y="166" font-size="9" fill="#7c2d12">・人間が教えていない「賢い先回り」</text>
+  <text x="508" y="183" font-size="9" fill="#7c2d12">・起きた失敗（抜け穴等）と克服方法</text>
+  <text x="508" y="200" font-size="9" fill="#7c2d12">・AIがまだ苦手な場面と今後の課題</text>
 
-学習済みAIの強さを客観的な数値で示すため、100〜1,000エピソードのテストを行い、**複数のプレーヤー（方策）の成績を表や棒グラフで比較**します：
+  <text x="370" y="237" text-anchor="middle" font-size="9.4" font-weight="bold" fill="#334155">★「グラフ（視覚）＋ テスト統計表（数値）＋ プレイ観察（因果関係）」の3点セットが揃うと説得力が飛躍的に高まります！</text>
+</svg>
+```
 
-- **比較対象の例**：
-  1. **ランダム方策（未学習のAI）**：平均報酬・クリア率（勝率）はいくらか？
-  2. **簡単な固定ルール方策 または 人間プレイヤー**：平均報酬はいくらか？
-  3. **強化学習で育てたAI（改善前 vs 改善後、または DQN vs PPO など）**：平均報酬・クリア率はどこまで向上したか？
+### 学習曲線の分析（AIはどう成長したか？）
 
-### 観点③：獲得された戦略と報酬設計の考察（どんな知能が生まれたか？）
+訓練中の「エピソード数（横軸）」に対する「獲得スコアや報酬（縦軸）」のグラフ（学習曲線）を描き、成長のプロセスを読み解きます：
 
-育てたAIの実際のプレイ画面（またはQテーブル・行動選択の傾向）を観察し、以下の点を考察します：
+- **初期・中期・終期の変化**：最初はランダムと同程度だった成績が、何エピソード目あたりから上がり始め（きっかけの獲得）、何エピソード目あたりで頭打ち・安定したか（収束したか）？
+- **ばらつき（分散）と安定性**：移動平均の太い線だけでなく、**各エピソードの生のスコアを薄い線で重ねて描く**と、「毎回ほぼ満点で安定しているのか」それとも「平均は高いが、たまに大失敗して0点近くに落ち込む（分散が大きい）のか」が一目で分かります。
+
+### ベースラインとの定量的な比較（どれだけ賢くなったか？）
+
+学習済みAIの強さを客観的な数値で示すため、同じ条件で **100 エピソード以上のテスト** を行い、複数のプレーヤー（方策）の成績を表や棒グラフで比較します：
+
+- **比較対象の組み合わせ例**：
+  1. **ランダム方策（未学習のAI）**：第11回で計測した最低基準（ベースライン）。
+  2. **簡単な固定ルール方策 または 人間プレイヤー**：「ただ目標のX座標を追いかけるだけ」といった単純な `if` 文ルールや、自分が手でプレイしたときの平均スコア。
+  3. **強化学習で育てたAI（報酬改善前 vs 改善後、または DQN vs PPO など）**：平均スコア・標準偏差（ばらつき）・クリア率はどこまで向上したか？
+
+::: {.callout-warning icon=true}
+### テスト比較では「平均値」だけでなく「標準偏差（ばらつき）」や「クリア率」も並べよう
+たとえば2つのAIのテスト平均スコアがどちらも `8.5 点` だったとしても、「毎回安定して8〜9点を取るAI」と「10点満点と0点の大失敗を繰り返すAI」では性質がまったく異なります。平均スコアとあわせて**標準偏差（`± 1.2` など）**や**クリア率（`%`）**を集計すると、安定性の違いまで正確に比較できます。
+:::
+
+### 獲得された戦略と報酬設計の考察（どんな知能が生まれたか？）
+
+育てたAIの実際のプレイ画面や、**各行動を選んだ割合（行動選択比率）**・ミスした場面の傾向を観察し、以下の点を考察します：
 
 1. **AIが自力で獲得した賢い動き（創発した戦略）**：
-   - 人間がルールとして教えなかったにもかかわらず、AIが試行錯誤から見つけ出した「うまい立ち回り（例：罠の手前で安全マージンをとって迂回する、敵を引きつけてからかわす、中央に陣取って次のアイテムに備えるなど）」は何か？
-2. **報酬設計（Reward Shaping）や状態設計の試行錯誤の振り返り**：
-   - 開発の途中で起きた失敗（ループ、自滅、報酬ハッキングなど）を、どのような報酬や状態の変更によって克服できたか？
+   - 人間が `if` 文でルールを教えなかったにもかかわらず、AIが試行錯誤から見つけ出した「うまい立ち回り（例：壁の跳ね返りを先読みして落下地点に先回りする、次の出現に備えて画面中央へ戻る、危険な爆弾の近くのアイテムはあえて見送るなど）」は何か？
+2. **状態設計や報酬設計の試行錯誤の振り返り**：
+   - 前半の `CarRacing` 実験で見た「先読み情報を消すと急カーブで曲がれない（状態の情報不足）」や「時間ペナルティを重くしすぎると即座にコースアウトして終わろうとする（報酬バランスの崩壊）」のように、自分のゲーム開発中に起きた失敗をどのような工夫で克服できたか？
 3. **残された課題と今後の拡張アイデア**：
-   - 現在のAIがまだ苦手な場面はどこか？ゲームをさらに難しく（動く障害物の追加など）した場合にどうすれば対応できそうか？
+   - 現在のAIがまだミスをする苦手パターンはどこか？ゲームをさらに発展させるならどんな拡張が考えられるか？
+
+---
+
+### vibe coding 具体例：「斜めボールキャッチ」AIの多角的評価と戦略分析
+
+ここでは具体例として、第10回〜第12回で作成・訓練してきた「斜めボールキャッチ」（[`ball_catch_game.py`](ball_catch_game.py){download="ball_catch_game.py"}・[`ball_catch_env.py`](ball_catch_env.py){download="ball_catch_env.py"}・[`ball_catch_train.py`](ball_catch_train.py){download="ball_catch_train.py"}）に対して、上記の3つの観点すべてを一度に集計・可視化する分析プログラム `ball_catch_eval.py` を vibe coding で作成する例を見てみましょう。
+
+#### エージェントへの指示（プロンプト例）
+
+Antigravity のチャット欄に、これまでのファイルがあるフォルダを開いた状態で次のように指示します。
+
+::: {.callout-tip icon=true}
+### プロンプト入力例
+第10回〜第12回で作成した `ball_catch_env.py` と `ball_catch_train.py` を使って、ミニプロジェクトの最終分析・考察用の評価プログラム `ball_catch_eval.py` を作成してください（NumPy・Matplotlib のみで実装してください）。
+
+【比較する4つのプレーヤー（訓練は各 80 エピソード、誘導報酬係数 `0.8`）】
+
+1. ランダム方策（未学習ベースライン）
+2. 単純な固定ルール方策（ボールが画面の下3分の1 `y > 0.65` に近づいてからボールのX座標へ向かう直前反応ルール）
+3. DQN（第11回の価値ベース手法：経験再生＋ターゲットネットワーク）
+4. Actor-Critic / PPO（第12回の方策ベース手法）
+
+【集計・可視化してほしい3つの分析データ】
+
+- **観点①（学習曲線とばらつき）**：DQN と PPO の訓練中のキャッチ数について、各エピソードの生の値（薄い線）と10エピソード移動平均（太い線）を重ねたグラフを描く。
+- **観点②（定量比較）**：誘導報酬を除いた元のゲームルールで各プレーヤーを 100 エピソードずつ共通テストし、「平均キャッチ数 ± 標準偏差」「クリア率（%）」「壁反射を伴う難しいボールのキャッチ成功率（%）」を表形式で出力するとともに、誤差範囲（標準偏差）つきの棒グラフを並べて `ball_catch_eval_result.png` に保存する。
+- **観点③（行動傾向の分析）**：テスト中の各プレーヤーの行動選択比率（`左移動` / `静止` / `右移動` の割合 %）を集計して表示する。
+:::
+
+#### 生成されたプログラムのダウンロードと分析結果
+
+上記のプロンプトによって作成された分析プログラムは、以下からダウンロードできます。第10回〜第12回の3ファイル（[`ball_catch_game.py`](ball_catch_game.py){download="ball_catch_game.py"}・[`ball_catch_env.py`](ball_catch_env.py){download="ball_catch_env.py"}・[`ball_catch_train.py`](ball_catch_train.py){download="ball_catch_train.py"}）と同じフォルダに保存して実行してください。
+
+- 📥 **[`ball_catch_eval.py` をダウンロードする](ball_catch_eval.py){download="ball_catch_eval.py"}**
+
+ターミナルで `python ball_catch_eval.py`（macOS は `python3 ball_catch_eval.py`）を実行すると、約10秒で訓練と100エピソードの多角的分析が完了し、以下の結果が出力されます：
+
+```text
+============================================================================
+  【観点②：ベースラインとの定量比較】 (100 エピソード・元のゲームルール)
+============================================================================
+プレーヤー（方策）                         平均キャッチ数 (±標準偏差)       クリア率        壁反射球の成功率
+----------------------------------------------------------------------------
+① ランダム方策 (未学習)                 0.96 ± 1.21 / 10 個       0.0%           23.5%
+② 直前反応ルール (y>0.65)             8.76 ± 2.14 / 10 個      66.0%           80.3%
+③ DQN (価値ベース・80回)              9.78 ± 1.09 / 10 個      95.0%           96.3%
+④ PPO (方策ベース・80回)             10.00 ± 0.00 / 10 個     100.0%           99.8%
+----------------------------------------------------------------------------
+
+  【観点③：行動選択比率の比較（左移動 / 静止 / 右移動）】
+    ① ランダム方策 (未学習)          : 左  33.5%  |  静止  33.3%  |  右  33.2%
+    ② 直前反応ルール (y>0.65)      : 左  13.3%  |  静止  73.5%  |  右  13.3%
+    ③ DQN (価値ベース・80回)       : 左  54.7%  |  静止   0.1%  |  右  45.2%
+    ④ PPO (方策ベース・80回)       : 左  40.5%  |  静止  18.8%  |  右  40.6%
+```
+
+この数値データを見るだけでも、ただ「AIがクリアできました」と言うよりはるかに深い考察が可能になります：
+
+- **単純ルール方策との差を生んだ「先読み移動」**：② 直前反応ルールも平均 `8.76` 個と健闘していますが、横速度が速く壁で跳ね返るボールでは移動が間に合わず、壁反射球の成功率が `80.3%`（クリア率 `66.0%`、ばらつき `±2.14`）にとどまっています。一方、状態に速度 $(v_x, v_y)$ を含めて学習した ③ DQN や ④ PPO は、ボールが画面上部に出現した瞬間から壁反射後の落下地点へ先回りするため、壁反射球も **96〜99%以上** 確実に捕球できています。
+- **DQN と PPO の「動き方の個性」の発見**：行動選択比率を見ると、③ DQN は `静止` がわずか **`0.1%`** しかなく、落下地点に着いたあとも左右（`54.7%` / `45.2%`）へ小刻みに揺れ続けているのに対し、④ PPO は左右対称（`40.5%` / `40.6%`）に動いて落下地点に入ると **`18.8%` の割合でピタッと静止して待つ**落ち着いた動きを獲得していることが数値から裏付けられます。
+
+### 最終レポートと次回（第14回）成果発表の準備
+
+自分のミニプロジェクトでも、上記のような比較テストや行動観察を行い、次回（第14回）の成果発表および最終レポートに向けて次の4項目を整理しておきましょう。
+
+1. **ゲームの企画と「状態・行動・報酬」の設計図**：どんなゲームを作り、AIに何を見せて（`observation_space`）、どんな操作と報酬を与えたか。
+2. **AI育成における試行錯誤のストーリー**：最初どんな失敗や抜け穴が見つかり、ゲームルール・状態・報酬をどう改善して解決したか。
+3. **実験結果のグラフと定量比較表**：学習曲線と、ランダム方策や別案と比べた100回テストの数値比較。
+4. **実演デモと獲得戦略の考察**：実際に育ったAIがプレイする画面と、そこから読み取れるAIならではの賢い動きや今後の課題。
 
 ::: {.callout-note icon=false}
-### 練習問題 13-02：ミニプロジェクト成果発表の構成メモ作成
-次回の成果発表に向けて、あなたのミニプロジェクトの分析結果を次の項目に沿って整理してみましょう。
+### 練習問題 13-03：ミニプロジェクトの分析整理と成果発表の構成メモ
+次回の成果発表と最終レポートに向けて、あなたのミニプロジェクトの分析結果を次の項目に沿って整理してみましょう。
 
-1. **定量比較の結果**：ランダム方策と学習済みAIで、テスト時の「平均報酬」や「クリア率（または平均生存ステップ数）」はそれぞれいくらでしたか？
-2. **最も工夫したポイント**：ゲームルール、状態表現、報酬設計、アルゴリズム選びの中で、AIを賢くするために一番効果があった工夫は何でしたか？
-3. **AIのプレイの見どころ**：実演デモで見てもらいたい「AIならではの賢い動き（または面白かった失敗例）」はどのような場面ですか？
+1. **定量比較の結果**：ランダム方策（および固定ルール方策や改善前のAI）と最終的な学習済みAIで、テスト時の「平均スコア（や標準偏差）」と「クリア率」はそれぞれいくらでしたか？
+2. **最も効果があった工夫**：ゲームルール、状態表現、報酬設計、アルゴリズム選びの中で、AIを賢くするために一番効果があった改善ポイントは何でしたか？
+3. **AIのプレイの見どころ**：次回の実演デモで見てもらいたい「AIならではの賢い立ち回り（または開発中に見つけた面白い失敗例）」はどのような場面ですか？
 :::
 
 ---
 
 ## まとめ
 
-- **高度な制御環境（Lunar Lander / Car Racing）**: 8次元の物理状態や画面ピクセルを扱う本格的な環境でも、適切な報酬設計と深層強化学習（DQN・PPO）を組み合わせることで、着陸やコース走行のスキルを自律的に獲得できる。
-- **訓練結果の科学的分析**: ①学習曲線による成長・収束過程の把握、②ランダム方策や人間との定量的な成績比較、③獲得された戦略と報酬設計の因果関係の考察という3つの視点でまとめることで、試行錯誤の成果を客観的に評価できる。
+- **画像ピクセルからの強化学習（`CarRacing-v3`）**: 座標などの数値が直接与えられない環境でも、画面ピクセル（$96 \times 96$ カラー画像）から道路の先読み位置やメーター表示といった本質的な視覚特徴を抽出することで、毎回ランダムに変わる未知のコースを自律走行できる。
+- **離散行動（DQN）と連続行動（PPO）の違い**: 毎ステップ1つのボタンを選ぶ離散行動 DQN でも切り替え操作によって完走できるが、ハンドル角度・アクセル・ブレーキを連続値として同時に出力できる方策ベースの PPO は、減速と旋回を滑らかに両立してより速く安定した走行を実現できる。
+- **訓練結果の科学的分析**: ①学習曲線とばらつきによる成長・収束過程の把握、②ランダム方策や固定ルールとの公平な定量比較（平均・標準偏差・クリア率）、③行動比率やプレイ観察に基づく獲得戦略と報酬設計の因果関係の考察という3つの視点でまとめることで、試行錯誤の成果を説得力をもって評価・発表できる。

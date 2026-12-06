@@ -444,10 +444,8 @@ C++ ビルド環境（macOS の Xcode Command Line Tools や Windows の Visual 
 ::: {.callout-note icon=false}
 ### 練習問題 12-02：`lunarlander_pg.py` の実行と PPO の設定変更実験
 1. [`lunarlander_pg.py`](lunarlander_pg.py){download="lunarlander_pg.py"} をダウンロードして実行し、3つの手法のテスト成績（平均総報酬・着陸成功率）と、Pygame 実演画面で着陸船が接地する前後に4つの行動確率バーがどう変化するかを確認してみましょう。
-2. `lunarlander_pg.py` をエディタで開き、51〜53行目付近にある ③ PPO の設定を次のように1つずつ変更して再実行し（変更後は元に戻してから次を試す）、③ PPO の学習曲線やテスト成績がどう変化するか観察してみましょう。
-   - **実験 A（PPO のクリッピングを無効化）**：`USE_PPO_CLIP = False` に変更する
-   - **実験 B（割引率を小さくする）**：`USE_PPO_CLIP = True` に戻したうえで、`GAMMA = 0.70` に変更する
-3. 実験 A と実験 B でそれぞれ性能が大きく低下した理由を、「確率の急激な変化」「将来の着陸報酬（$+100$ 点）と目先の燃料コスト（$-0.3$ 点）のバランス」という観点から考えてみましょう。
+2. `lunarlander_pg.py` をエディタで開き、56行目付近にある割引率の設定を `GAMMA = 0.70` に変更して再実行し、③ PPO の学習曲線やテスト成績がどう変化するか観察してみましょう（確認後は元の `0.99` に戻しておきましょう）。
+3. 割引率を小さくしたときに性能が大きく低下した理由を、「将来の着陸報酬（$+100$ 点）と目先の燃料コスト（$-0.3$ 点）のバランス」という観点から考えてみましょう。
 :::
 
 ---
@@ -566,6 +564,59 @@ Antigravity のチャット欄に、`ball_catch_game.py` と `ball_catch_env.py`
 - 10エピソードごとの平均キャッチ数の推移をグラフ `ball_catch_train_result.png` に保存・表示する。
 - 学習完了後、誘導報酬を含めない「元のゲームルール」で各エージェントを 100 エピソードずつ公平にテストし、元の平均総報酬・平均キャッチ数（10個満点）・クリア率を表形式で表示する。
 - 最後に `render_mode="human"` で報酬改善後の学習済み AI のプレイを Pygame ウィンドウで 2 エピソード実演する。
+:::
+
+::: {.callout-note icon=true}
+### コラム：「基準距離をリセットし、報酬ハッキングが起きないようにする」とは？
+
+プロンプト例の3番目にあるこの指示は、誘導報酬（Reward Shaping）でAIがズルや誤学習をしないようにするための2段階の工夫を表しています。
+
+1. **なぜ「基準距離」との差分で計算するのか？（居座り稼ぎの防止）**
+   - もし「ボールの横位置に近いほど毎フレーム $+0.01$ 点」という単純なルールにすると、AIは早くクリアするよりも近くでウロウロして時間を長引かせた方が得だと学習する**報酬ハッキング（抜け穴での点数稼ぎ）**を起こしやすくなります。
+   - そこで、**1フレーム前のパッドとボールの横距離を「基準距離」として覚えておき、「基準距離よりどれだけ縮まったか（差分）」だけにプラス報酬（離れたらマイナス報酬）を与える**ようにします。これなら同じ場所に居座っている間の差分は `0` になるため、無駄に稼ぐことができません。
+
+2. **なぜ新しいボールが出現した瞬間に「基準距離のリセット」が必要なのか？**
+   - 「斜めボールキャッチ」では、ボールをキャッチ（またはミス）した同じフレームに、**次の新しいボールが画面上部のランダムな横位置へパッと出現（ワープ）**します。
+   - もし前のボールとの距離を「基準距離」のまま持ち越してしまうと、パッドは動いていないのに**新ボールの出現位置のせいで見かけの距離が急変**します。その結果、画面端でキャッチした直後に「反対側に新ボールが出て距離が急増した」として理不尽な減点を受けたり、逆に画面中央で動かずサボっているだけで「たまたま近くに新ボールが出現した瞬間にプラス報酬をもらえる」という抜け穴（端のボールを追わなくなる報酬ハッキング）が生じたりします。
+   - そこで、新しいボールが出現したフレームでは差分の計算を1回スキップし、**「新しく出現したボールとの距離」で基準距離を上書き（リセット）する**ように指示しています。
+
+```{=html}
+<svg viewBox="0 0 700 200" width="100%" height="200" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #ffffff; border-radius: 8px; border: 1px solid #cbd5e1; margin: 1em 0 0.6em 0;">
+  <text x="350" y="23" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e293b">【新しいボールが出現した瞬間に「基準距離」をリセットする理由】</text>
+
+  <!-- Left Panel: Without Reset -->
+  <rect x="16" y="36" width="326" height="150" rx="7" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+  <rect x="16" y="36" width="326" height="24" rx="7" fill="#fed7aa"/>
+  <rect x="16" y="52" width="326" height="8" fill="#fed7aa"/>
+  <text x="179" y="53" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#9a3412">❌ リセットしない場合（前のボールの距離を持ち越す）</text>
+
+  <text x="28" y="77" font-size="9.1" fill="#334155">① 右側(x=0.85)でキャッチ → 前の基準距離 = <tspan font-weight="bold">0.00</tspan></text>
+  <text x="28" y="95" font-size="9.1" fill="#334155">② 直後に新ボールが左側(x=0.15)に出現 → 距離 = <tspan font-weight="bold">0.70</tspan></text>
+
+  <rect x="26" y="105" width="306" height="72" rx="5" fill="#fef2f2" stroke="#f87171" stroke-width="1.2"/>
+  <text x="36" y="121" font-size="9.1" font-weight="bold" fill="#b91c1c">ワープを「0.00 → 0.70 へ逃げた」と誤判定！</text>
+  <text x="36" y="138" font-size="8.8" fill="#7f1d1d">・キャッチした瞬間に -0.56 点の理不尽な減点が発生</text>
+  <text x="36" y="154" font-size="8.8" fill="#7f1d1d">・逆に中央で動かず待つと、近くに新ボールが出ただけで</text>
+  <text x="36" y="169" font-size="8.8" fill="#7f1d1d">　プラスが入る抜け穴（報酬ハッキング）の原因になる</text>
+
+  <!-- Right Panel: With Reset -->
+  <rect x="358" y="36" width="326" height="150" rx="7" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <rect x="358" y="36" width="326" height="24" rx="7" fill="#bbf7d0"/>
+  <rect x="358" y="52" width="326" height="8" fill="#bbf7d0"/>
+  <text x="521" y="53" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#14532d">⭕ リセットする場合（新ボールとの距離に測り直す）</text>
+
+  <text x="370" y="77" font-size="9.1" fill="#334155">① 右側(x=0.85)でキャッチ（元の報酬 +1.0 点のみ付与）</text>
+  <text x="370" y="95" font-size="9.1" fill="#334155">② 新ボールが左側(x=0.15)に出現 → 基準距離を <tspan font-weight="bold" fill="#15803d">0.70</tspan> に更新</text>
+
+  <rect x="368" y="105" width="306" height="72" rx="5" fill="#dcfce7" stroke="#4ade80" stroke-width="1.2"/>
+  <text x="378" y="121" font-size="9.1" font-weight="bold" fill="#15803d">出現フレームは差分計算をスキップして基準を更新！</text>
+  <text x="378" y="138" font-size="8.8" fill="#14532d">・出現位置の運による不当な加点や減点が一切起きない</text>
+  <text x="378" y="154" font-size="8.8" fill="#14532d">・次のフレームから「新ボールへ動いて近づいた分」だけ</text>
+  <text x="378" y="169" font-size="8.8" fill="#14532d">　を正しくプラス評価でき、端のボールも全力で追う！</text>
+</svg>
+```
+
+※ コイン集めゲームで「次のコインが別の場所に出現するとき」や、シューティングゲームで「新しい敵が出現するとき」など、**自作ゲームの中で目標物が別の場所へ切り替わる瞬間がある場合は、同じように基準距離をリセットする**ようプロンプトに書き添えるとAIが安定して学習します。
 :::
 
 #### 生成されたプログラムのダウンロードと実行結果
