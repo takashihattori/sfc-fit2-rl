@@ -1,0 +1,612 @@
+# モンテカルロ法とQ-learningの視覚的比較
+
+## 本章のねらい
+
+第8章と第9章では、強化学習の代表的な2つの学習アルゴリズムである**モンテカルロ法（Monte Carlo Method）**と**Q-learning（Q学習）**を学びました。第9章のブラックジャックでは、わずか1〜3手で勝負がつく短いゲームだったため、どちらの手法を使っても同じように基本戦略を獲得できました。
+
+しかし、スタートからゴールまでに何歩も移動する必要がある迷路やグリッド（マス目）の環境では、**「いつ価値を更新するのか」「ゴールで得られた報酬の情報がどのようにスタート地点まで伝わっていくのか」**という2つの手法の仕組みの違いが、学習の進み方に劇的な差を生み出します。
+
+本付録では、Gymnasium の定番グリッド環境である **`"FrozenLake-v1"`（凍った湖）** を例題として取り上げ、エージェントの動きのアニメーションと**状態価値 $V(s)$ のヒートマップ**をリアルタイムに観察できる実験プログラムを動かしながら、モンテカルロ法と Q-learning の本質的な違いを視覚的に理解します。
+
+---
+
+## 例題：Frozen Lake（凍った湖）環境
+
+`"FrozenLake-v1"` は、穴の開いた危険な「凍った湖（$4 \times 4$ の全16マス）」の上を、左上の**スタート（`S`）**から右下の**ゴール（`G`）**まで穴に落ちないように歩いて渡る環境です。
+
+```{=html}
+<svg viewBox="0 0 740 356" width="100%" height="356" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="fl-arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" />
+    </marker>
+    <marker id="fl-arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+  </defs>
+
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【Gymnasium "FrozenLake-v1"（4×4 マップ）の構造】16個の状態（0〜15）と4方向の行動</text>
+
+  <!-- ==================== LEFT: 4x4 FROZEN LAKE GRID ==================== -->
+  <rect x="24" y="42" width="296" height="296" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+
+  <!-- Row 0 (y=54): S(0), F(1), F(2), F(3) -->
+  <rect x="36" y="54" width="64" height="64" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="43" y="68" font-size="9.5" font-weight="bold" fill="#1e40af">0</text>
+  <text x="68" y="90" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d4ed8">S</text>
+  <text x="68" y="108" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e40af">スタート</text>
+
+  <rect x="106" y="54" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="113" y="68" font-size="9.5" fill="#475569">1</text>
+  <text x="138" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="138" y="108" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="176" y="54" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="183" y="68" font-size="9.5" fill="#475569">2</text>
+  <text x="208" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="208" y="108" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="246" y="54" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="253" y="68" font-size="9.5" fill="#475569">3</text>
+  <text x="278" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="278" y="108" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <!-- Row 1 (y=124): F(4), H(5), F(6), H(7) -->
+  <rect x="36" y="124" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="43" y="138" font-size="9.5" fill="#475569">4</text>
+  <text x="68" y="161" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="68" y="178" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="106" y="124" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"/>
+  <text x="113" y="138" font-size="9.5" fill="#94a3b8">5</text>
+  <text x="138" y="160" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc">H (穴)</text>
+  <text x="138" y="177" text-anchor="middle" font-size="8.8" fill="#93c5fd">落下で終了</text>
+
+  <rect x="176" y="124" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="183" y="138" font-size="9.5" fill="#475569">6</text>
+  <text x="208" y="161" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="208" y="178" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="246" y="124" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"/>
+  <text x="253" y="138" font-size="9.5" fill="#94a3b8">7</text>
+  <text x="278" y="160" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc">H (穴)</text>
+  <text x="278" y="177" text-anchor="middle" font-size="8.8" fill="#93c5fd">落下で終了</text>
+
+  <!-- Row 2 (y=194): F(8), F(9), F(10), H(11) -->
+  <rect x="36" y="194" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="43" y="208" font-size="9.5" fill="#475569">8</text>
+  <text x="68" y="231" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="68" y="248" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="106" y="194" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="113" y="208" font-size="9.5" fill="#475569">9</text>
+  <text x="138" y="231" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="138" y="248" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="176" y="194" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="183" y="208" font-size="9.5" fill="#475569">10</text>
+  <text x="208" y="231" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="208" y="248" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="246" y="194" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"/>
+  <text x="253" y="208" font-size="9.5" fill="#94a3b8">11</text>
+  <text x="278" y="230" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc">H (穴)</text>
+  <text x="278" y="247" text-anchor="middle" font-size="8.8" fill="#93c5fd">落下で終了</text>
+
+  <!-- Row 3 (y=264): H(12), F(13), F(14), G(15) -->
+  <rect x="36" y="264" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"/>
+  <text x="43" y="278" font-size="9.5" fill="#94a3b8">12</text>
+  <text x="68" y="300" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc">H (穴)</text>
+  <text x="68" y="317" text-anchor="middle" font-size="8.8" fill="#93c5fd">落下で終了</text>
+
+  <rect x="106" y="264" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="113" y="278" font-size="9.5" fill="#475569">13</text>
+  <text x="138" y="301" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="138" y="318" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="176" y="264" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="183" y="278" font-size="9.5" fill="#475569">14</text>
+  <text x="208" y="301" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="208" y="318" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="246" y="264" width="64" height="64" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="253" y="278" font-size="9.5" font-weight="bold" fill="#15803d">15</text>
+  <text x="278" y="298" text-anchor="middle" font-size="15" font-weight="bold" fill="#15803d">G ★</text>
+  <text x="278" y="317" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#166534">報酬 +1.0</text>
+
+  <!-- Shortest Path Dashed Overlay -->
+  <path d="M 68,112 L 68,220 L 138,220 L 138,290 L 242,290" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-dasharray="5,3" marker-end="url(#fl-arrow-green)" opacity="0.85"/>
+
+  <!-- ==================== RIGHT: SPEC CARDS ==================== -->
+  <!-- Card 1: State & Action -->
+  <rect x="338" y="42" width="378" height="104" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="354" y="64" font-size="12" font-weight="bold" fill="#0d47a1">① 状態（State）と行動（Action）</text>
+  <text x="354" y="85" font-size="10.5" fill="#334155">・<tspan font-weight="bold">状態（全16通り）</tspan>：現在いるマスの番号 <tspan font-weight="bold" fill="#1d4ed8">0 〜 15</tspan>（左上 0 がスタート）</text>
+  <text x="354" y="105" font-size="10.5" fill="#334155">・<tspan font-weight="bold">行動（全4通り）</tspan>：<tspan font-weight="bold">0: 左(←)</tspan>、<tspan font-weight="bold">1: 下(↓)</tspan>、<tspan font-weight="bold">2: 右(→)</tspan>、<tspan font-weight="bold">3: 上(↑)</tspan></text>
+  <text x="354" y="125" font-size="10" fill="#64748b">　（※ 外周の枠に向かって進もうとした場合は、壁にぶつかって同じマスに留まる）</text>
+
+  <!-- Card 2: Sparse Reward -->
+  <rect x="338" y="156" width="378" height="88" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.6"/>
+  <text x="354" y="178" font-size="12" font-weight="bold" fill="#c2410c">② 報酬（Reward）：ゴールに着くまで手掛かりが「0」</text>
+  <text x="354" y="199" font-size="10.5" fill="#334155">・ゴール <tspan font-weight="bold" fill="#15803d">G (15)</tspan> に到達した瞬間だけ報酬 <tspan font-weight="bold" fill="#15803d">+1.0</tspan> を得てエピソード終了</text>
+  <text x="354" y="219" font-size="10.5" fill="#334155">・氷 <tspan font-weight="bold">F</tspan> の移動も、穴 <tspan font-weight="bold" fill="#1e3a5f">H</tspan> に落ちて終了したときも、報酬はすべて <tspan font-weight="bold" fill="#b91c1c">0.0</tspan></text>
+  <text x="354" y="236" font-size="9.5" fill="#9a3412">　⇒「G の +1.0 という価値がどうやってスタート S まで伝わるか」が比較の鍵！</text>
+
+  <!-- Card 3: Slippery vs Non-slippery -->
+  <rect x="338" y="254" width="378" height="84" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.6"/>
+  <text x="354" y="275" font-size="12" font-weight="bold" fill="#15803d">③ 氷の滑り設定（実験プログラムで [S] キーで切替可能）</text>
+  <text x="354" y="295" font-size="10.3" fill="#334155">・<tspan font-weight="bold">滑らない氷（初期設定）</tspan>：選んだ方向へ 100% 確実に移動（最短 6 歩でゴール）</text>
+  <text x="354" y="314" font-size="10.3" fill="#334155">・<tspan font-weight="bold">滑る氷（Gymnasium標準）</tspan>：選んだ方向に 1/3、左右直角の2方向に各 1/3 で滑る</text>
+  <text x="354" y="330" font-size="9.5" fill="#166534">　⇒ まず滑らない氷で伝わり方の違いを観察し、次に滑る氷で安定性の差を確かめよう！</text>
+</svg>
+```
+
+この環境の最大の特徴は、**途中の氷のマス（`F`）を歩いても穴（`H`）に落ちても報酬は `0.0` であり、右下のゴール `G`（状態 `15`）に到達したときにだけ報酬 `+1.0` がもらえる**という点です。
+
+学習を始める前は、すべてのマスの行動価値が $Q(s, a) = 0$ なので、各マスの推定状態価値 **$V(s) = \max_a Q(s, a)$** もすべて **$0.00$** です。ここから試行錯誤を繰り返したとき、右下のゴール `G` で初めて得られる `+1.0` の価値が、左上のスタート `S`（状態 `0`）までどのように広がっていくのかを見比べてみましょう。
+
+::: {.callout-note icon=false}
+### 練習問題 A-01：Frozen Lake 環境の最短経路と理論的な最適状態価値
+上のマップ（**滑らない氷**、割引率 **$\gamma = 0.9$**）を見て、次の問いに答えてみましょう。
+
+1. スタート `S`（状態 `0`）から穴 `H` を避けてゴール `G`（状態 `15`）に到達するには、最短で何ステップ（何歩）かかりますか？また、最短経路は1通りだけでしょうか、それとも複数あるでしょうか？
+2. ゴール1歩手前の状態 `14` から右（`→`）へ進むと、直後に報酬 $+1.0$ を得て終了するため、最適状態価値は **$V^*(14) = 1.00$** になります。では、ゴールから2歩手前の状態 `10`（または `13`）の最適状態価値 **$V^*(10)$** と、スタート地点 `S`（状態 `0`）の最適状態価値 **$V^*(0)$** はそれぞれいくらになりますか（小数第2位まで）？
+:::
+
+---
+
+## 状態価値ヒートマップで見る2つの手法の決定的な違い
+
+各マスの状態価値 $V(s)$（$0.00 \sim 1.00$）を、**「$0.00$ は冷たい氷の水色、価値が高くなるほど黄色 $\to$ オレンジ $\to$ 濃い赤色」**という**ヒートマップ**で表したとします。すると、モンテカルロ法と Q-learning では、次の**3つの決定的な違い**が目に見える形で現れます。
+
+```{=html}
+<svg viewBox="0 0 740 490" width="100%" height="490" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="cmp-arrow-orange" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c" />
+    </marker>
+    <marker id="cmp-arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+  </defs>
+
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【ヒートマップの広がり方の比較】一本の道が一気に色づくモンテカルロ法 vs 1マスずつ波紋が広がる Q-learning</text>
+
+  <!-- ==================== TOP PANEL: MONTE CARLO ==================== -->
+  <rect x="18" y="38" width="704" height="210" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.8"/>
+  <rect x="18" y="38" width="704" height="28" rx="8" fill="#fed7aa"/>
+  <rect x="18" y="58" width="704" height="8" fill="#fed7aa"/>
+  <text x="32" y="57" font-size="12" font-weight="bold" fill="#9a3412">① モンテカルロ法：エピソード終了時に「その回に通った経路全体」を一括更新する</text>
+
+  <!-- MC Stage 1: Mid-episode -->
+  <rect x="32" y="76" width="202" height="158" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+  <text x="133" y="94" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412">(a) エピソード進行中（移動中）</text>
+  <!-- Mini 4x4 grid (cell=24, gap=3, start x=80, y=104) -->
+  <g stroke="#94a3b8" stroke-width="0.9">
+    <rect x="80" y="104" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"/>
+    <rect x="107" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="134" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="161" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/>
+
+    <rect x="80" y="131" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"/>
+    <rect x="107" y="131" width="24" height="24" rx="3" fill="#1e3a5f"/>
+    <rect x="134" y="131" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="161" y="131" width="24" height="24" rx="3" fill="#1e3a5f"/>
+
+    <rect x="80" y="158" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"/>
+    <rect x="107" y="158" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"/>
+    <rect x="134" y="158" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="161" y="158" width="24" height="24" rx="3" fill="#1e3a5f"/>
+
+    <rect x="80" y="185" width="24" height="24" rx="3" fill="#1e3a5f"/>
+    <rect x="107" y="185" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="134" y="185" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="161" y="185" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  </g>
+  <circle cx="119" cy="170" r="7" fill="#ea580c"/>
+  <text x="133" y="224" text-anchor="middle" font-size="9.2" fill="#7c2d12">履歴を記録するだけ（全マス 0 のまま）</text>
+
+  <line x1="236" y1="155" x2="262" y2="155" stroke="#ea580c" stroke-width="2.2" marker-end="url(#cmp-arrow-orange)"/>
+
+  <!-- MC Stage 2: First Goal Episode Ends -->
+  <rect x="268" y="76" width="202" height="158" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="369" y="94" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#c2410c">(b) 初めてゴールした終了直後！</text>
+  <!-- Mini 4x4 grid (start x=316, y=104): whole path 0->4->8->9->13->14 lit at once! -->
+  <g stroke="#94a3b8" stroke-width="0.9">
+    <rect x="316" y="104" width="24" height="24" rx="3" fill="#fde68a" stroke="#ea580c" stroke-width="1.8"/>
+    <rect x="343" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="370" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="397" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/>
+
+    <rect x="316" y="131" width="24" height="24" rx="3" fill="#fcd34d" stroke="#ea580c" stroke-width="1.8"/>
+    <rect x="343" y="131" width="24" height="24" rx="3" fill="#1e3a5f"/>
+    <rect x="370" y="131" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="397" y="131" width="24" height="24" rx="3" fill="#1e3a5f"/>
+
+    <rect x="316" y="158" width="24" height="24" rx="3" fill="#fbbf24" stroke="#ea580c" stroke-width="1.8"/>
+    <rect x="343" y="158" width="24" height="24" rx="3" fill="#fb923c" stroke="#ea580c" stroke-width="1.8"/>
+    <rect x="370" y="158" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="397" y="158" width="24" height="24" rx="3" fill="#1e3a5f"/>
+
+    <rect x="316" y="185" width="24" height="24" rx="3" fill="#1e3a5f"/>
+    <rect x="343" y="185" width="24" height="24" rx="3" fill="#ea580c" stroke="#9a3412" stroke-width="1.8"/>
+    <rect x="370" y="185" width="24" height="24" rx="3" fill="#dc2626" stroke="#991b1b" stroke-width="1.8"/>
+    <rect x="397" y="185" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  </g>
+  <path d="M 328,116 L 328,170 L 355,170 L 355,197 L 405,197" fill="none" stroke="#9a3412" stroke-width="2"/>
+  <text x="369" y="224" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#c2410c">通った道すべてがスタートまで一斉に色づく！</text>
+
+  <line x1="472" y1="155" x2="498" y2="155" stroke="#ea580c" stroke-width="2.2" marker-end="url(#cmp-arrow-orange)"/>
+
+  <!-- MC Stage 3: Effect of subsequent failures/variance -->
+  <rect x="504" y="76" width="204" height="158" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+  <text x="606" y="94" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412">(c) 数百エピソード後の特徴</text>
+  <text x="516" y="118" font-size="9.6" fill="#334155">・1回の成功で一気に道がつながる一方、</text>
+  <text x="516" y="135" font-size="9.6" fill="#334155">　その後の探索や氷のスリップで</text>
+  <text x="516" y="152" font-size="9.6" font-weight="bold" fill="#b91c1c">　途中で穴に落ちると、そこまでに</text>
+  <text x="516" y="169" font-size="9.6" font-weight="bold" fill="#b91c1c">　通った全マスに「0」が平均される</text>
+  <rect x="516" y="182" width="180" height="40" rx="5" fill="#fff1f2" stroke="#fda4af" stroke-width="1"/>
+  <text x="606" y="199" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#9f1239">スタートに近いほど途中の失敗も混ざり</text>
+  <text x="606" y="214" text-anchor="middle" font-size="9.2" fill="#9f1239">推定価値が低め・不安定になりやすい</text>
+
+  <!-- ==================== BOTTOM PANEL: Q-LEARNING ==================== -->
+  <rect x="18" y="262" width="704" height="212" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="18" y="262" width="704" height="28" rx="8" fill="#bfdbfe"/>
+  <rect x="18" y="282" width="704" height="8" fill="#bfdbfe"/>
+  <text x="32" y="281" font-size="12" font-weight="bold" fill="#1e3a8a">② Q-learning：1歩進むたびに移動先の最大価値を引き継ぐ「バケツリレー方式」</text>
+
+  <!-- QL Stage 1: First Goal Episode -->
+  <rect x="32" y="300" width="202" height="160" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.6"/>
+  <text x="133" y="318" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8">(a) 初めてゴールした直後</text>
+  <!-- Mini 4x4 grid (x=80, y=328): ONLY cell 14 lit! -->
+  <g stroke="#94a3b8" stroke-width="0.9">
+    <rect x="80" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="107" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="134" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="161" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/>
+
+    <rect x="80" y="355" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="107" y="355" width="24" height="24" rx="3" fill="#1e3a5f"/>
+    <rect x="134" y="355" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="161" y="355" width="24" height="24" rx="3" fill="#1e3a5f"/>
+
+    <rect x="80" y="382" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="107" y="382" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="134" y="382" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="161" y="382" width="24" height="24" rx="3" fill="#1e3a5f"/>
+
+    <rect x="80" y="409" width="24" height="24" rx="3" fill="#1e3a5f"/>
+    <rect x="107" y="409" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="134" y="409" width="24" height="24" rx="3" fill="#fbbf24" stroke="#16a34a" stroke-width="2.4"/>
+    <rect x="161" y="409" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  </g>
+  <text x="133" y="448" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1d4ed8">ゴール隣の「1マスだけ」が色づく！</text>
+
+  <line x1="236" y1="380" x2="262" y2="380" stroke="#2563eb" stroke-width="2.2" marker-end="url(#cmp-arrow-blue)"/>
+
+  <!-- QL Stage 2: Subsequent episodes touch lit cells MID-EPISODE -->
+  <rect x="268" y="300" width="202" height="160" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="369" y="318" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8">(b) 色づいたマスに入った「その瞬間」</text>
+  <!-- Mini 4x4 grid (x=316, y=328): wave expands to 10 & 13 mid-episode! -->
+  <g stroke="#94a3b8" stroke-width="0.9">
+    <rect x="316" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="343" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="370" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="397" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/>
+
+    <rect x="316" y="355" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="343" y="355" width="24" height="24" rx="3" fill="#1e3a5f"/>
+    <rect x="370" y="355" width="24" height="24" rx="3" fill="#fde68a"/>
+    <rect x="397" y="355" width="24" height="24" rx="3" fill="#1e3a5f"/>
+
+    <rect x="316" y="382" width="24" height="24" rx="3" fill="#ecf6ff"/>
+    <rect x="343" y="382" width="24" height="24" rx="3" fill="#fde68a"/>
+    <rect x="370" y="382" width="24" height="24" rx="3" fill="#fcd34d" stroke="#16a34a" stroke-width="2.4"/>
+    <rect x="397" y="382" width="24" height="24" rx="3" fill="#1e3a5f"/>
+
+    <rect x="316" y="409" width="24" height="24" rx="3" fill="#1e3a5f"/>
+    <rect x="343" y="409" width="24" height="24" rx="3" fill="#fcd34d" stroke="#16a34a" stroke-width="2.4"/>
+    <rect x="370" y="409" width="24" height="24" rx="3" fill="#fb923c"/>
+    <rect x="397" y="409" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  </g>
+  <circle cx="382" cy="421" r="6.5" fill="#1d4ed8"/>
+  <text x="369" y="448" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#15803d">終了前でも1歩ごとに波紋が1マス広がる！</text>
+
+  <line x1="472" y1="380" x2="498" y2="380" stroke="#2563eb" stroke-width="2.2" marker-end="url(#cmp-arrow-blue)"/>
+
+  <!-- QL Stage 3: Converged Heatmap -->
+  <rect x="504" y="300" width="204" height="160" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.6"/>
+  <text x="606" y="318" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8">(c) 数百エピソード後の特徴</text>
+  <text x="516" y="341" font-size="9.6" fill="#334155">・途中で穴に落ちたエピソードでも、</text>
+  <text x="516" y="358" font-size="9.6" font-weight="bold" fill="#15803d">　それ以前のステップの更新は残る！</text>
+  <text x="516" y="375" font-size="9.6" fill="#334155">・移動先では「最良行動の見込み」だけを</text>
+  <text x="516" y="392" font-size="9.6" fill="#334155">　引き継ぐため探索ミスに引きずられない</text>
+  <rect x="516" y="404" width="180" height="42" rx="5" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+  <text x="606" y="421" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#166534">ゴールからスタートへ綺麗な濃淡ができ</text>
+  <text x="606" y="436" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#166534">理論上の最適状態価値 V*(s) に収束！</text>
+</svg>
+```
+
+### 違い①：いつヒートマップが変化するか（更新のタイミング）
+
+- **モンテカルロ法（エピソード終了時の一括更新）**:
+  エージェントが氷の上を1歩、2歩…と歩いているアニメーションの最中は、**ヒートマップの色も数値も一切変化しません**。エージェントは通過した `(状態, 行動, 報酬)` の履歴をメモリに記録し続け、ゴールに到達するか穴に落ちて**1エピソードが完全に終了した瞬間**に、初めてゴール側から逆向きに収益 $G_t$ を計算して通過マスの価値をまとめて書き換えます。
+- **Q-learning（1歩ごとのリアルタイム更新）**:
+  エピソードが終わるのを一切待ちません。エージェントが状態 $s$ から次の状態 $s'$ へ**1歩移動したその瞬間に**、移動先 $s'$ がすでに持っている状態価値 $V(s') = \max_{a'} Q(s', a')$ を手掛かりにして、元のマス $s$ の価値をその場で即座に書き換えます。そのため、**たとえその数歩後にエージェントが穴 `H` に落ちてエピソードが失敗に終わったとしても、穴に落ちる前のステップで行われたバケツリレーの学習結果は消えずにしっかり残ります**。
+
+### 違い②：どのようにゴールからスタートへ価値が広がるか（伝播の形）
+
+- **モンテカルロ法（「一本の道」が一気に浮かび上がる）**:
+  初めてゴール `G` にたどり着いたエピソードが終わった瞬間、**スタート `S` からゴール直前のマスまで、そのエピソードで通ったルート上のすべてのマスが一斉に色づきます**。たった1回のゴール経験でスタート地点まで行動の手掛かりが届く一方、もしその1回目に遠回りのルートを通っていれば、その遠回りルートにそのまま価値がついてしまいます。
+- **Q-learning（「波紋」のようにゴール周辺から1マスずつ広がる）**:
+  初めてゴール `G` にたどり着いたエピソードでは、最後の1歩（たとえば `14 → 15`）でしか正の報酬が得られないため、**ゴールのすぐ隣の1マス（状態 `14`）ただ1つだけ**が色づき、それより手前のマスはすべて `0.00` のままです。
+  そして次回以降のエピソードでエージェントが状態 `14` に足を踏み入れた瞬間に2歩手前のマス（`10` や `13`）が色づき、さらにその次に3歩手前のマス（`6` や `9`）が色づく…というように、**ゴールの周囲からスタート `S` に向かって1マスずつ波紋（バケツリレー）のように状態価値が広がっていきます**。
+
+### 違い③：学習が進んだあとの収束値と「探索ミス・滑り」への強さ
+
+- **モンテカルロ法は「その後の探索ミスやスリップ」も丸ごと平均してしまう**:
+  学習中も $\varepsilon$-greedy 法（たとえば $\varepsilon = 0.2$）でときどきランダムな行動を試すため、スタート `S` で正しい方向を選んでも、3歩目や4歩目のランダム探索（あるいは氷のスリップ）で穴に落ちて報酬 `0` になるエピソードが一定の割合で発生します。モンテカルロ法は「最終的に得られた結果」をそのまま平均するため、**途中の探索ミスで穴に落ちるたびにスタート付近のマスの平均値まで引き下げられてしまい**、理論上の最適状態価値（$V^*(0) \approx 0.59$）よりも低い値にとどまります。
+- **Q-learning は「移動先では最善を尽くす」と仮定して最高の見込みを引き継ぐ**:
+  第9章で学んだとおり、Q-learning は1歩手前の行動を評価するとき、移動先の状態では**一番評価が高い最善の行動（$\max_{a'} Q(s', a')$）を選ぶはずだ**という最高の見込みだけを基準にします。その後に探索でランダムな方向を試して穴に落ちたとしても手前のマスの評価は引きずり下げられないため、エピソードを重ねるとすべての氷マスが**理論上の最適状態価値 $V^*(s)$（$1.00 \to 0.90 \to 0.81 \to 0.73 \to 0.66 \to 0.59$）へと正確に収束**します。
+
+---
+
+## 実験プログラムによる視覚的比較
+
+それでは、実際に実験プログラムを手元のパソコンにダウンロードして動かし、モンテカルロ法と Q-learning の違いを自分の目で確かめてみましょう。
+
+### 実験プログラム `frozen_lake_cmp.py` の機能と画面構成
+
+実験プログラム `frozen_lake_cmp.py` には、2つの手法の違いを直感的に比較できるよう、以下の機能が備わっています（これまでに導入済みの `gymnasium`・`pygame`・`numpy` のみで動作します）。
+
+1. **1エピソードのアニメーション実行と状態価値ヒートマップ表示**:
+   キー（`[Space]`）を押すと1エピソードを実行し、エージェントがスタート `S(0)` から移動する様子をアニメーション表示するとともに、その時点の各マスの状態価値 $V(s) = \max_a Q(s, a)$ を**ヒートマップの色・数値・推奨行動の矢印**でリアルタイム表示します。
+2. **次のエピソードの実行と 100 エピソードまとめて高速実行**:
+   `[Space]` キーを押すたびに次の1エピソードを実行できるほか、`[F]` キーを押すとアニメーションを省略して **100 エピソード分をまとめて一気に学習**させることができます（さらに序盤の観察用に、価値が変化する次のエピソードまで自動スキップしてアニメーション再生する `[G]` キーも用意しています）。
+3. **モンテカルロ法と Q-learning のワンタッチ切り替え（自動リセット）**:
+   `[1]` キー（モンテカルロ法）・`[2]` キー（Q-learning）・`[M]` キー（交互切替）または画面右上のタブクリックで、いつでもアルゴリズムを切り替えられます。**アルゴリズムを切り替えたときは、公平に最初から比較できるよう、学習データは自動的に初期状態（エピソード 0・全マスの価値 `0.00`）に戻ります**。
+
+```{=html}
+<svg viewBox="0 0 740 430" width="100%" height="430" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <!-- Outer Window -->
+  <rect x="16" y="12" width="708" height="406" rx="10" fill="#f4f7fb" stroke="#334155" stroke-width="2.2"/>
+  <path d="M 16,22 Q 16,12 26,12 L 714,12 Q 724,12 724,22 L 724,36 L 16,36 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+  <circle cx="32" cy="24" r="4.2" fill="#ef4444"/>
+  <circle cx="46" cy="24" r="4.2" fill="#f59e0b"/>
+  <circle cx="60" cy="24" r="4.2" fill="#10b981"/>
+  <text x="370" y="28" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#334155">Frozen Lake 視覚比較：モンテカルロ法 vs Q-learning (frozen_lake_cmp.py)</text>
+
+  <!-- Header & Mode Tabs -->
+  <text x="32" y="58" font-size="12.5" font-weight="bold" fill="#0f172a">Frozen Lake 視覚比較：モンテカルロ法 vs Q-learning</text>
+  <rect x="422" y="42" width="140" height="24" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="492" y="58" text-anchor="middle" font-size="9.5" fill="#64748b">○ [1] モンテカルロ法</text>
+  <rect x="568" y="42" width="140" height="24" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+  <text x="638" y="58" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">● [2] Q-learning</text>
+
+  <!-- Status Banner -->
+  <rect x="30" y="72" width="680" height="42" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="42" y="88" font-size="9.8" font-weight="bold" fill="#1e293b">エピソード数: 82 回 ｜ ゴール到達: 1 回 ｜ 氷 [S]: 滑らない氷 (決定的) ｜ γ=0.90, ε=0.20, α=0.30</text>
+  <text x="42" y="105" font-size="9.3" font-weight="bold" fill="#15803d">★ Q-learning 1歩更新！ 状態 10 (↓): Q = 0.000 → 0.081 （移動先 14 の最大Q値 0.300 をその場で即座に反映！）</text>
+
+  <!-- Left Grid Card -->
+  <rect x="30" y="122" width="376" height="232" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="139" font-size="10.5" font-weight="bold" fill="#0f172a">氷の湖 (4×4) と状態価値 V(s) ヒートマップ</text>
+
+  <!-- 4x4 Grid inside Left Card (cell=46, gap=4, origin x=44, y=148) -->
+  <!-- Row 0 -->
+  <rect x="44" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/>
+  <text x="49" y="159" font-size="8" fill="#475569">S(0)</text>
+  <text x="77" y="177" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="114" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/>
+  <text x="119" y="159" font-size="8" fill="#475569">1</text>
+  <text x="147" y="177" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="184" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/>
+  <text x="189" y="159" font-size="8" fill="#475569">2</text>
+  <text x="217" y="177" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="254" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/>
+  <text x="259" y="159" font-size="8" fill="#475569">3</text>
+  <text x="287" y="177" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <!-- Row 1 -->
+  <rect x="44" y="198" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/>
+  <text x="49" y="209" font-size="8" fill="#475569">4</text>
+  <text x="77" y="227" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="114" y="198" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"/>
+  <text x="147" y="225" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">H (穴)</text>
+
+  <rect x="184" y="198" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/>
+  <text x="189" y="209" font-size="8" fill="#475569">6</text>
+  <text x="217" y="227" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="254" y="198" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"/>
+  <text x="287" y="225" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">H (穴)</text>
+
+  <!-- Row 2 -->
+  <rect x="44" y="248" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/>
+  <text x="49" y="259" font-size="8" fill="#475569">8</text>
+  <text x="77" y="277" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="114" y="248" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/>
+  <text x="119" y="259" font-size="8" fill="#475569">9</text>
+  <text x="147" y="277" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="184" y="248" width="66" height="46" rx="5" fill="#fef08a" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="189" y="259" font-size="8" font-weight="bold" fill="#1e293b">10</text>
+  <text x="241" y="259" font-size="9" font-weight="bold" fill="#b45309">↓</text>
+  <text x="217" y="277" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">0.08</text>
+
+  <rect x="254" y="248" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"/>
+  <text x="287" y="275" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">H (穴)</text>
+
+  <!-- Row 3 -->
+  <rect x="44" y="298" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"/>
+  <text x="77" y="325" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">H (穴)</text>
+
+  <rect x="114" y="298" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/>
+  <text x="119" y="309" font-size="8" fill="#475569">13</text>
+  <text x="147" y="327" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="184" y="298" width="66" height="46" rx="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+  <text x="189" y="309" font-size="8" font-weight="bold" fill="#1e293b">14</text>
+  <text x="241" y="309" font-size="9" font-weight="bold" fill="#b45309">→</text>
+  <text x="217" y="321" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">0.30</text>
+  <circle cx="217" cy="335" r="8" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="217" y="338" text-anchor="middle" font-size="7" font-weight="bold" fill="#ffffff">AI</text>
+
+  <rect x="254" y="298" width="66" height="46" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="287" y="321" text-anchor="middle" font-size="10" font-weight="bold" fill="#15803d">G ★</text>
+  <text x="287" y="336" text-anchor="middle" font-size="8.5" fill="#166534">+1.0</text>
+
+  <!-- Trajectory line 0->1->2->6->10->14 -->
+  <path d="M 77,185 L 217,185 L 217,335" fill="none" stroke="#2563eb" stroke-width="2" opacity="0.8"/>
+
+  <!-- Colorbar inside Left Card -->
+  <defs>
+    <linearGradient id="fl-cbar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cd2424"/>
+      <stop offset="35%" stop-color="#ea580c"/>
+      <stop offset="70%" stop-color="#fdd858"/>
+      <stop offset="96%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#ebf5ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="342" y="156" width="14" height="180" fill="url(#fl-cbar)" stroke="#94a3b8"/>
+  <text x="362" y="162" font-size="8.5" fill="#475569">1.00</text>
+  <text x="362" y="249" font-size="8.5" fill="#475569">0.50</text>
+  <text x="362" y="336" font-size="8.5" fill="#475569">0 (氷)</text>
+
+  <!-- Right Monitor Panels -->
+  <rect x="418" y="122" width="292" height="70" rx="8" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="428" y="139" font-size="10" font-weight="bold" fill="#1e3a8a">【Q-learning】1歩進むたびにバケツリレー更新</text>
+  <text x="428" y="156" font-size="8.8" fill="#334155">・1歩動くたび移動先の max Q(s') から即座に更新</text>
+  <text x="428" y="172" font-size="8.8" fill="#334155">・途中で穴に落ちても、それ以前の更新は保持される</text>
+
+  <rect x="418" y="200" width="292" height="92" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="428" y="217" font-size="9.8" font-weight="bold" fill="#1e3a8a">リアルタイム観察：直前の1歩のバケツリレー更新</text>
+  <text x="428" y="234" font-size="9" font-weight="bold" fill="#0f172a">遷移: 状態 10 ──[ ↓ Down ]──→ 次状態 14</text>
+  <rect x="426" y="241" width="276" height="44" rx="5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
+  <text x="434" y="256" font-size="8.7" fill="#334155">直後の報酬 r: +0.00 ｜ 移動先見込み: 0.90 × 0.300 = 0.270</text>
+  <text x="434" y="274" font-size="9.3" font-weight="bold" fill="#15803d">Q(10, ↓) : 0.000 ──→ 0.081 ★エピソード途中で即更新!</text>
+
+  <rect x="418" y="300" width="292" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="428" y="317" font-size="9.5" font-weight="bold" fill="#0f172a">価値が広がった氷マス数 (V &gt; 0): 2 / 11 マス</text>
+  <rect x="428" y="325" width="272" height="8" rx="4" fill="#e2e8f0"/>
+  <rect x="428" y="325" width="50" height="8" rx="4" fill="#2563eb"/>
+  <text x="428" y="346" font-size="8.5" fill="#475569">スタート V(0) = 0.00 / ゴール隣 V(14) = 0.30</text>
+
+  <!-- Bottom Control Bar -->
+  <rect x="30" y="362" width="680" height="46" rx="8" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.5"/>
+  <rect x="40" y="370" width="112" height="26" rx="5" fill="#1d4ed8"/>
+  <text x="96" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#ffffff">[Space] 1エピソード</text>
+  <rect x="158" y="370" width="112" height="26" rx="5" fill="#15803d"/>
+  <text x="214" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#ffffff">[F] +100エピソード</text>
+  <rect x="276" y="370" width="118" height="26" rx="5" fill="#b45309"/>
+  <text x="335" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#ffffff">[G] 次の更新を再生</text>
+  <rect x="400" y="370" width="122" height="26" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="461" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#1e293b">[M] 手法切替(初期化)</text>
+  <rect x="528" y="370" width="102" height="26" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="579" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#1e293b">[S] 氷の滑り切替</text>
+  <rect x="636" y="370" width="64" height="26" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="668" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#b91c1c">[R] リセット</text>
+</svg>
+```
+
+### ダウンロードと実行手順
+
+1. **プログラムのダウンロード**:
+   以下のリンクをクリック（または右クリックして「リンク先を別名で保存」）し、作業フォルダに `frozen_lake_cmp.py` を保存してください。
+   - 📥 **[`frozen_lake_cmp.py` をダウンロードする](frozen_lake_cmp.py){download="frozen_lake_cmp.py"}**
+
+2. **ターミナルからの実行方法**:
+   ファイルが保存されているフォルダでターミナル（コマンドプロンプト / PowerShell）を開き、以下のコマンドを実行します：
+   - **Windows の場合**:
+     ```bash
+     python frozen_lake_cmp.py
+     ```
+   - **macOS の場合**:
+     ```bash
+     python3 frozen_lake_cmp.py
+     ```
+     （※ macOS では実行中にターミナルへ `error messaging the mach port for IMKCFRunLoopWakeUpReliable` というメッセージが表示されることがありますが、macOS の文字入力システムが出す無害な通知であり、プログラムの動作には影響ありません。）
+
+3. **キーボード操作一覧（画面上のボタンクリックでも同じ操作ができます）**:
+
+| キー操作 | 動作内容 |
+| :---: | :--- |
+| **`[Space]`**（または `[Enter]`） | **1エピソードを実行**し、エージェントの移動をアニメーション表示する（移動中に押すとそのエピソードの残りを即座に完了） |
+| **`[F]`** | アニメーションを省略して **100エピソードをまとめて高速実行**する |
+| **`[G]`** | 価値 $Q(s, a)$ が変化する（またはゴールする）**次のエピソードまで進めてアニメーション再生**する |
+| **`[1]` / `[2]` / `[M]`** | **`[1]`：モンテカルロ法**、**`[2]`：Q-learning**、**`[M]`：交互切替**（**切り替えた時は学習は初期状態に戻る**） |
+| **`[S]`** | 氷の設定を **「滑らない氷（決定的）」⇄「滑る氷（確率 1/3 でスリップ）」** に切り替える（学習は初期状態に戻る） |
+| **`[R]`** / **`[ESC]`** | **`[R]`**：現在の設定のまま学習を初期状態（0回）にリセット ／ **`[ESC]`**：終了 |
+
+---
+
+## ステップバイステップ観察ガイド
+
+プログラムを起動したら、次の **実験①〜実験③** の順番にキーを押して、2つの手法の動きを見比べてみましょう。
+
+### 実験①：1エピソードごとの更新タイミングと「最初のゴール」を比較する
+
+1. **モンテカルロ法での観察（起動直後の状態）**:
+   - まず **`[Space]` キー**を2〜3回押してみましょう。まだ一度もゴールしていないうちは、ランダムに歩いて穴 `H` に落ち、報酬が `0` なのでどのマスも冷たい氷色（`0.00`）のままであることが分かります。
+   - 次に **`[G]` キー**を1回押して、「初めてゴールに到達するエピソード」のアニメーションをじっくり観察してください。
+     - エージェントが歩いている**途中**は、通過マスにオレンジ色の枠（履歴記録中）がつくだけで、数値はまだ `0.00` のままです。
+     - そしてゴール `G(15)` に飛び込んだ**終了の瞬間**、**スタート `S(0)` からゴール手前まで、今回通ったすべてのマスが一斉に暖色に色づく**ことを確認しましょう！
+   - 続けて **`[Space]` キー**を何回か押すと、途中で穴に落ちたエピソードの終了時に、通ったマスの平均価値が少しずつ下がる様子も観察できます。
+
+2. **Q-learning に切り替えて同じ場面を観察**:
+   - **`[2]` キー**（または **`[M]` キー**）を押して **Q-learning** に切り替えます（エピソード数が `0` に戻り、すべてのマスが初期状態の `0.00` にリセットされます）。
+   - ここで **`[G]` キー**を1回押して、「初めてゴールに到達するエピソード」を観察してください。モンテカルロ法のときとは対照的に、**ゴールの1歩手前のマス（`14`）ただ1つだけが `0.30` に色づき、それ以外のマスはすべて `0.00` のまま**です！
+   - もう1回 **`[G]` キー**を押して次の更新エピソードを観察しましょう。エージェントが先ほど色づいたマス `14` に足を踏み入れた**その瞬間（まだエピソードが終わっていない途中！）**に、1つ手前のマス（`10` や `13`）が緑色に光って `0.08` に即座に更新される「バケツリレー」の瞬間が目撃できます。さらに **`[G]` キー**を数回押すと、ゴール周辺からスタートへ向かって1マスずつ波紋が広がっていく様子がはっきり分かります。
+
+::: {.callout-note icon=false}
+### 練習問題 A-02：1エピソード実行時のヒートマップの変化の観察
+`frozen_lake_cmp.py` を動かして実験①を行い、次の問いに答えてみましょう。
+
+1. 初期状態から初めてゴール `G(15)` に到達した1エピソードが完了した直後、「色づいた氷マスの数（$V(s) > 0$ となったマスの数）」は**モンテカルロ法**と **Q-learning** でそれぞれどのようになりましたか？
+2. Q-learning において、あるエピソードでエージェントが「すでに価値がついているマス（例：状態 `14`）」を通過したあと、ゴールできずに誤って「穴 `H`（例：状態 `11` や `12`）」に落ちてしまったとします。そのエピソードで行われたバケツリレーの更新は消えてしまうでしょうか、それとも残るでしょうか？実際に観察して確かめてみましょう。
+:::
+
+### 実験②：`[F]` キー（+100エピソード）で収束後のヒートマップを比較する
+
+次に、**`[1]` キー（モンテカルロ法）**と **`[2]` キー（Q-learning）**のそれぞれで、初期状態から **`[F]` キー（+100エピソードまとめて実行）を3〜5回（300〜500エピソード）**押して、学習が進んだあとのヒートマップと `[Space]` キーでの歩き方を比べてみましょう。
+
+- **Q-learning で 300〜500 エピソード進めたとき**:
+  ゴール隣の `1.00` から `0.90` $\to$ `0.81` $\to$ `0.73` $\to$ `0.66` $\to$ スタート `S(0)` の **`0.59`** まで、練習問題 A-01 で計算した**理論上の最適状態価値 $V^*(s)$ とピタリと一致する美しいグラデーション**が完成します。
+- **モンテカルロ法で 300〜500 エピソード進めたとき**:
+  ゴールへの道筋はしっかり学習されて `[Space]` キーでゴールできるようになりますが、スタート `S(0)` の価値は `0.30〜0.45` 程度にとどまります。これは、学習序盤に失敗した `0.0` の記録や、移動途中で $\varepsilon = 0.2$ のランダム探索によって穴に落ちた回の `0.0` もすべて標本平均に含まれているためです。
+
+### 実験③：`[S]` キーで「滑る氷（確率的環境）」に切り替えて比較する
+
+最後に、**`[S]` キー**を押して Gymnasium 標準の**「滑る氷（選んだ方向に 1/3、左右直角の方向に各 1/3 の確率で滑る環境）」**に切り替え、モンテカルロ法と Q-learning のそれぞれで **`[F]` キー（+100エピソード）を5回（500エピソード）**押してみましょう。
+
+::: {.callout-tip icon=true}
+### 滑る氷の環境で Q-learning が見つけ出す「壁を使った安全策」に注目！
+滑る氷（`is_slippery=True`）で Q-learning を 500〜1,000 エピソード学習させると、たとえば穴 `5` の左隣にある**状態 `4`** の推奨矢印が、下（`↓`）ではなく**左の壁に向かう `←`** になることがあります！
+
+なぜでしょうか？もし状態 `4` で下（`↓`）を選ぶと、1/3 の確率で右へ滑って穴 `5` に落ちてしまいます。しかし**あえて左の壁（`←`）に向かって進めば、直進（1/3）は壁で安全に跳ね返り、左右へのスリップ（各 1/3）は上（`0`）か下（`8`）へ滑るため、右の穴 `5` に落ちる確率を 0% にできる**からです！人間が教えていないにもかかわらず、バケツリレーの数値更新だけでこのような巧妙な安全策を見つけ出すのも強化学習の面白さです。
+:::
+
+::: {.callout-note icon=false}
+### 練習問題 A-03：100エピソード一括学習と「滑る氷」での比較実験
+1. **滑らない氷**の設定で、モンテカルロ法（`[1]`）と Q-learning（`[2]`）をそれぞれ **`[F]` キーで 500 エピソード**学習させたとき、スタート地点 `S(0)` の状態価値 $V(0)$ がより理論最適値（`0.59`）に近くなるのはどちらの手法ですか？また、もう一方の手法で $V(0)$ が低めになる理由を説明してみましょう。
+2. **`[S]` キーで「滑る氷」**に切り替えて、モンテカルロ法と Q-learning をそれぞれ **`[F]` キーで 500 エピソード**実行したとき、画面上部の「ゴール到達回数」やヒートマップの広がり方にどのような違いが現れますか？確認してみましょう。
+:::
+
+---
+
+## まとめ
+
+本付録で確認したモンテカルロ法と Q-learning の視覚的・構造的な違いを整理します。
+
+| 比較の観点 | モンテカルロ法（Monte Carlo Method） | Q-learning（Q学習） |
+| :--- | :--- | :--- |
+| **1エピソード中の更新タイミング** | 移動中は一切更新せず、**エピソード終了時**に通過した全マスを逆向きに**一括更新**する。 | **1歩移動するたび**に、移動先の最大価値 $\max_{a'} Q(s', a')$ を手掛かりに**その場で即更新**する。 |
+| **初回ゴール時のヒートマップ** | スタートからゴール手前まで、**その回に通った一本の道すべてが一斉に色づく**。 | **ゴールのすぐ隣の1マスだけ**が色づき、以降はゴール周辺から**1マスずつ波紋のように広がる**。 |
+| **途中で穴に落ちたエピソード** | 通過した全マスに収益 `0` が記録され、平均値が引き下げられる。 | 穴に落ちる前のステップで行われたバケツリレーの更新は**消えずにそのまま活かされる**。 |
+| **収束値と確率環境への強さ** | 途中の探索ミスやスリップによる失敗も丸ごと平均されるため、値が低めになりばらつきに弱い。 | 移動先で最良行動をとる見込みだけを引き継ぐため、**真の最適状態価値 $V^*(s)$ へ安定して収束**する。 |

@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>付録 A — モンテカルロ法とQ-learningの視覚的比較 – 情報基礎２</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./14_summary.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-d3f7f8e73c8d287b30bcf59c2b563615.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [],
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./appendix_mc_vs_qlearning.html">付録</a></li><li class="breadcrumb-item"><a href="./appendix_mc_vs_qlearning.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">モンテカルロ法とQ-learningの視覚的比較</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">情報基礎２</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">第1部：プログラミングとアルゴリズムの基礎</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="セクションを切り替え">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_program_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">プログラムとは</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_python_basics1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">場合分けと繰り返し</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_python_basics2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データ型</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_algorithm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">アルゴリズムの性質</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">第2部：機械学習と強化学習の概念</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="セクションを切り替え">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_machine_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">機械学習</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_multi_armed_bandit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">多腕バンディット問題</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_reinforcement_learning_basics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">強化学習の基礎</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_value_and_monte_carlo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">価値関数とモンテカルロ法</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">第3部：Gymnasiumによる強化学習の実践とミニプロジェクト</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="セクションを切り替え">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_rl_blackjack.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">GymnasiumとBlackjack環境</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_rl_cart_pole.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Cart Poleと連続状態の離散化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_rl_dqn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">深層強化学習（DQN）</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_rl_policy_gradient.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">方策勾配法とAIプレーヤーの訓練</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_rl_advanced_envs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">高度な制御環境と訓練結果の分析・考察</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">ミニプロジェクト成果発表とまとめ</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">付録</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="セクションを切り替え">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appendix_mc_vs_qlearning.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">モンテカルロ法とQ-learningの視覚的比較</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#本章のねらい" id="toc-本章のねらい" class="nav-link active" data-scroll-target="#本章のねらい"><span class="header-section-number">A.1</span> 本章のねらい</a></li>
+  <li><a href="#例題frozen-lake凍った湖環境" id="toc-例題frozen-lake凍った湖環境" class="nav-link" data-scroll-target="#例題frozen-lake凍った湖環境"><span class="header-section-number">A.2</span> 例題：Frozen Lake（凍った湖）環境</a></li>
+  <li><a href="#状態価値ヒートマップで見る2つの手法の決定的な違い" id="toc-状態価値ヒートマップで見る2つの手法の決定的な違い" class="nav-link" data-scroll-target="#状態価値ヒートマップで見る2つの手法の決定的な違い"><span class="header-section-number">A.3</span> 状態価値ヒートマップで見る2つの手法の決定的な違い</a>
+  <ul class="collapse">
+  <li><a href="#違い①いつヒートマップが変化するか更新のタイミング" id="toc-違い①いつヒートマップが変化するか更新のタイミング" class="nav-link" data-scroll-target="#違い①いつヒートマップが変化するか更新のタイミング"><span class="header-section-number">A.3.1</span> 違い①：いつヒートマップが変化するか（更新のタイミング）</a></li>
+  <li><a href="#違い②どのようにゴールからスタートへ価値が広がるか伝播の形" id="toc-違い②どのようにゴールからスタートへ価値が広がるか伝播の形" class="nav-link" data-scroll-target="#違い②どのようにゴールからスタートへ価値が広がるか伝播の形"><span class="header-section-number">A.3.2</span> 違い②：どのようにゴールからスタートへ価値が広がるか（伝播の形）</a></li>
+  <li><a href="#違い③学習が進んだあとの収束値と探索ミス滑りへの強さ" id="toc-違い③学習が進んだあとの収束値と探索ミス滑りへの強さ" class="nav-link" data-scroll-target="#違い③学習が進んだあとの収束値と探索ミス滑りへの強さ"><span class="header-section-number">A.3.3</span> 違い③：学習が進んだあとの収束値と「探索ミス・滑り」への強さ</a></li>
+  </ul></li>
+  <li><a href="#実験プログラムによる視覚的比較" id="toc-実験プログラムによる視覚的比較" class="nav-link" data-scroll-target="#実験プログラムによる視覚的比較"><span class="header-section-number">A.4</span> 実験プログラムによる視覚的比較</a>
+  <ul class="collapse">
+  <li><a href="#実験プログラム-frozen_lake_cmp.py-の機能と画面構成" id="toc-実験プログラム-frozen_lake_cmp.py-の機能と画面構成" class="nav-link" data-scroll-target="#実験プログラム-frozen_lake_cmp.py-の機能と画面構成"><span class="header-section-number">A.4.1</span> 実験プログラム <code>frozen_lake_cmp.py</code> の機能と画面構成</a></li>
+  <li><a href="#ダウンロードと実行手順" id="toc-ダウンロードと実行手順" class="nav-link" data-scroll-target="#ダウンロードと実行手順"><span class="header-section-number">A.4.2</span> ダウンロードと実行手順</a></li>
+  </ul></li>
+  <li><a href="#ステップバイステップ観察ガイド" id="toc-ステップバイステップ観察ガイド" class="nav-link" data-scroll-target="#ステップバイステップ観察ガイド"><span class="header-section-number">A.5</span> ステップバイステップ観察ガイド</a>
+  <ul class="collapse">
+  <li><a href="#実験①1エピソードごとの更新タイミングと最初のゴールを比較する" id="toc-実験①1エピソードごとの更新タイミングと最初のゴールを比較する" class="nav-link" data-scroll-target="#実験①1エピソードごとの更新タイミングと最初のゴールを比較する"><span class="header-section-number">A.5.1</span> 実験①：1エピソードごとの更新タイミングと「最初のゴール」を比較する</a></li>
+  <li><a href="#実験②f-キー100エピソードで収束後のヒートマップを比較する" id="toc-実験②f-キー100エピソードで収束後のヒートマップを比較する" class="nav-link" data-scroll-target="#実験②f-キー100エピソードで収束後のヒートマップを比較する"><span class="header-section-number">A.5.2</span> 実験②：<code>[F]</code> キー（+100エピソード）で収束後のヒートマップを比較する</a></li>
+  <li><a href="#実験③s-キーで滑る氷確率的環境に切り替えて比較する" id="toc-実験③s-キーで滑る氷確率的環境に切り替えて比較する" class="nav-link" data-scroll-target="#実験③s-キーで滑る氷確率的環境に切り替えて比較する"><span class="header-section-number">A.5.3</span> 実験③：<code>[S]</code> キーで「滑る氷（確率的環境）」に切り替えて比較する</a></li>
+  </ul></li>
+  <li><a href="#まとめ" id="toc-まとめ" class="nav-link" data-scroll-target="#まとめ"><span class="header-section-number">A.6</span> まとめ</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./appendix_mc_vs_qlearning.html">付録</a></li><li class="breadcrumb-item"><a href="./appendix_mc_vs_qlearning.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">モンテカルロ法とQ-learningの視覚的比較</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">付録 A — モンテカルロ法とQ-learningの視覚的比較</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> コード</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="本章のねらい" class="level2" data-number="A.1">
+<h2 data-number="A.1" class="anchored" data-anchor-id="本章のねらい"><span class="header-section-number">A.1</span> 本章のねらい</h2>
+<p>第8章と第9章では、強化学習の代表的な2つの学習アルゴリズムである<strong>モンテカルロ法（Monte Carlo Method）</strong>と<strong>Q-learning（Q学習）</strong>を学びました。第9章のブラックジャックでは、わずか1〜3手で勝負がつく短いゲームだったため、どちらの手法を使っても同じように基本戦略を獲得できました。</p>
+<p>しかし、スタートからゴールまでに何歩も移動する必要がある迷路やグリッド（マス目）の環境では、<strong>「いつ価値を更新するのか」「ゴールで得られた報酬の情報がどのようにスタート地点まで伝わっていくのか」</strong>という2つの手法の仕組みの違いが、学習の進み方に劇的な差を生み出します。</p>
+<p>本付録では、Gymnasium の定番グリッド環境である <strong><code>"FrozenLake-v1"</code>（凍った湖）</strong> を例題として取り上げ、エージェントの動きのアニメーションと<strong>状態価値 <span class="math inline">\(V(s)\)</span> のヒートマップ</strong>をリアルタイムに観察できる実験プログラムを動かしながら、モンテカルロ法と Q-learning の本質的な違いを視覚的に理解します。</p>
+<hr>
+</section>
+<section id="例題frozen-lake凍った湖環境" class="level2" data-number="A.2">
+<h2 data-number="A.2" class="anchored" data-anchor-id="例題frozen-lake凍った湖環境"><span class="header-section-number">A.2</span> 例題：Frozen Lake（凍った湖）環境</h2>
+<p><code>"FrozenLake-v1"</code> は、穴の開いた危険な「凍った湖（<span class="math inline">\(4 \times 4\)</span> の全16マス）」の上を、左上の<strong>スタート（<code>S</code>）</strong>から右下の<strong>ゴール（<code>G</code>）</strong>まで穴に落ちないように歩いて渡る環境です。</p>
+<svg viewbox="0 0 740 356" width="100%" height="356" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="fl-arrow-green" viewbox="0 0 10 10" refx="6" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a"></path>
+    </marker>
+    <marker id="fl-arrow-blue" viewbox="0 0 10 10" refx="6" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb"></path>
+    </marker>
+  </defs>
+
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【Gymnasium "FrozenLake-v1"（4×4 マップ）の構造】16個の状態（0〜15）と4方向の行動</text>
+
+  <!-- ==================== LEFT: 4x4 FROZEN LAKE GRID ==================== -->
+  <rect x="24" y="42" width="296" height="296" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"></rect>
+
+  <!-- Row 0 (y=54): S(0), F(1), F(2), F(3) -->
+  <rect x="36" y="54" width="64" height="64" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2"></rect>
+  <text x="43" y="68" font-size="9.5" font-weight="bold" fill="#1e40af">0</text>
+  <text x="68" y="90" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d4ed8">S</text>
+  <text x="68" y="108" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e40af">スタート</text>
+
+  <rect x="106" y="54" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"></rect>
+  <text x="113" y="68" font-size="9.5" fill="#475569">1</text>
+  <text x="138" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="138" y="108" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="176" y="54" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"></rect>
+  <text x="183" y="68" font-size="9.5" fill="#475569">2</text>
+  <text x="208" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="208" y="108" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="246" y="54" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"></rect>
+  <text x="253" y="68" font-size="9.5" fill="#475569">3</text>
+  <text x="278" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="278" y="108" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <!-- Row 1 (y=124): F(4), H(5), F(6), H(7) -->
+  <rect x="36" y="124" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"></rect>
+  <text x="43" y="138" font-size="9.5" fill="#475569">4</text>
+  <text x="68" y="161" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="68" y="178" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="106" y="124" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"></rect>
+  <text x="113" y="138" font-size="9.5" fill="#94a3b8">5</text>
+  <text x="138" y="160" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc">H (穴)</text>
+  <text x="138" y="177" text-anchor="middle" font-size="8.8" fill="#93c5fd">落下で終了</text>
+
+  <rect x="176" y="124" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"></rect>
+  <text x="183" y="138" font-size="9.5" fill="#475569">6</text>
+  <text x="208" y="161" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="208" y="178" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="246" y="124" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"></rect>
+  <text x="253" y="138" font-size="9.5" fill="#94a3b8">7</text>
+  <text x="278" y="160" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc">H (穴)</text>
+  <text x="278" y="177" text-anchor="middle" font-size="8.8" fill="#93c5fd">落下で終了</text>
+
+  <!-- Row 2 (y=194): F(8), F(9), F(10), H(11) -->
+  <rect x="36" y="194" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"></rect>
+  <text x="43" y="208" font-size="9.5" fill="#475569">8</text>
+  <text x="68" y="231" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="68" y="248" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="106" y="194" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"></rect>
+  <text x="113" y="208" font-size="9.5" fill="#475569">9</text>
+  <text x="138" y="231" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="138" y="248" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="176" y="194" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"></rect>
+  <text x="183" y="208" font-size="9.5" fill="#475569">10</text>
+  <text x="208" y="231" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="208" y="248" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="246" y="194" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"></rect>
+  <text x="253" y="208" font-size="9.5" fill="#94a3b8">11</text>
+  <text x="278" y="230" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc">H (穴)</text>
+  <text x="278" y="247" text-anchor="middle" font-size="8.8" fill="#93c5fd">落下で終了</text>
+
+  <!-- Row 3 (y=264): H(12), F(13), F(14), G(15) -->
+  <rect x="36" y="264" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"></rect>
+  <text x="43" y="278" font-size="9.5" fill="#94a3b8">12</text>
+  <text x="68" y="300" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc">H (穴)</text>
+  <text x="68" y="317" text-anchor="middle" font-size="8.8" fill="#93c5fd">落下で終了</text>
+
+  <rect x="106" y="264" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"></rect>
+  <text x="113" y="278" font-size="9.5" fill="#475569">13</text>
+  <text x="138" y="301" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="138" y="318" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="176" y="264" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"></rect>
+  <text x="183" y="278" font-size="9.5" fill="#475569">14</text>
+  <text x="208" y="301" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">F</text>
+  <text x="208" y="318" text-anchor="middle" font-size="9" fill="#64748b">氷 (報酬 0)</text>
+
+  <rect x="246" y="264" width="64" height="64" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"></rect>
+  <text x="253" y="278" font-size="9.5" font-weight="bold" fill="#15803d">15</text>
+  <text x="278" y="298" text-anchor="middle" font-size="15" font-weight="bold" fill="#15803d">G ★</text>
+  <text x="278" y="317" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#166534">報酬 +1.0</text>
+
+  <!-- Shortest Path Dashed Overlay -->
+  <path d="M 68,112 L 68,220 L 138,220 L 138,290 L 242,290" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-dasharray="5,3" marker-end="url(#fl-arrow-green)" opacity="0.85"></path>
+
+  <!-- ==================== RIGHT: SPEC CARDS ==================== -->
+  <!-- Card 1: State & Action -->
+  <rect x="338" y="42" width="378" height="104" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"></rect>
+  <text x="354" y="64" font-size="12" font-weight="bold" fill="#0d47a1">① 状態（State）と行動（Action）</text>
+  <text x="354" y="85" font-size="10.5" fill="#334155">・<tspan font-weight="bold">状態（全16通り）</tspan>：現在いるマスの番号 <tspan font-weight="bold" fill="#1d4ed8">0 〜 15</tspan>（左上 0 がスタート）</text>
+  <text x="354" y="105" font-size="10.5" fill="#334155">・<tspan font-weight="bold">行動（全4通り）</tspan>：<tspan font-weight="bold">0: 左(←)</tspan>、<tspan font-weight="bold">1: 下(↓)</tspan>、<tspan font-weight="bold">2: 右(→)</tspan>、<tspan font-weight="bold">3: 上(↑)</tspan></text>
+  <text x="354" y="125" font-size="10" fill="#64748b">　（※ 外周の枠に向かって進もうとした場合は、壁にぶつかって同じマスに留まる）</text>
+
+  <!-- Card 2: Sparse Reward -->
+  <rect x="338" y="156" width="378" height="88" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.6"></rect>
+  <text x="354" y="178" font-size="12" font-weight="bold" fill="#c2410c">② 報酬（Reward）：ゴールに着くまで手掛かりが「0」</text>
+  <text x="354" y="199" font-size="10.5" fill="#334155">・ゴール <tspan font-weight="bold" fill="#15803d">G (15)</tspan> に到達した瞬間だけ報酬 <tspan font-weight="bold" fill="#15803d">+1.0</tspan> を得てエピソード終了</text>
+  <text x="354" y="219" font-size="10.5" fill="#334155">・氷 <tspan font-weight="bold">F</tspan> の移動も、穴 <tspan font-weight="bold" fill="#1e3a5f">H</tspan> に落ちて終了したときも、報酬はすべて <tspan font-weight="bold" fill="#b91c1c">0.0</tspan></text>
+  <text x="354" y="236" font-size="9.5" fill="#9a3412">　⇒「G の +1.0 という価値がどうやってスタート S まで伝わるか」が比較の鍵！</text>
+
+  <!-- Card 3: Slippery vs Non-slippery -->
+  <rect x="338" y="254" width="378" height="84" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.6"></rect>
+  <text x="354" y="275" font-size="12" font-weight="bold" fill="#15803d">③ 氷の滑り設定（実験プログラムで [S] キーで切替可能）</text>
+  <text x="354" y="295" font-size="10.3" fill="#334155">・<tspan font-weight="bold">滑らない氷（初期設定）</tspan>：選んだ方向へ 100% 確実に移動（最短 6 歩でゴール）</text>
+  <text x="354" y="314" font-size="10.3" fill="#334155">・<tspan font-weight="bold">滑る氷（Gymnasium標準）</tspan>：選んだ方向に 1/3、左右直角の2方向に各 1/3 で滑る</text>
+  <text x="354" y="330" font-size="9.5" fill="#166534">　⇒ まず滑らない氷で伝わり方の違いを観察し、次に滑る氷で安定性の差を確かめよう！</text>
+</svg>
+<p>この環境の最大の特徴は、<strong>途中の氷のマス（<code>F</code>）を歩いても穴（<code>H</code>）に落ちても報酬は <code>0.0</code> であり、右下のゴール <code>G</code>（状態 <code>15</code>）に到達したときにだけ報酬 <code>+1.0</code> がもらえる</strong>という点です。</p>
+<p>学習を始める前は、すべてのマスの行動価値が <span class="math inline">\(Q(s, a) = 0\)</span> なので、各マスの推定状態価値 <strong><span class="math inline">\(V(s) = \max_a Q(s, a)\)</span></strong> もすべて <strong><span class="math inline">\(0.00\)</span></strong> です。ここから試行錯誤を繰り返したとき、右下のゴール <code>G</code> で初めて得られる <code>+1.0</code> の価値が、左上のスタート <code>S</code>（状態 <code>0</code>）までどのように広がっていくのかを見比べてみましょう。</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>練習問題 A-01：Frozen Lake 環境の最短経路と理論的な最適状態価値
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>上のマップ（<strong>滑らない氷</strong>、割引率 <strong><span class="math inline">\(\gamma = 0.9\)</span></strong>）を見て、次の問いに答えてみましょう。</p>
+<ol type="1">
+<li>スタート <code>S</code>（状態 <code>0</code>）から穴 <code>H</code> を避けてゴール <code>G</code>（状態 <code>15</code>）に到達するには、最短で何ステップ（何歩）かかりますか？また、最短経路は1通りだけでしょうか、それとも複数あるでしょうか？</li>
+<li>ゴール1歩手前の状態 <code>14</code> から右（<code>→</code>）へ進むと、直後に報酬 <span class="math inline">\(+1.0\)</span> を得て終了するため、最適状態価値は <strong><span class="math inline">\(V^*(14) = 1.00\)</span></strong> になります。では、ゴールから2歩手前の状態 <code>10</code>（または <code>13</code>）の最適状態価値 <strong><span class="math inline">\(V^*(10)\)</span></strong> と、スタート地点 <code>S</code>（状態 <code>0</code>）の最適状態価値 <strong><span class="math inline">\(V^*(0)\)</span></strong> はそれぞれいくらになりますか（小数第2位まで）？</li>
+</ol>
+</div>
+</div>
+<hr>
+</section>
+<section id="状態価値ヒートマップで見る2つの手法の決定的な違い" class="level2" data-number="A.3">
+<h2 data-number="A.3" class="anchored" data-anchor-id="状態価値ヒートマップで見る2つの手法の決定的な違い"><span class="header-section-number">A.3</span> 状態価値ヒートマップで見る2つの手法の決定的な違い</h2>
+<p>各マスの状態価値 <span class="math inline">\(V(s)\)</span>（<span class="math inline">\(0.00 \sim 1.00\)</span>）を、<strong>「<span class="math inline">\(0.00\)</span> は冷たい氷の水色、価値が高くなるほど黄色 <span class="math inline">\(\to\)</span> オレンジ <span class="math inline">\(\to\)</span> 濃い赤色」</strong>という<strong>ヒートマップ</strong>で表したとします。すると、モンテカルロ法と Q-learning では、次の<strong>3つの決定的な違い</strong>が目に見える形で現れます。</p>
+<svg viewbox="0 0 740 490" width="100%" height="490" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <defs>
+    <marker id="cmp-arrow-orange" viewbox="0 0 10 10" refx="6" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c"></path>
+    </marker>
+    <marker id="cmp-arrow-blue" viewbox="0 0 10 10" refx="6" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb"></path>
+    </marker>
+  </defs>
+
+  <text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">【ヒートマップの広がり方の比較】一本の道が一気に色づくモンテカルロ法 vs 1マスずつ波紋が広がる Q-learning</text>
+
+  <!-- ==================== TOP PANEL: MONTE CARLO ==================== -->
+  <rect x="18" y="38" width="704" height="210" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.8"></rect>
+  <rect x="18" y="38" width="704" height="28" rx="8" fill="#fed7aa"></rect>
+  <rect x="18" y="58" width="704" height="8" fill="#fed7aa"></rect>
+  <text x="32" y="57" font-size="12" font-weight="bold" fill="#9a3412">① モンテカルロ法：エピソード終了時に「その回に通った経路全体」を一括更新する</text>
+
+  <!-- MC Stage 1: Mid-episode -->
+  <rect x="32" y="76" width="202" height="158" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"></rect>
+  <text x="133" y="94" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412">(a) エピソード進行中（移動中）</text>
+  <!-- Mini 4x4 grid (cell=24, gap=3, start x=80, y=104) -->
+  <g stroke="#94a3b8" stroke-width="0.9">
+    <rect x="80" y="104" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"></rect>
+    <rect x="107" y="104" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="134" y="104" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="161" y="104" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+
+    <rect x="80" y="131" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"></rect>
+    <rect x="107" y="131" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+    <rect x="134" y="131" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="161" y="131" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+
+    <rect x="80" y="158" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"></rect>
+    <rect x="107" y="158" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"></rect>
+    <rect x="134" y="158" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="161" y="158" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+
+    <rect x="80" y="185" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+    <rect x="107" y="185" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="134" y="185" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="161" y="185" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"></rect>
+  </g>
+  <circle cx="119" cy="170" r="7" fill="#ea580c"></circle>
+  <text x="133" y="224" text-anchor="middle" font-size="9.2" fill="#7c2d12">履歴を記録するだけ（全マス 0 のまま）</text>
+
+  <line x1="236" y1="155" x2="262" y2="155" stroke="#ea580c" stroke-width="2.2" marker-end="url(#cmp-arrow-orange)"></line>
+
+  <!-- MC Stage 2: First Goal Episode Ends -->
+  <rect x="268" y="76" width="202" height="158" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"></rect>
+  <text x="369" y="94" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#c2410c">(b) 初めてゴールした終了直後！</text>
+  <!-- Mini 4x4 grid (start x=316, y=104): whole path 0->4->8->9->13->14 lit at once! -->
+  <g stroke="#94a3b8" stroke-width="0.9">
+    <rect x="316" y="104" width="24" height="24" rx="3" fill="#fde68a" stroke="#ea580c" stroke-width="1.8"></rect>
+    <rect x="343" y="104" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="370" y="104" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="397" y="104" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+
+    <rect x="316" y="131" width="24" height="24" rx="3" fill="#fcd34d" stroke="#ea580c" stroke-width="1.8"></rect>
+    <rect x="343" y="131" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+    <rect x="370" y="131" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="397" y="131" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+
+    <rect x="316" y="158" width="24" height="24" rx="3" fill="#fbbf24" stroke="#ea580c" stroke-width="1.8"></rect>
+    <rect x="343" y="158" width="24" height="24" rx="3" fill="#fb923c" stroke="#ea580c" stroke-width="1.8"></rect>
+    <rect x="370" y="158" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="397" y="158" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+
+    <rect x="316" y="185" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+    <rect x="343" y="185" width="24" height="24" rx="3" fill="#ea580c" stroke="#9a3412" stroke-width="1.8"></rect>
+    <rect x="370" y="185" width="24" height="24" rx="3" fill="#dc2626" stroke="#991b1b" stroke-width="1.8"></rect>
+    <rect x="397" y="185" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"></rect>
+  </g>
+  <path d="M 328,116 L 328,170 L 355,170 L 355,197 L 405,197" fill="none" stroke="#9a3412" stroke-width="2"></path>
+  <text x="369" y="224" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#c2410c">通った道すべてがスタートまで一斉に色づく！</text>
+
+  <line x1="472" y1="155" x2="498" y2="155" stroke="#ea580c" stroke-width="2.2" marker-end="url(#cmp-arrow-orange)"></line>
+
+  <!-- MC Stage 3: Effect of subsequent failures/variance -->
+  <rect x="504" y="76" width="204" height="158" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"></rect>
+  <text x="606" y="94" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412">(c) 数百エピソード後の特徴</text>
+  <text x="516" y="118" font-size="9.6" fill="#334155">・1回の成功で一気に道がつながる一方、</text>
+  <text x="516" y="135" font-size="9.6" fill="#334155">　その後の探索や氷のスリップで</text>
+  <text x="516" y="152" font-size="9.6" font-weight="bold" fill="#b91c1c">　途中で穴に落ちると、そこまでに</text>
+  <text x="516" y="169" font-size="9.6" font-weight="bold" fill="#b91c1c">　通った全マスに「0」が平均される</text>
+  <rect x="516" y="182" width="180" height="40" rx="5" fill="#fff1f2" stroke="#fda4af" stroke-width="1"></rect>
+  <text x="606" y="199" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#9f1239">スタートに近いほど途中の失敗も混ざり</text>
+  <text x="606" y="214" text-anchor="middle" font-size="9.2" fill="#9f1239">推定価値が低め・不安定になりやすい</text>
+
+  <!-- ==================== BOTTOM PANEL: Q-LEARNING ==================== -->
+  <rect x="18" y="262" width="704" height="212" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"></rect>
+  <rect x="18" y="262" width="704" height="28" rx="8" fill="#bfdbfe"></rect>
+  <rect x="18" y="282" width="704" height="8" fill="#bfdbfe"></rect>
+  <text x="32" y="281" font-size="12" font-weight="bold" fill="#1e3a8a">② Q-learning：1歩進むたびに移動先の最大価値を引き継ぐ「バケツリレー方式」</text>
+
+  <!-- QL Stage 1: First Goal Episode -->
+  <rect x="32" y="300" width="202" height="160" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.6"></rect>
+  <text x="133" y="318" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8">(a) 初めてゴールした直後</text>
+  <!-- Mini 4x4 grid (x=80, y=328): ONLY cell 14 lit! -->
+  <g stroke="#94a3b8" stroke-width="0.9">
+    <rect x="80" y="328" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="107" y="328" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="134" y="328" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="161" y="328" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+
+    <rect x="80" y="355" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="107" y="355" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+    <rect x="134" y="355" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="161" y="355" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+
+    <rect x="80" y="382" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="107" y="382" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="134" y="382" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="161" y="382" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+
+    <rect x="80" y="409" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+    <rect x="107" y="409" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="134" y="409" width="24" height="24" rx="3" fill="#fbbf24" stroke="#16a34a" stroke-width="2.4"></rect>
+    <rect x="161" y="409" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"></rect>
+  </g>
+  <text x="133" y="448" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1d4ed8">ゴール隣の「1マスだけ」が色づく！</text>
+
+  <line x1="236" y1="380" x2="262" y2="380" stroke="#2563eb" stroke-width="2.2" marker-end="url(#cmp-arrow-blue)"></line>
+
+  <!-- QL Stage 2: Subsequent episodes touch lit cells MID-EPISODE -->
+  <rect x="268" y="300" width="202" height="160" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"></rect>
+  <text x="369" y="318" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8">(b) 色づいたマスに入った「その瞬間」</text>
+  <!-- Mini 4x4 grid (x=316, y=328): wave expands to 10 & 13 mid-episode! -->
+  <g stroke="#94a3b8" stroke-width="0.9">
+    <rect x="316" y="328" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="343" y="328" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="370" y="328" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="397" y="328" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+
+    <rect x="316" y="355" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="343" y="355" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+    <rect x="370" y="355" width="24" height="24" rx="3" fill="#fde68a"></rect>
+    <rect x="397" y="355" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+
+    <rect x="316" y="382" width="24" height="24" rx="3" fill="#ecf6ff"></rect>
+    <rect x="343" y="382" width="24" height="24" rx="3" fill="#fde68a"></rect>
+    <rect x="370" y="382" width="24" height="24" rx="3" fill="#fcd34d" stroke="#16a34a" stroke-width="2.4"></rect>
+    <rect x="397" y="382" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+
+    <rect x="316" y="409" width="24" height="24" rx="3" fill="#1e3a5f"></rect>
+    <rect x="343" y="409" width="24" height="24" rx="3" fill="#fcd34d" stroke="#16a34a" stroke-width="2.4"></rect>
+    <rect x="370" y="409" width="24" height="24" rx="3" fill="#fb923c"></rect>
+    <rect x="397" y="409" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"></rect>
+  </g>
+  <circle cx="382" cy="421" r="6.5" fill="#1d4ed8"></circle>
+  <text x="369" y="448" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#15803d">終了前でも1歩ごとに波紋が1マス広がる！</text>
+
+  <line x1="472" y1="380" x2="498" y2="380" stroke="#2563eb" stroke-width="2.2" marker-end="url(#cmp-arrow-blue)"></line>
+
+  <!-- QL Stage 3: Converged Heatmap -->
+  <rect x="504" y="300" width="204" height="160" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.6"></rect>
+  <text x="606" y="318" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8">(c) 数百エピソード後の特徴</text>
+  <text x="516" y="341" font-size="9.6" fill="#334155">・途中で穴に落ちたエピソードでも、</text>
+  <text x="516" y="358" font-size="9.6" font-weight="bold" fill="#15803d">　それ以前のステップの更新は残る！</text>
+  <text x="516" y="375" font-size="9.6" fill="#334155">・移動先では「最良行動の見込み」だけを</text>
+  <text x="516" y="392" font-size="9.6" fill="#334155">　引き継ぐため探索ミスに引きずられない</text>
+  <rect x="516" y="404" width="180" height="42" rx="5" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"></rect>
+  <text x="606" y="421" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#166534">ゴールからスタートへ綺麗な濃淡ができ</text>
+  <text x="606" y="436" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#166534">理論上の最適状態価値 V*(s) に収束！</text>
+</svg>
+<section id="違い①いつヒートマップが変化するか更新のタイミング" class="level3" data-number="A.3.1">
+<h3 data-number="A.3.1" class="anchored" data-anchor-id="違い①いつヒートマップが変化するか更新のタイミング"><span class="header-section-number">A.3.1</span> 違い①：いつヒートマップが変化するか（更新のタイミング）</h3>
+<ul>
+<li><strong>モンテカルロ法（エピソード終了時の一括更新）</strong>: エージェントが氷の上を1歩、2歩…と歩いているアニメーションの最中は、<strong>ヒートマップの色も数値も一切変化しません</strong>。エージェントは通過した <code>(状態, 行動, 報酬)</code> の履歴をメモリに記録し続け、ゴールに到達するか穴に落ちて<strong>1エピソードが完全に終了した瞬間</strong>に、初めてゴール側から逆向きに収益 <span class="math inline">\(G_t\)</span> を計算して通過マスの価値をまとめて書き換えます。</li>
+<li><strong>Q-learning（1歩ごとのリアルタイム更新）</strong>: エピソードが終わるのを一切待ちません。エージェントが状態 <span class="math inline">\(s\)</span> から次の状態 <span class="math inline">\(s'\)</span> へ<strong>1歩移動したその瞬間に</strong>、移動先 <span class="math inline">\(s'\)</span> がすでに持っている状態価値 <span class="math inline">\(V(s') = \max_{a'} Q(s', a')\)</span> を手掛かりにして、元のマス <span class="math inline">\(s\)</span> の価値をその場で即座に書き換えます。そのため、<strong>たとえその数歩後にエージェントが穴 <code>H</code> に落ちてエピソードが失敗に終わったとしても、穴に落ちる前のステップで行われたバケツリレーの学習結果は消えずにしっかり残ります</strong>。</li>
+</ul>
+</section>
+<section id="違い②どのようにゴールからスタートへ価値が広がるか伝播の形" class="level3" data-number="A.3.2">
+<h3 data-number="A.3.2" class="anchored" data-anchor-id="違い②どのようにゴールからスタートへ価値が広がるか伝播の形"><span class="header-section-number">A.3.2</span> 違い②：どのようにゴールからスタートへ価値が広がるか（伝播の形）</h3>
+<ul>
+<li><strong>モンテカルロ法（「一本の道」が一気に浮かび上がる）</strong>: 初めてゴール <code>G</code> にたどり着いたエピソードが終わった瞬間、<strong>スタート <code>S</code> からゴール直前のマスまで、そのエピソードで通ったルート上のすべてのマスが一斉に色づきます</strong>。たった1回のゴール経験でスタート地点まで行動の手掛かりが届く一方、もしその1回目に遠回りのルートを通っていれば、その遠回りルートにそのまま価値がついてしまいます。</li>
+<li><strong>Q-learning（「波紋」のようにゴール周辺から1マスずつ広がる）</strong>: 初めてゴール <code>G</code> にたどり着いたエピソードでは、最後の1歩（たとえば <code>14 → 15</code>）でしか正の報酬が得られないため、<strong>ゴールのすぐ隣の1マス（状態 <code>14</code>）ただ1つだけ</strong>が色づき、それより手前のマスはすべて <code>0.00</code> のままです。 そして次回以降のエピソードでエージェントが状態 <code>14</code> に足を踏み入れた瞬間に2歩手前のマス（<code>10</code> や <code>13</code>）が色づき、さらにその次に3歩手前のマス（<code>6</code> や <code>9</code>）が色づく…というように、<strong>ゴールの周囲からスタート <code>S</code> に向かって1マスずつ波紋（バケツリレー）のように状態価値が広がっていきます</strong>。</li>
+</ul>
+</section>
+<section id="違い③学習が進んだあとの収束値と探索ミス滑りへの強さ" class="level3" data-number="A.3.3">
+<h3 data-number="A.3.3" class="anchored" data-anchor-id="違い③学習が進んだあとの収束値と探索ミス滑りへの強さ"><span class="header-section-number">A.3.3</span> 違い③：学習が進んだあとの収束値と「探索ミス・滑り」への強さ</h3>
+<ul>
+<li><strong>モンテカルロ法は「その後の探索ミスやスリップ」も丸ごと平均してしまう</strong>: 学習中も <span class="math inline">\(\varepsilon\)</span>-greedy 法（たとえば <span class="math inline">\(\varepsilon = 0.2\)</span>）でときどきランダムな行動を試すため、スタート <code>S</code> で正しい方向を選んでも、3歩目や4歩目のランダム探索（あるいは氷のスリップ）で穴に落ちて報酬 <code>0</code> になるエピソードが一定の割合で発生します。モンテカルロ法は「最終的に得られた結果」をそのまま平均するため、<strong>途中の探索ミスで穴に落ちるたびにスタート付近のマスの平均値まで引き下げられてしまい</strong>、理論上の最適状態価値（<span class="math inline">\(V^*(0) \approx 0.59\)</span>）よりも低い値にとどまります。</li>
+<li><strong>Q-learning は「移動先では最善を尽くす」と仮定して最高の見込みを引き継ぐ</strong>: 第9章で学んだとおり、Q-learning は1歩手前の行動を評価するとき、移動先の状態では<strong>一番評価が高い最善の行動（<span class="math inline">\(\max_{a'} Q(s', a')\)</span>）を選ぶはずだ</strong>という最高の見込みだけを基準にします。その後に探索でランダムな方向を試して穴に落ちたとしても手前のマスの評価は引きずり下げられないため、エピソードを重ねるとすべての氷マスが<strong>理論上の最適状態価値 <span class="math inline">\(V^*(s)\)</span>（<span class="math inline">\(1.00 \to 0.90 \to 0.81 \to 0.73 \to 0.66 \to 0.59\)</span>）へと正確に収束</strong>します。</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="実験プログラムによる視覚的比較" class="level2" data-number="A.4">
+<h2 data-number="A.4" class="anchored" data-anchor-id="実験プログラムによる視覚的比較"><span class="header-section-number">A.4</span> 実験プログラムによる視覚的比較</h2>
+<p>それでは、実際に実験プログラムを手元のパソコンにダウンロードして動かし、モンテカルロ法と Q-learning の違いを自分の目で確かめてみましょう。</p>
+<section id="実験プログラム-frozen_lake_cmp.py-の機能と画面構成" class="level3" data-number="A.4.1">
+<h3 data-number="A.4.1" class="anchored" data-anchor-id="実験プログラム-frozen_lake_cmp.py-の機能と画面構成"><span class="header-section-number">A.4.1</span> 実験プログラム <code>frozen_lake_cmp.py</code> の機能と画面構成</h3>
+<p>実験プログラム <code>frozen_lake_cmp.py</code> には、2つの手法の違いを直感的に比較できるよう、以下の機能が備わっています（これまでに導入済みの <code>gymnasium</code>・<code>pygame</code>・<code>numpy</code> のみで動作します）。</p>
+<ol type="1">
+<li><strong>1エピソードのアニメーション実行と状態価値ヒートマップ表示</strong>: キー（<code>[Space]</code>）を押すと1エピソードを実行し、エージェントがスタート <code>S(0)</code> から移動する様子をアニメーション表示するとともに、その時点の各マスの状態価値 <span class="math inline">\(V(s) = \max_a Q(s, a)\)</span> を<strong>ヒートマップの色・数値・推奨行動の矢印</strong>でリアルタイム表示します。</li>
+<li><strong>次のエピソードの実行と 100 エピソードまとめて高速実行</strong>: <code>[Space]</code> キーを押すたびに次の1エピソードを実行できるほか、<code>[F]</code> キーを押すとアニメーションを省略して <strong>100 エピソード分をまとめて一気に学習</strong>させることができます（さらに序盤の観察用に、価値が変化する次のエピソードまで自動スキップしてアニメーション再生する <code>[G]</code> キーも用意しています）。</li>
+<li><strong>モンテカルロ法と Q-learning のワンタッチ切り替え（自動リセット）</strong>: <code>[1]</code> キー（モンテカルロ法）・<code>[2]</code> キー（Q-learning）・<code>[M]</code> キー（交互切替）または画面右上のタブクリックで、いつでもアルゴリズムを切り替えられます。<strong>アルゴリズムを切り替えたときは、公平に最初から比較できるよう、学習データは自動的に初期状態（エピソード 0・全マスの価値 <code>0.00</code>）に戻ります</strong>。</li>
+</ol>
+<svg viewbox="0 0 740 430" width="100%" height="430" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;">
+  <!-- Outer Window -->
+  <rect x="16" y="12" width="708" height="406" rx="10" fill="#f4f7fb" stroke="#334155" stroke-width="2.2"></rect>
+  <path d="M 16,22 Q 16,12 26,12 L 714,12 Q 724,12 724,22 L 724,36 L 16,36 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"></path>
+  <circle cx="32" cy="24" r="4.2" fill="#ef4444"></circle>
+  <circle cx="46" cy="24" r="4.2" fill="#f59e0b"></circle>
+  <circle cx="60" cy="24" r="4.2" fill="#10b981"></circle>
+  <text x="370" y="28" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#334155">Frozen Lake 視覚比較：モンテカルロ法 vs Q-learning (frozen_lake_cmp.py)</text>
+
+  <!-- Header & Mode Tabs -->
+  <text x="32" y="58" font-size="12.5" font-weight="bold" fill="#0f172a">Frozen Lake 視覚比較：モンテカルロ法 vs Q-learning</text>
+  <rect x="422" y="42" width="140" height="24" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"></rect>
+  <text x="492" y="58" text-anchor="middle" font-size="9.5" fill="#64748b">○ [1] モンテカルロ法</text>
+  <rect x="568" y="42" width="140" height="24" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"></rect>
+  <text x="638" y="58" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">● [2] Q-learning</text>
+
+  <!-- Status Banner -->
+  <rect x="30" y="72" width="680" height="42" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5"></rect>
+  <text x="42" y="88" font-size="9.8" font-weight="bold" fill="#1e293b">エピソード数: 82 回 ｜ ゴール到達: 1 回 ｜ 氷 [S]: 滑らない氷 (決定的) ｜ γ=0.90, ε=0.20, α=0.30</text>
+  <text x="42" y="105" font-size="9.3" font-weight="bold" fill="#15803d">★ Q-learning 1歩更新！ 状態 10 (↓): Q = 0.000 → 0.081 （移動先 14 の最大Q値 0.300 をその場で即座に反映！）</text>
+
+  <!-- Left Grid Card -->
+  <rect x="30" y="122" width="376" height="232" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"></rect>
+  <text x="42" y="139" font-size="10.5" font-weight="bold" fill="#0f172a">氷の湖 (4×4) と状態価値 V(s) ヒートマップ</text>
+
+  <!-- 4x4 Grid inside Left Card (cell=46, gap=4, origin x=44, y=148) -->
+  <!-- Row 0 -->
+  <rect x="44" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"></rect>
+  <text x="49" y="159" font-size="8" fill="#475569">S(0)</text>
+  <text x="77" y="177" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="114" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"></rect>
+  <text x="119" y="159" font-size="8" fill="#475569">1</text>
+  <text x="147" y="177" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="184" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"></rect>
+  <text x="189" y="159" font-size="8" fill="#475569">2</text>
+  <text x="217" y="177" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="254" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"></rect>
+  <text x="259" y="159" font-size="8" fill="#475569">3</text>
+  <text x="287" y="177" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <!-- Row 1 -->
+  <rect x="44" y="198" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"></rect>
+  <text x="49" y="209" font-size="8" fill="#475569">4</text>
+  <text x="77" y="227" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="114" y="198" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"></rect>
+  <text x="147" y="225" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">H (穴)</text>
+
+  <rect x="184" y="198" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"></rect>
+  <text x="189" y="209" font-size="8" fill="#475569">6</text>
+  <text x="217" y="227" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="254" y="198" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"></rect>
+  <text x="287" y="225" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">H (穴)</text>
+
+  <!-- Row 2 -->
+  <rect x="44" y="248" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"></rect>
+  <text x="49" y="259" font-size="8" fill="#475569">8</text>
+  <text x="77" y="277" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="114" y="248" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"></rect>
+  <text x="119" y="259" font-size="8" fill="#475569">9</text>
+  <text x="147" y="277" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="184" y="248" width="66" height="46" rx="5" fill="#fef08a" stroke="#16a34a" stroke-width="2.5"></rect>
+  <text x="189" y="259" font-size="8" font-weight="bold" fill="#1e293b">10</text>
+  <text x="241" y="259" font-size="9" font-weight="bold" fill="#b45309">↓</text>
+  <text x="217" y="277" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">0.08</text>
+
+  <rect x="254" y="248" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"></rect>
+  <text x="287" y="275" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">H (穴)</text>
+
+  <!-- Row 3 -->
+  <rect x="44" y="298" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"></rect>
+  <text x="77" y="325" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0">H (穴)</text>
+
+  <rect x="114" y="298" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"></rect>
+  <text x="119" y="309" font-size="8" fill="#475569">13</text>
+  <text x="147" y="327" text-anchor="middle" font-size="9.5" fill="#64748b">0.00</text>
+
+  <rect x="184" y="298" width="66" height="46" rx="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"></rect>
+  <text x="189" y="309" font-size="8" font-weight="bold" fill="#1e293b">14</text>
+  <text x="241" y="309" font-size="9" font-weight="bold" fill="#b45309">→</text>
+  <text x="217" y="321" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">0.30</text>
+  <circle cx="217" cy="335" r="8" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"></circle>
+  <text x="217" y="338" text-anchor="middle" font-size="7" font-weight="bold" fill="#ffffff">AI</text>
+
+  <rect x="254" y="298" width="66" height="46" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="2"></rect>
+  <text x="287" y="321" text-anchor="middle" font-size="10" font-weight="bold" fill="#15803d">G ★</text>
+  <text x="287" y="336" text-anchor="middle" font-size="8.5" fill="#166534">+1.0</text>
+
+  <!-- Trajectory line 0->1->2->6->10->14 -->
+  <path d="M 77,185 L 217,185 L 217,335" fill="none" stroke="#2563eb" stroke-width="2" opacity="0.8"></path>
+
+  <!-- Colorbar inside Left Card -->
+  <defs>
+    <lineargradient id="fl-cbar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cd2424"></stop>
+      <stop offset="35%" stop-color="#ea580c"></stop>
+      <stop offset="70%" stop-color="#fdd858"></stop>
+      <stop offset="96%" stop-color="#fef3c7"></stop>
+      <stop offset="100%" stop-color="#ebf5ff"></stop>
+    </lineargradient>
+  </defs>
+  <rect x="342" y="156" width="14" height="180" fill="url(#fl-cbar)" stroke="#94a3b8"></rect>
+  <text x="362" y="162" font-size="8.5" fill="#475569">1.00</text>
+  <text x="362" y="249" font-size="8.5" fill="#475569">0.50</text>
+  <text x="362" y="336" font-size="8.5" fill="#475569">0 (氷)</text>
+
+  <!-- Right Monitor Panels -->
+  <rect x="418" y="122" width="292" height="70" rx="8" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"></rect>
+  <text x="428" y="139" font-size="10" font-weight="bold" fill="#1e3a8a">【Q-learning】1歩進むたびにバケツリレー更新</text>
+  <text x="428" y="156" font-size="8.8" fill="#334155">・1歩動くたび移動先の max Q(s') から即座に更新</text>
+  <text x="428" y="172" font-size="8.8" fill="#334155">・途中で穴に落ちても、それ以前の更新は保持される</text>
+
+  <rect x="418" y="200" width="292" height="92" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"></rect>
+  <text x="428" y="217" font-size="9.8" font-weight="bold" fill="#1e3a8a">リアルタイム観察：直前の1歩のバケツリレー更新</text>
+  <text x="428" y="234" font-size="9" font-weight="bold" fill="#0f172a">遷移: 状態 10 ──[ ↓ Down ]──→ 次状態 14</text>
+  <rect x="426" y="241" width="276" height="44" rx="5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"></rect>
+  <text x="434" y="256" font-size="8.7" fill="#334155">直後の報酬 r: +0.00 ｜ 移動先見込み: 0.90 × 0.300 = 0.270</text>
+  <text x="434" y="274" font-size="9.3" font-weight="bold" fill="#15803d">Q(10, ↓) : 0.000 ──→ 0.081 ★エピソード途中で即更新!</text>
+
+  <rect x="418" y="300" width="292" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"></rect>
+  <text x="428" y="317" font-size="9.5" font-weight="bold" fill="#0f172a">価値が広がった氷マス数 (V &gt; 0): 2 / 11 マス</text>
+  <rect x="428" y="325" width="272" height="8" rx="4" fill="#e2e8f0"></rect>
+  <rect x="428" y="325" width="50" height="8" rx="4" fill="#2563eb"></rect>
+  <text x="428" y="346" font-size="8.5" fill="#475569">スタート V(0) = 0.00 / ゴール隣 V(14) = 0.30</text>
+
+  <!-- Bottom Control Bar -->
+  <rect x="30" y="362" width="680" height="46" rx="8" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.5"></rect>
+  <rect x="40" y="370" width="112" height="26" rx="5" fill="#1d4ed8"></rect>
+  <text x="96" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#ffffff">[Space] 1エピソード</text>
+  <rect x="158" y="370" width="112" height="26" rx="5" fill="#15803d"></rect>
+  <text x="214" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#ffffff">[F] +100エピソード</text>
+  <rect x="276" y="370" width="118" height="26" rx="5" fill="#b45309"></rect>
+  <text x="335" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#ffffff">[G] 次の更新を再生</text>
+  <rect x="400" y="370" width="122" height="26" rx="5" fill="#ffffff" stroke="#94a3b8"></rect>
+  <text x="461" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#1e293b">[M] 手法切替(初期化)</text>
+  <rect x="528" y="370" width="102" height="26" rx="5" fill="#ffffff" stroke="#94a3b8"></rect>
+  <text x="579" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#1e293b">[S] 氷の滑り切替</text>
+  <rect x="636" y="370" width="64" height="26" rx="5" fill="#ffffff" stroke="#94a3b8"></rect>
+  <text x="668" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#b91c1c">[R] リセット</text>
+</svg>
+</section>
+<section id="ダウンロードと実行手順" class="level3" data-number="A.4.2">
+<h3 data-number="A.4.2" class="anchored" data-anchor-id="ダウンロードと実行手順"><span class="header-section-number">A.4.2</span> ダウンロードと実行手順</h3>
+<ol type="1">
+<li><strong>プログラムのダウンロード</strong>: 以下のリンクをクリック（または右クリックして「リンク先を別名で保存」）し、作業フォルダに <code>frozen_lake_cmp.py</code> を保存してください。
+<ul>
+<li>📥 <strong><a href="frozen_lake_cmp.py" download="frozen_lake_cmp.py"><code>frozen_lake_cmp.py</code> をダウンロードする</a></strong></li>
+</ul></li>
+<li><strong>ターミナルからの実行方法</strong>: ファイルが保存されているフォルダでターミナル（コマンドプロンプト / PowerShell）を開き、以下のコマンドを実行します：
+<ul>
+<li><p><strong>Windows の場合</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="ex">python</span> frozen_lake_cmp.py</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p><strong>macOS の場合</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a><span class="ex">python3</span> frozen_lake_cmp.py</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>（※ macOS では実行中にターミナルへ <code>error messaging the mach port for IMKCFRunLoopWakeUpReliable</code> というメッセージが表示されることがありますが、macOS の文字入力システムが出す無害な通知であり、プログラムの動作には影響ありません。）</p></li>
+</ul></li>
+<li><strong>キーボード操作一覧（画面上のボタンクリックでも同じ操作ができます）</strong>:</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 55%">
+<col style="width: 44%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">キー操作</th>
+<th style="text-align: left;">動作内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><strong><code>[Space]</code></strong>（または <code>[Enter]</code>）</td>
+<td style="text-align: left;"><strong>1エピソードを実行</strong>し、エージェントの移動をアニメーション表示する（移動中に押すとそのエピソードの残りを即座に完了）</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><strong><code>[F]</code></strong></td>
+<td style="text-align: left;">アニメーションを省略して <strong>100エピソードをまとめて高速実行</strong>する</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><strong><code>[G]</code></strong></td>
+<td style="text-align: left;">価値 <span class="math inline">\(Q(s, a)\)</span> が変化する（またはゴールする）<strong>次のエピソードまで進めてアニメーション再生</strong>する</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><strong><code>[1]</code> / <code>[2]</code> / <code>[M]</code></strong></td>
+<td style="text-align: left;"><strong><code>[1]</code>：モンテカルロ法</strong>、<strong><code>[2]</code>：Q-learning</strong>、<strong><code>[M]</code>：交互切替</strong>（<strong>切り替えた時は学習は初期状態に戻る</strong>）</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><strong><code>[S]</code></strong></td>
+<td style="text-align: left;">氷の設定を <strong>「滑らない氷（決定的）」⇄「滑る氷（確率 1/3 でスリップ）」</strong> に切り替える（学習は初期状態に戻る）</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><strong><code>[R]</code></strong> / <strong><code>[ESC]</code></strong></td>
+<td style="text-align: left;"><strong><code>[R]</code></strong>：現在の設定のまま学習を初期状態（0回）にリセット ／ <strong><code>[ESC]</code></strong>：終了</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+</section>
+<section id="ステップバイステップ観察ガイド" class="level2" data-number="A.5">
+<h2 data-number="A.5" class="anchored" data-anchor-id="ステップバイステップ観察ガイド"><span class="header-section-number">A.5</span> ステップバイステップ観察ガイド</h2>
+<p>プログラムを起動したら、次の <strong>実験①〜実験③</strong> の順番にキーを押して、2つの手法の動きを見比べてみましょう。</p>
+<section id="実験①1エピソードごとの更新タイミングと最初のゴールを比較する" class="level3" data-number="A.5.1">
+<h3 data-number="A.5.1" class="anchored" data-anchor-id="実験①1エピソードごとの更新タイミングと最初のゴールを比較する"><span class="header-section-number">A.5.1</span> 実験①：1エピソードごとの更新タイミングと「最初のゴール」を比較する</h3>
+<ol type="1">
+<li><strong>モンテカルロ法での観察（起動直後の状態）</strong>:
+<ul>
+<li>まず <strong><code>[Space]</code> キー</strong>を2〜3回押してみましょう。まだ一度もゴールしていないうちは、ランダムに歩いて穴 <code>H</code> に落ち、報酬が <code>0</code> なのでどのマスも冷たい氷色（<code>0.00</code>）のままであることが分かります。</li>
+<li>次に <strong><code>[G]</code> キー</strong>を1回押して、「初めてゴールに到達するエピソード」のアニメーションをじっくり観察してください。
+<ul>
+<li>エージェントが歩いている<strong>途中</strong>は、通過マスにオレンジ色の枠（履歴記録中）がつくだけで、数値はまだ <code>0.00</code> のままです。</li>
+<li>そしてゴール <code>G(15)</code> に飛び込んだ<strong>終了の瞬間</strong>、<strong>スタート <code>S(0)</code> からゴール手前まで、今回通ったすべてのマスが一斉に暖色に色づく</strong>ことを確認しましょう！</li>
+</ul></li>
+<li>続けて <strong><code>[Space]</code> キー</strong>を何回か押すと、途中で穴に落ちたエピソードの終了時に、通ったマスの平均価値が少しずつ下がる様子も観察できます。</li>
+</ul></li>
+<li><strong>Q-learning に切り替えて同じ場面を観察</strong>:
+<ul>
+<li><strong><code>[2]</code> キー</strong>（または <strong><code>[M]</code> キー</strong>）を押して <strong>Q-learning</strong> に切り替えます（エピソード数が <code>0</code> に戻り、すべてのマスが初期状態の <code>0.00</code> にリセットされます）。</li>
+<li>ここで <strong><code>[G]</code> キー</strong>を1回押して、「初めてゴールに到達するエピソード」を観察してください。モンテカルロ法のときとは対照的に、<strong>ゴールの1歩手前のマス（<code>14</code>）ただ1つだけが <code>0.30</code> に色づき、それ以外のマスはすべて <code>0.00</code> のまま</strong>です！</li>
+<li>もう1回 <strong><code>[G]</code> キー</strong>を押して次の更新エピソードを観察しましょう。エージェントが先ほど色づいたマス <code>14</code> に足を踏み入れた<strong>その瞬間（まだエピソードが終わっていない途中！）</strong>に、1つ手前のマス（<code>10</code> や <code>13</code>）が緑色に光って <code>0.08</code> に即座に更新される「バケツリレー」の瞬間が目撃できます。さらに <strong><code>[G]</code> キー</strong>を数回押すと、ゴール周辺からスタートへ向かって1マスずつ波紋が広がっていく様子がはっきり分かります。</li>
+</ul></li>
+</ol>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>練習問題 A-02：1エピソード実行時のヒートマップの変化の観察
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>frozen_lake_cmp.py</code> を動かして実験①を行い、次の問いに答えてみましょう。</p>
+<ol type="1">
+<li>初期状態から初めてゴール <code>G(15)</code> に到達した1エピソードが完了した直後、「色づいた氷マスの数（<span class="math inline">\(V(s) &gt; 0\)</span> となったマスの数）」は<strong>モンテカルロ法</strong>と <strong>Q-learning</strong> でそれぞれどのようになりましたか？</li>
+<li>Q-learning において、あるエピソードでエージェントが「すでに価値がついているマス（例：状態 <code>14</code>）」を通過したあと、ゴールできずに誤って「穴 <code>H</code>（例：状態 <code>11</code> や <code>12</code>）」に落ちてしまったとします。そのエピソードで行われたバケツリレーの更新は消えてしまうでしょうか、それとも残るでしょうか？実際に観察して確かめてみましょう。</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="実験②f-キー100エピソードで収束後のヒートマップを比較する" class="level3" data-number="A.5.2">
+<h3 data-number="A.5.2" class="anchored" data-anchor-id="実験②f-キー100エピソードで収束後のヒートマップを比較する"><span class="header-section-number">A.5.2</span> 実験②：<code>[F]</code> キー（+100エピソード）で収束後のヒートマップを比較する</h3>
+<p>次に、<strong><code>[1]</code> キー（モンテカルロ法）</strong>と <strong><code>[2]</code> キー（Q-learning）</strong>のそれぞれで、初期状態から <strong><code>[F]</code> キー（+100エピソードまとめて実行）を3〜5回（300〜500エピソード）</strong>押して、学習が進んだあとのヒートマップと <code>[Space]</code> キーでの歩き方を比べてみましょう。</p>
+<ul>
+<li><strong>Q-learning で 300〜500 エピソード進めたとき</strong>: ゴール隣の <code>1.00</code> から <code>0.90</code> <span class="math inline">\(\to\)</span> <code>0.81</code> <span class="math inline">\(\to\)</span> <code>0.73</code> <span class="math inline">\(\to\)</span> <code>0.66</code> <span class="math inline">\(\to\)</span> スタート <code>S(0)</code> の <strong><code>0.59</code></strong> まで、練習問題 A-01 で計算した<strong>理論上の最適状態価値 <span class="math inline">\(V^*(s)\)</span> とピタリと一致する美しいグラデーション</strong>が完成します。</li>
+<li><strong>モンテカルロ法で 300〜500 エピソード進めたとき</strong>: ゴールへの道筋はしっかり学習されて <code>[Space]</code> キーでゴールできるようになりますが、スタート <code>S(0)</code> の価値は <code>0.30〜0.45</code> 程度にとどまります。これは、学習序盤に失敗した <code>0.0</code> の記録や、移動途中で <span class="math inline">\(\varepsilon = 0.2\)</span> のランダム探索によって穴に落ちた回の <code>0.0</code> もすべて標本平均に含まれているためです。</li>
+</ul>
+</section>
+<section id="実験③s-キーで滑る氷確率的環境に切り替えて比較する" class="level3" data-number="A.5.3">
+<h3 data-number="A.5.3" class="anchored" data-anchor-id="実験③s-キーで滑る氷確率的環境に切り替えて比較する"><span class="header-section-number">A.5.3</span> 実験③：<code>[S]</code> キーで「滑る氷（確率的環境）」に切り替えて比較する</h3>
+<p>最後に、<strong><code>[S]</code> キー</strong>を押して Gymnasium 標準の<strong>「滑る氷（選んだ方向に 1/3、左右直角の方向に各 1/3 の確率で滑る環境）」</strong>に切り替え、モンテカルロ法と Q-learning のそれぞれで <strong><code>[F]</code> キー（+100エピソード）を5回（500エピソード）</strong>押してみましょう。</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>滑る氷の環境で Q-learning が見つけ出す「壁を使った安全策」に注目！
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>滑る氷（<code>is_slippery=True</code>）で Q-learning を 500〜1,000 エピソード学習させると、たとえば穴 <code>5</code> の左隣にある<strong>状態 <code>4</code></strong> の推奨矢印が、下（<code>↓</code>）ではなく<strong>左の壁に向かう <code>←</code></strong> になることがあります！</p>
+<p>なぜでしょうか？もし状態 <code>4</code> で下（<code>↓</code>）を選ぶと、1/3 の確率で右へ滑って穴 <code>5</code> に落ちてしまいます。しかし<strong>あえて左の壁（<code>←</code>）に向かって進めば、直進（1/3）は壁で安全に跳ね返り、左右へのスリップ（各 1/3）は上（<code>0</code>）か下（<code>8</code>）へ滑るため、右の穴 <code>5</code> に落ちる確率を 0% にできる</strong>からです！人間が教えていないにもかかわらず、バケツリレーの数値更新だけでこのような巧妙な安全策を見つけ出すのも強化学習の面白さです。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>練習問題 A-03：100エピソード一括学習と「滑る氷」での比較実験
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>滑らない氷</strong>の設定で、モンテカルロ法（<code>[1]</code>）と Q-learning（<code>[2]</code>）をそれぞれ <strong><code>[F]</code> キーで 500 エピソード</strong>学習させたとき、スタート地点 <code>S(0)</code> の状態価値 <span class="math inline">\(V(0)\)</span> がより理論最適値（<code>0.59</code>）に近くなるのはどちらの手法ですか？また、もう一方の手法で <span class="math inline">\(V(0)\)</span> が低めになる理由を説明してみましょう。</li>
+<li><strong><code>[S]</code> キーで「滑る氷」</strong>に切り替えて、モンテカルロ法と Q-learning をそれぞれ <strong><code>[F]</code> キーで 500 エピソード</strong>実行したとき、画面上部の「ゴール到達回数」やヒートマップの広がり方にどのような違いが現れますか？確認してみましょう。</li>
+</ol>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="まとめ" class="level2" data-number="A.6">
+<h2 data-number="A.6" class="anchored" data-anchor-id="まとめ"><span class="header-section-number">A.6</span> まとめ</h2>
+<p>本付録で確認したモンテカルロ法と Q-learning の視覚的・構造的な違いを整理します。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">比較の観点</th>
+<th style="text-align: left;">モンテカルロ法（Monte Carlo Method）</th>
+<th style="text-align: left;">Q-learning（Q学習）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>1エピソード中の更新タイミング</strong></td>
+<td style="text-align: left;">移動中は一切更新せず、<strong>エピソード終了時</strong>に通過した全マスを逆向きに<strong>一括更新</strong>する。</td>
+<td style="text-align: left;"><strong>1歩移動するたび</strong>に、移動先の最大価値 <span class="math inline">\(\max_{a'} Q(s', a')\)</span> を手掛かりに<strong>その場で即更新</strong>する。</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>初回ゴール時のヒートマップ</strong></td>
+<td style="text-align: left;">スタートからゴール手前まで、<strong>その回に通った一本の道すべてが一斉に色づく</strong>。</td>
+<td style="text-align: left;"><strong>ゴールのすぐ隣の1マスだけ</strong>が色づき、以降はゴール周辺から<strong>1マスずつ波紋のように広がる</strong>。</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>途中で穴に落ちたエピソード</strong></td>
+<td style="text-align: left;">通過した全マスに収益 <code>0</code> が記録され、平均値が引き下げられる。</td>
+<td style="text-align: left;">穴に落ちる前のステップで行われたバケツリレーの更新は<strong>消えずにそのまま活かされる</strong>。</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>収束値と確率環境への強さ</strong></td>
+<td style="text-align: left;">途中の探索ミスやスリップによる失敗も丸ごと平均されるため、値が低めになりばらつきに弱い。</td>
+<td style="text-align: left;">移動先で最良行動をとる見込みだけを引き継ぐため、<strong>真の最適状態価値 <span class="math inline">\(V^*(s)\)</span> へ安定して収束</strong>する。</td>
+</tr>
+</tbody>
+</table>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./14_summary.html" class="pagination-link" aria-label="ミニプロジェクト成果発表とまとめ">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">ミニプロジェクト成果発表とまとめ</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">ソースコード</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-label="1"></a><span class="fu"># モンテカルロ法とQ-learningの視覚的比較</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-label="2"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-label="3"></a><span class="fu">## 本章のねらい</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-label="4"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-label="5"></a>第8章と第9章では、強化学習の代表的な2つの学習アルゴリズムである**モンテカルロ法（Monte Carlo Method）**と**Q-learning（Q学習）**を学びました。第9章のブラックジャックでは、わずか1〜3手で勝負がつく短いゲームだったため、どちらの手法を使っても同じように基本戦略を獲得できました。</span>
+<span id="cb3-6"><a href="#cb3-6" aria-label="6"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-label="7"></a>しかし、スタートからゴールまでに何歩も移動する必要がある迷路やグリッド（マス目）の環境では、**「いつ価値を更新するのか」「ゴールで得られた報酬の情報がどのようにスタート地点まで伝わっていくのか」**という2つの手法の仕組みの違いが、学習の進み方に劇的な差を生み出します。</span>
+<span id="cb3-8"><a href="#cb3-8" aria-label="8"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-label="9"></a>本付録では、Gymnasium の定番グリッド環境である **`"FrozenLake-v1"`（凍った湖）** を例題として取り上げ、エージェントの動きのアニメーションと**状態価値 $V(s)$ のヒートマップ**をリアルタイムに観察できる実験プログラムを動かしながら、モンテカルロ法と Q-learning の本質的な違いを視覚的に理解します。</span>
+<span id="cb3-10"><a href="#cb3-10" aria-label="10"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-label="11"></a>---</span>
+<span id="cb3-12"><a href="#cb3-12" aria-label="12"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-label="13"></a><span class="fu">## 例題：Frozen Lake（凍った湖）環境</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-label="14"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-label="15"></a><span class="in">`"FrozenLake-v1"`</span> は、穴の開いた危険な「凍った湖（$4 \times 4$ の全16マス）」の上を、左上の**スタート（`S`）**から右下の**ゴール（`G`）**まで穴に落ちないように歩いて渡る環境です。</span>
+<span id="cb3-16"><a href="#cb3-16" aria-label="16"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-label="17"></a><span class="in">```{=html}</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-label="18"></a><span class="in">&lt;svg viewBox="0 0 740 356" width="100%" height="356" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-label="19"></a><span class="in">  &lt;defs&gt;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-label="20"></a><span class="in">    &lt;marker id="fl-arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-label="21"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" /&gt;</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-label="22"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-label="23"></a><span class="in">    &lt;marker id="fl-arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-label="24"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" /&gt;</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-label="25"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-label="26"></a><span class="in">  &lt;/defs&gt;</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-label="27"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-label="28"></a><span class="in">  &lt;text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;【Gymnasium "FrozenLake-v1"（4×4 マップ）の構造】16個の状態（0〜15）と4方向の行動&lt;/text&gt;</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-label="29"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-label="30"></a><span class="in">  &lt;!-- ==================== LEFT: 4x4 FROZEN LAKE GRID ==================== --&gt;</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-label="31"></a><span class="in">  &lt;rect x="24" y="42" width="296" height="296" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-label="32"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-label="33"></a><span class="in">  &lt;!-- Row 0 (y=54): S(0), F(1), F(2), F(3) --&gt;</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-label="34"></a><span class="in">  &lt;rect x="36" y="54" width="64" height="64" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2"/&gt;</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-label="35"></a><span class="in">  &lt;text x="43" y="68" font-size="9.5" font-weight="bold" fill="#1e40af"&gt;0&lt;/text&gt;</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-label="36"></a><span class="in">  &lt;text x="68" y="90" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d4ed8"&gt;S&lt;/text&gt;</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-label="37"></a><span class="in">  &lt;text x="68" y="108" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e40af"&gt;スタート&lt;/text&gt;</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-label="38"></a></span>
+<span id="cb3-39"><a href="#cb3-39" aria-label="39"></a><span class="in">  &lt;rect x="106" y="54" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-label="40"></a><span class="in">  &lt;text x="113" y="68" font-size="9.5" fill="#475569"&gt;1&lt;/text&gt;</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-label="41"></a><span class="in">  &lt;text x="138" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155"&gt;F&lt;/text&gt;</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-label="42"></a><span class="in">  &lt;text x="138" y="108" text-anchor="middle" font-size="9" fill="#64748b"&gt;氷 (報酬 0)&lt;/text&gt;</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-label="43"></a></span>
+<span id="cb3-44"><a href="#cb3-44" aria-label="44"></a><span class="in">  &lt;rect x="176" y="54" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-label="45"></a><span class="in">  &lt;text x="183" y="68" font-size="9.5" fill="#475569"&gt;2&lt;/text&gt;</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-label="46"></a><span class="in">  &lt;text x="208" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155"&gt;F&lt;/text&gt;</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-label="47"></a><span class="in">  &lt;text x="208" y="108" text-anchor="middle" font-size="9" fill="#64748b"&gt;氷 (報酬 0)&lt;/text&gt;</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-label="48"></a></span>
+<span id="cb3-49"><a href="#cb3-49" aria-label="49"></a><span class="in">  &lt;rect x="246" y="54" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-label="50"></a><span class="in">  &lt;text x="253" y="68" font-size="9.5" fill="#475569"&gt;3&lt;/text&gt;</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-label="51"></a><span class="in">  &lt;text x="278" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155"&gt;F&lt;/text&gt;</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-label="52"></a><span class="in">  &lt;text x="278" y="108" text-anchor="middle" font-size="9" fill="#64748b"&gt;氷 (報酬 0)&lt;/text&gt;</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-label="53"></a></span>
+<span id="cb3-54"><a href="#cb3-54" aria-label="54"></a><span class="in">  &lt;!-- Row 1 (y=124): F(4), H(5), F(6), H(7) --&gt;</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-label="55"></a><span class="in">  &lt;rect x="36" y="124" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-label="56"></a><span class="in">  &lt;text x="43" y="138" font-size="9.5" fill="#475569"&gt;4&lt;/text&gt;</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-label="57"></a><span class="in">  &lt;text x="68" y="161" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155"&gt;F&lt;/text&gt;</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-label="58"></a><span class="in">  &lt;text x="68" y="178" text-anchor="middle" font-size="9" fill="#64748b"&gt;氷 (報酬 0)&lt;/text&gt;</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-label="59"></a></span>
+<span id="cb3-60"><a href="#cb3-60" aria-label="60"></a><span class="in">  &lt;rect x="106" y="124" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"/&gt;</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-label="61"></a><span class="in">  &lt;text x="113" y="138" font-size="9.5" fill="#94a3b8"&gt;5&lt;/text&gt;</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-label="62"></a><span class="in">  &lt;text x="138" y="160" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc"&gt;H (穴)&lt;/text&gt;</span></span>
+<span id="cb3-63"><a href="#cb3-63" aria-label="63"></a><span class="in">  &lt;text x="138" y="177" text-anchor="middle" font-size="8.8" fill="#93c5fd"&gt;落下で終了&lt;/text&gt;</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-label="64"></a></span>
+<span id="cb3-65"><a href="#cb3-65" aria-label="65"></a><span class="in">  &lt;rect x="176" y="124" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-66"><a href="#cb3-66" aria-label="66"></a><span class="in">  &lt;text x="183" y="138" font-size="9.5" fill="#475569"&gt;6&lt;/text&gt;</span></span>
+<span id="cb3-67"><a href="#cb3-67" aria-label="67"></a><span class="in">  &lt;text x="208" y="161" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155"&gt;F&lt;/text&gt;</span></span>
+<span id="cb3-68"><a href="#cb3-68" aria-label="68"></a><span class="in">  &lt;text x="208" y="178" text-anchor="middle" font-size="9" fill="#64748b"&gt;氷 (報酬 0)&lt;/text&gt;</span></span>
+<span id="cb3-69"><a href="#cb3-69" aria-label="69"></a></span>
+<span id="cb3-70"><a href="#cb3-70" aria-label="70"></a><span class="in">  &lt;rect x="246" y="124" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"/&gt;</span></span>
+<span id="cb3-71"><a href="#cb3-71" aria-label="71"></a><span class="in">  &lt;text x="253" y="138" font-size="9.5" fill="#94a3b8"&gt;7&lt;/text&gt;</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-label="72"></a><span class="in">  &lt;text x="278" y="160" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc"&gt;H (穴)&lt;/text&gt;</span></span>
+<span id="cb3-73"><a href="#cb3-73" aria-label="73"></a><span class="in">  &lt;text x="278" y="177" text-anchor="middle" font-size="8.8" fill="#93c5fd"&gt;落下で終了&lt;/text&gt;</span></span>
+<span id="cb3-74"><a href="#cb3-74" aria-label="74"></a></span>
+<span id="cb3-75"><a href="#cb3-75" aria-label="75"></a><span class="in">  &lt;!-- Row 2 (y=194): F(8), F(9), F(10), H(11) --&gt;</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-label="76"></a><span class="in">  &lt;rect x="36" y="194" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-77"><a href="#cb3-77" aria-label="77"></a><span class="in">  &lt;text x="43" y="208" font-size="9.5" fill="#475569"&gt;8&lt;/text&gt;</span></span>
+<span id="cb3-78"><a href="#cb3-78" aria-label="78"></a><span class="in">  &lt;text x="68" y="231" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155"&gt;F&lt;/text&gt;</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-label="79"></a><span class="in">  &lt;text x="68" y="248" text-anchor="middle" font-size="9" fill="#64748b"&gt;氷 (報酬 0)&lt;/text&gt;</span></span>
+<span id="cb3-80"><a href="#cb3-80" aria-label="80"></a></span>
+<span id="cb3-81"><a href="#cb3-81" aria-label="81"></a><span class="in">  &lt;rect x="106" y="194" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-82"><a href="#cb3-82" aria-label="82"></a><span class="in">  &lt;text x="113" y="208" font-size="9.5" fill="#475569"&gt;9&lt;/text&gt;</span></span>
+<span id="cb3-83"><a href="#cb3-83" aria-label="83"></a><span class="in">  &lt;text x="138" y="231" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155"&gt;F&lt;/text&gt;</span></span>
+<span id="cb3-84"><a href="#cb3-84" aria-label="84"></a><span class="in">  &lt;text x="138" y="248" text-anchor="middle" font-size="9" fill="#64748b"&gt;氷 (報酬 0)&lt;/text&gt;</span></span>
+<span id="cb3-85"><a href="#cb3-85" aria-label="85"></a></span>
+<span id="cb3-86"><a href="#cb3-86" aria-label="86"></a><span class="in">  &lt;rect x="176" y="194" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-87"><a href="#cb3-87" aria-label="87"></a><span class="in">  &lt;text x="183" y="208" font-size="9.5" fill="#475569"&gt;10&lt;/text&gt;</span></span>
+<span id="cb3-88"><a href="#cb3-88" aria-label="88"></a><span class="in">  &lt;text x="208" y="231" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155"&gt;F&lt;/text&gt;</span></span>
+<span id="cb3-89"><a href="#cb3-89" aria-label="89"></a><span class="in">  &lt;text x="208" y="248" text-anchor="middle" font-size="9" fill="#64748b"&gt;氷 (報酬 0)&lt;/text&gt;</span></span>
+<span id="cb3-90"><a href="#cb3-90" aria-label="90"></a></span>
+<span id="cb3-91"><a href="#cb3-91" aria-label="91"></a><span class="in">  &lt;rect x="246" y="194" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"/&gt;</span></span>
+<span id="cb3-92"><a href="#cb3-92" aria-label="92"></a><span class="in">  &lt;text x="253" y="208" font-size="9.5" fill="#94a3b8"&gt;11&lt;/text&gt;</span></span>
+<span id="cb3-93"><a href="#cb3-93" aria-label="93"></a><span class="in">  &lt;text x="278" y="230" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc"&gt;H (穴)&lt;/text&gt;</span></span>
+<span id="cb3-94"><a href="#cb3-94" aria-label="94"></a><span class="in">  &lt;text x="278" y="247" text-anchor="middle" font-size="8.8" fill="#93c5fd"&gt;落下で終了&lt;/text&gt;</span></span>
+<span id="cb3-95"><a href="#cb3-95" aria-label="95"></a></span>
+<span id="cb3-96"><a href="#cb3-96" aria-label="96"></a><span class="in">  &lt;!-- Row 3 (y=264): H(12), F(13), F(14), G(15) --&gt;</span></span>
+<span id="cb3-97"><a href="#cb3-97" aria-label="97"></a><span class="in">  &lt;rect x="36" y="264" width="64" height="64" rx="7" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"/&gt;</span></span>
+<span id="cb3-98"><a href="#cb3-98" aria-label="98"></a><span class="in">  &lt;text x="43" y="278" font-size="9.5" fill="#94a3b8"&gt;12&lt;/text&gt;</span></span>
+<span id="cb3-99"><a href="#cb3-99" aria-label="99"></a><span class="in">  &lt;text x="68" y="300" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc"&gt;H (穴)&lt;/text&gt;</span></span>
+<span id="cb3-100"><a href="#cb3-100" aria-label="100"></a><span class="in">  &lt;text x="68" y="317" text-anchor="middle" font-size="8.8" fill="#93c5fd"&gt;落下で終了&lt;/text&gt;</span></span>
+<span id="cb3-101"><a href="#cb3-101" aria-label="101"></a></span>
+<span id="cb3-102"><a href="#cb3-102" aria-label="102"></a><span class="in">  &lt;rect x="106" y="264" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-103"><a href="#cb3-103" aria-label="103"></a><span class="in">  &lt;text x="113" y="278" font-size="9.5" fill="#475569"&gt;13&lt;/text&gt;</span></span>
+<span id="cb3-104"><a href="#cb3-104" aria-label="104"></a><span class="in">  &lt;text x="138" y="301" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155"&gt;F&lt;/text&gt;</span></span>
+<span id="cb3-105"><a href="#cb3-105" aria-label="105"></a><span class="in">  &lt;text x="138" y="318" text-anchor="middle" font-size="9" fill="#64748b"&gt;氷 (報酬 0)&lt;/text&gt;</span></span>
+<span id="cb3-106"><a href="#cb3-106" aria-label="106"></a></span>
+<span id="cb3-107"><a href="#cb3-107" aria-label="107"></a><span class="in">  &lt;rect x="176" y="264" width="64" height="64" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-108"><a href="#cb3-108" aria-label="108"></a><span class="in">  &lt;text x="183" y="278" font-size="9.5" fill="#475569"&gt;14&lt;/text&gt;</span></span>
+<span id="cb3-109"><a href="#cb3-109" aria-label="109"></a><span class="in">  &lt;text x="208" y="301" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155"&gt;F&lt;/text&gt;</span></span>
+<span id="cb3-110"><a href="#cb3-110" aria-label="110"></a><span class="in">  &lt;text x="208" y="318" text-anchor="middle" font-size="9" fill="#64748b"&gt;氷 (報酬 0)&lt;/text&gt;</span></span>
+<span id="cb3-111"><a href="#cb3-111" aria-label="111"></a></span>
+<span id="cb3-112"><a href="#cb3-112" aria-label="112"></a><span class="in">  &lt;rect x="246" y="264" width="64" height="64" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/&gt;</span></span>
+<span id="cb3-113"><a href="#cb3-113" aria-label="113"></a><span class="in">  &lt;text x="253" y="278" font-size="9.5" font-weight="bold" fill="#15803d"&gt;15&lt;/text&gt;</span></span>
+<span id="cb3-114"><a href="#cb3-114" aria-label="114"></a><span class="in">  &lt;text x="278" y="298" text-anchor="middle" font-size="15" font-weight="bold" fill="#15803d"&gt;G ★&lt;/text&gt;</span></span>
+<span id="cb3-115"><a href="#cb3-115" aria-label="115"></a><span class="in">  &lt;text x="278" y="317" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#166534"&gt;報酬 +1.0&lt;/text&gt;</span></span>
+<span id="cb3-116"><a href="#cb3-116" aria-label="116"></a></span>
+<span id="cb3-117"><a href="#cb3-117" aria-label="117"></a><span class="in">  &lt;!-- Shortest Path Dashed Overlay --&gt;</span></span>
+<span id="cb3-118"><a href="#cb3-118" aria-label="118"></a><span class="in">  &lt;path d="M 68,112 L 68,220 L 138,220 L 138,290 L 242,290" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-dasharray="5,3" marker-end="url(#fl-arrow-green)" opacity="0.85"/&gt;</span></span>
+<span id="cb3-119"><a href="#cb3-119" aria-label="119"></a></span>
+<span id="cb3-120"><a href="#cb3-120" aria-label="120"></a><span class="in">  &lt;!-- ==================== RIGHT: SPEC CARDS ==================== --&gt;</span></span>
+<span id="cb3-121"><a href="#cb3-121" aria-label="121"></a><span class="in">  &lt;!-- Card 1: State &amp; Action --&gt;</span></span>
+<span id="cb3-122"><a href="#cb3-122" aria-label="122"></a><span class="in">  &lt;rect x="338" y="42" width="378" height="104" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-123"><a href="#cb3-123" aria-label="123"></a><span class="in">  &lt;text x="354" y="64" font-size="12" font-weight="bold" fill="#0d47a1"&gt;① 状態（State）と行動（Action）&lt;/text&gt;</span></span>
+<span id="cb3-124"><a href="#cb3-124" aria-label="124"></a><span class="in">  &lt;text x="354" y="85" font-size="10.5" fill="#334155"&gt;・&lt;tspan font-weight="bold"&gt;状態（全16通り）&lt;/tspan&gt;：現在いるマスの番号 &lt;tspan font-weight="bold" fill="#1d4ed8"&gt;0 〜 15&lt;/tspan&gt;（左上 0 がスタート）&lt;/text&gt;</span></span>
+<span id="cb3-125"><a href="#cb3-125" aria-label="125"></a><span class="in">  &lt;text x="354" y="105" font-size="10.5" fill="#334155"&gt;・&lt;tspan font-weight="bold"&gt;行動（全4通り）&lt;/tspan&gt;：&lt;tspan font-weight="bold"&gt;0: 左(←)&lt;/tspan&gt;、&lt;tspan font-weight="bold"&gt;1: 下(↓)&lt;/tspan&gt;、&lt;tspan font-weight="bold"&gt;2: 右(→)&lt;/tspan&gt;、&lt;tspan font-weight="bold"&gt;3: 上(↑)&lt;/tspan&gt;&lt;/text&gt;</span></span>
+<span id="cb3-126"><a href="#cb3-126" aria-label="126"></a><span class="in">  &lt;text x="354" y="125" font-size="10" fill="#64748b"&gt;　（※ 外周の枠に向かって進もうとした場合は、壁にぶつかって同じマスに留まる）&lt;/text&gt;</span></span>
+<span id="cb3-127"><a href="#cb3-127" aria-label="127"></a></span>
+<span id="cb3-128"><a href="#cb3-128" aria-label="128"></a><span class="in">  &lt;!-- Card 2: Sparse Reward --&gt;</span></span>
+<span id="cb3-129"><a href="#cb3-129" aria-label="129"></a><span class="in">  &lt;rect x="338" y="156" width="378" height="88" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.6"/&gt;</span></span>
+<span id="cb3-130"><a href="#cb3-130" aria-label="130"></a><span class="in">  &lt;text x="354" y="178" font-size="12" font-weight="bold" fill="#c2410c"&gt;② 報酬（Reward）：ゴールに着くまで手掛かりが「0」&lt;/text&gt;</span></span>
+<span id="cb3-131"><a href="#cb3-131" aria-label="131"></a><span class="in">  &lt;text x="354" y="199" font-size="10.5" fill="#334155"&gt;・ゴール &lt;tspan font-weight="bold" fill="#15803d"&gt;G (15)&lt;/tspan&gt; に到達した瞬間だけ報酬 &lt;tspan font-weight="bold" fill="#15803d"&gt;+1.0&lt;/tspan&gt; を得てエピソード終了&lt;/text&gt;</span></span>
+<span id="cb3-132"><a href="#cb3-132" aria-label="132"></a><span class="in">  &lt;text x="354" y="219" font-size="10.5" fill="#334155"&gt;・氷 &lt;tspan font-weight="bold"&gt;F&lt;/tspan&gt; の移動も、穴 &lt;tspan font-weight="bold" fill="#1e3a5f"&gt;H&lt;/tspan&gt; に落ちて終了したときも、報酬はすべて &lt;tspan font-weight="bold" fill="#b91c1c"&gt;0.0&lt;/tspan&gt;&lt;/text&gt;</span></span>
+<span id="cb3-133"><a href="#cb3-133" aria-label="133"></a><span class="in">  &lt;text x="354" y="236" font-size="9.5" fill="#9a3412"&gt;　⇒「G の +1.0 という価値がどうやってスタート S まで伝わるか」が比較の鍵！&lt;/text&gt;</span></span>
+<span id="cb3-134"><a href="#cb3-134" aria-label="134"></a></span>
+<span id="cb3-135"><a href="#cb3-135" aria-label="135"></a><span class="in">  &lt;!-- Card 3: Slippery vs Non-slippery --&gt;</span></span>
+<span id="cb3-136"><a href="#cb3-136" aria-label="136"></a><span class="in">  &lt;rect x="338" y="254" width="378" height="84" rx="8" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.6"/&gt;</span></span>
+<span id="cb3-137"><a href="#cb3-137" aria-label="137"></a><span class="in">  &lt;text x="354" y="275" font-size="12" font-weight="bold" fill="#15803d"&gt;③ 氷の滑り設定（実験プログラムで [S] キーで切替可能）&lt;/text&gt;</span></span>
+<span id="cb3-138"><a href="#cb3-138" aria-label="138"></a><span class="in">  &lt;text x="354" y="295" font-size="10.3" fill="#334155"&gt;・&lt;tspan font-weight="bold"&gt;滑らない氷（初期設定）&lt;/tspan&gt;：選んだ方向へ 100% 確実に移動（最短 6 歩でゴール）&lt;/text&gt;</span></span>
+<span id="cb3-139"><a href="#cb3-139" aria-label="139"></a><span class="in">  &lt;text x="354" y="314" font-size="10.3" fill="#334155"&gt;・&lt;tspan font-weight="bold"&gt;滑る氷（Gymnasium標準）&lt;/tspan&gt;：選んだ方向に 1/3、左右直角の2方向に各 1/3 で滑る&lt;/text&gt;</span></span>
+<span id="cb3-140"><a href="#cb3-140" aria-label="140"></a><span class="in">  &lt;text x="354" y="330" font-size="9.5" fill="#166534"&gt;　⇒ まず滑らない氷で伝わり方の違いを観察し、次に滑る氷で安定性の差を確かめよう！&lt;/text&gt;</span></span>
+<span id="cb3-141"><a href="#cb3-141" aria-label="141"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb3-142"><a href="#cb3-142" aria-label="142"></a><span class="in">```</span></span>
+<span id="cb3-143"><a href="#cb3-143" aria-label="143"></a></span>
+<span id="cb3-144"><a href="#cb3-144" aria-label="144"></a>この環境の最大の特徴は、**途中の氷のマス（`F`）を歩いても穴（`H`）に落ちても報酬は `0.0` であり、右下のゴール `G`（状態 `15`）に到達したときにだけ報酬 `+1.0` がもらえる**という点です。</span>
+<span id="cb3-145"><a href="#cb3-145" aria-label="145"></a></span>
+<span id="cb3-146"><a href="#cb3-146" aria-label="146"></a>学習を始める前は、すべてのマスの行動価値が $Q(s, a) = 0$ なので、各マスの推定状態価値 **$V(s) = \max_a Q(s, a)$** もすべて **$0.00$** です。ここから試行錯誤を繰り返したとき、右下のゴール <span class="in">`G`</span> で初めて得られる <span class="in">`+1.0`</span> の価値が、左上のスタート <span class="in">`S`</span>（状態 <span class="in">`0`</span>）までどのように広がっていくのかを見比べてみましょう。</span>
+<span id="cb3-147"><a href="#cb3-147" aria-label="147"></a></span>
+<span id="cb3-148"><a href="#cb3-148" aria-label="148"></a>::: {.callout-note icon=false}</span>
+<span id="cb3-149"><a href="#cb3-149" aria-label="149"></a><span class="fu">### 練習問題 A-01：Frozen Lake 環境の最短経路と理論的な最適状態価値</span></span>
+<span id="cb3-150"><a href="#cb3-150" aria-label="150"></a>上のマップ（**滑らない氷**、割引率 **$\gamma = 0.9$**）を見て、次の問いに答えてみましょう。</span>
+<span id="cb3-151"><a href="#cb3-151" aria-label="151"></a></span>
+<span id="cb3-152"><a href="#cb3-152" aria-label="152"></a><span class="ss">1. </span>スタート <span class="in">`S`</span>（状態 <span class="in">`0`</span>）から穴 <span class="in">`H`</span> を避けてゴール <span class="in">`G`</span>（状態 <span class="in">`15`</span>）に到達するには、最短で何ステップ（何歩）かかりますか？また、最短経路は1通りだけでしょうか、それとも複数あるでしょうか？</span>
+<span id="cb3-153"><a href="#cb3-153" aria-label="153"></a><span class="ss">2. </span>ゴール1歩手前の状態 <span class="in">`14`</span> から右（<span class="in">`→`</span>）へ進むと、直後に報酬 $+1.0$ を得て終了するため、最適状態価値は **$V^*(14) = 1.00$** になります。では、ゴールから2歩手前の状態 `10`（または `13`）の最適状態価値 **$V^*(10)$** と、スタート地点 `S`（状態 `0`）の最適状態価値 **$V^*(0)$** はそれぞれいくらになりますか（小数第2位まで）？</span>
+<span id="cb3-154"><a href="#cb3-154" aria-label="154"></a>:::</span>
+<span id="cb3-155"><a href="#cb3-155" aria-label="155"></a></span>
+<span id="cb3-156"><a href="#cb3-156" aria-label="156"></a>---</span>
+<span id="cb3-157"><a href="#cb3-157" aria-label="157"></a></span>
+<span id="cb3-158"><a href="#cb3-158" aria-label="158"></a><span class="fu">## 状態価値ヒートマップで見る2つの手法の決定的な違い</span></span>
+<span id="cb3-159"><a href="#cb3-159" aria-label="159"></a></span>
+<span id="cb3-160"><a href="#cb3-160" aria-label="160"></a>各マスの状態価値 $V(s)$（$0.00 \sim 1.00$）を、**「$0.00$ は冷たい氷の水色、価値が高くなるほど黄色 $\to$ オレンジ $\to$ 濃い赤色」**という**ヒートマップ**で表したとします。すると、モンテカルロ法と Q-learning では、次の**3つの決定的な違い**が目に見える形で現れます。</span>
+<span id="cb3-161"><a href="#cb3-161" aria-label="161"></a></span>
+<span id="cb3-162"><a href="#cb3-162" aria-label="162"></a><span class="in">```{=html}</span></span>
+<span id="cb3-163"><a href="#cb3-163" aria-label="163"></a><span class="in">&lt;svg viewBox="0 0 740 490" width="100%" height="490" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb3-164"><a href="#cb3-164" aria-label="164"></a><span class="in">  &lt;defs&gt;</span></span>
+<span id="cb3-165"><a href="#cb3-165" aria-label="165"></a><span class="in">    &lt;marker id="cmp-arrow-orange" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb3-166"><a href="#cb3-166" aria-label="166"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c" /&gt;</span></span>
+<span id="cb3-167"><a href="#cb3-167" aria-label="167"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb3-168"><a href="#cb3-168" aria-label="168"></a><span class="in">    &lt;marker id="cmp-arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb3-169"><a href="#cb3-169" aria-label="169"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" /&gt;</span></span>
+<span id="cb3-170"><a href="#cb3-170" aria-label="170"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb3-171"><a href="#cb3-171" aria-label="171"></a><span class="in">  &lt;/defs&gt;</span></span>
+<span id="cb3-172"><a href="#cb3-172" aria-label="172"></a></span>
+<span id="cb3-173"><a href="#cb3-173" aria-label="173"></a><span class="in">  &lt;text x="370" y="25" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;【ヒートマップの広がり方の比較】一本の道が一気に色づくモンテカルロ法 vs 1マスずつ波紋が広がる Q-learning&lt;/text&gt;</span></span>
+<span id="cb3-174"><a href="#cb3-174" aria-label="174"></a></span>
+<span id="cb3-175"><a href="#cb3-175" aria-label="175"></a><span class="in">  &lt;!-- ==================== TOP PANEL: MONTE CARLO ==================== --&gt;</span></span>
+<span id="cb3-176"><a href="#cb3-176" aria-label="176"></a><span class="in">  &lt;rect x="18" y="38" width="704" height="210" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-177"><a href="#cb3-177" aria-label="177"></a><span class="in">  &lt;rect x="18" y="38" width="704" height="28" rx="8" fill="#fed7aa"/&gt;</span></span>
+<span id="cb3-178"><a href="#cb3-178" aria-label="178"></a><span class="in">  &lt;rect x="18" y="58" width="704" height="8" fill="#fed7aa"/&gt;</span></span>
+<span id="cb3-179"><a href="#cb3-179" aria-label="179"></a><span class="in">  &lt;text x="32" y="57" font-size="12" font-weight="bold" fill="#9a3412"&gt;① モンテカルロ法：エピソード終了時に「その回に通った経路全体」を一括更新する&lt;/text&gt;</span></span>
+<span id="cb3-180"><a href="#cb3-180" aria-label="180"></a></span>
+<span id="cb3-181"><a href="#cb3-181" aria-label="181"></a><span class="in">  &lt;!-- MC Stage 1: Mid-episode --&gt;</span></span>
+<span id="cb3-182"><a href="#cb3-182" aria-label="182"></a><span class="in">  &lt;rect x="32" y="76" width="202" height="158" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/&gt;</span></span>
+<span id="cb3-183"><a href="#cb3-183" aria-label="183"></a><span class="in">  &lt;text x="133" y="94" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412"&gt;(a) エピソード進行中（移動中）&lt;/text&gt;</span></span>
+<span id="cb3-184"><a href="#cb3-184" aria-label="184"></a><span class="in">  &lt;!-- Mini 4x4 grid (cell=24, gap=3, start x=80, y=104) --&gt;</span></span>
+<span id="cb3-185"><a href="#cb3-185" aria-label="185"></a><span class="in">  &lt;g stroke="#94a3b8" stroke-width="0.9"&gt;</span></span>
+<span id="cb3-186"><a href="#cb3-186" aria-label="186"></a><span class="in">    &lt;rect x="80" y="104" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"/&gt;</span></span>
+<span id="cb3-187"><a href="#cb3-187" aria-label="187"></a><span class="in">    &lt;rect x="107" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-188"><a href="#cb3-188" aria-label="188"></a><span class="in">    &lt;rect x="134" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-189"><a href="#cb3-189" aria-label="189"></a><span class="in">    &lt;rect x="161" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-190"><a href="#cb3-190" aria-label="190"></a></span>
+<span id="cb3-191"><a href="#cb3-191" aria-label="191"></a><span class="in">    &lt;rect x="80" y="131" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"/&gt;</span></span>
+<span id="cb3-192"><a href="#cb3-192" aria-label="192"></a><span class="in">    &lt;rect x="107" y="131" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-193"><a href="#cb3-193" aria-label="193"></a><span class="in">    &lt;rect x="134" y="131" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-194"><a href="#cb3-194" aria-label="194"></a><span class="in">    &lt;rect x="161" y="131" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-195"><a href="#cb3-195" aria-label="195"></a></span>
+<span id="cb3-196"><a href="#cb3-196" aria-label="196"></a><span class="in">    &lt;rect x="80" y="158" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"/&gt;</span></span>
+<span id="cb3-197"><a href="#cb3-197" aria-label="197"></a><span class="in">    &lt;rect x="107" y="158" width="24" height="24" rx="3" fill="#ecf6ff" stroke="#f59e0b" stroke-width="2"/&gt;</span></span>
+<span id="cb3-198"><a href="#cb3-198" aria-label="198"></a><span class="in">    &lt;rect x="134" y="158" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-199"><a href="#cb3-199" aria-label="199"></a><span class="in">    &lt;rect x="161" y="158" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-200"><a href="#cb3-200" aria-label="200"></a></span>
+<span id="cb3-201"><a href="#cb3-201" aria-label="201"></a><span class="in">    &lt;rect x="80" y="185" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-202"><a href="#cb3-202" aria-label="202"></a><span class="in">    &lt;rect x="107" y="185" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-203"><a href="#cb3-203" aria-label="203"></a><span class="in">    &lt;rect x="134" y="185" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-204"><a href="#cb3-204" aria-label="204"></a><span class="in">    &lt;rect x="161" y="185" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-205"><a href="#cb3-205" aria-label="205"></a><span class="in">  &lt;/g&gt;</span></span>
+<span id="cb3-206"><a href="#cb3-206" aria-label="206"></a><span class="in">  &lt;circle cx="119" cy="170" r="7" fill="#ea580c"/&gt;</span></span>
+<span id="cb3-207"><a href="#cb3-207" aria-label="207"></a><span class="in">  &lt;text x="133" y="224" text-anchor="middle" font-size="9.2" fill="#7c2d12"&gt;履歴を記録するだけ（全マス 0 のまま）&lt;/text&gt;</span></span>
+<span id="cb3-208"><a href="#cb3-208" aria-label="208"></a></span>
+<span id="cb3-209"><a href="#cb3-209" aria-label="209"></a><span class="in">  &lt;line x1="236" y1="155" x2="262" y2="155" stroke="#ea580c" stroke-width="2.2" marker-end="url(#cmp-arrow-orange)"/&gt;</span></span>
+<span id="cb3-210"><a href="#cb3-210" aria-label="210"></a></span>
+<span id="cb3-211"><a href="#cb3-211" aria-label="211"></a><span class="in">  &lt;!-- MC Stage 2: First Goal Episode Ends --&gt;</span></span>
+<span id="cb3-212"><a href="#cb3-212" aria-label="212"></a><span class="in">  &lt;rect x="268" y="76" width="202" height="158" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-213"><a href="#cb3-213" aria-label="213"></a><span class="in">  &lt;text x="369" y="94" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#c2410c"&gt;(b) 初めてゴールした終了直後！&lt;/text&gt;</span></span>
+<span id="cb3-214"><a href="#cb3-214" aria-label="214"></a><span class="in">  &lt;!-- Mini 4x4 grid (start x=316, y=104): whole path 0-&gt;4-&gt;8-&gt;9-&gt;13-&gt;14 lit at once! --&gt;</span></span>
+<span id="cb3-215"><a href="#cb3-215" aria-label="215"></a><span class="in">  &lt;g stroke="#94a3b8" stroke-width="0.9"&gt;</span></span>
+<span id="cb3-216"><a href="#cb3-216" aria-label="216"></a><span class="in">    &lt;rect x="316" y="104" width="24" height="24" rx="3" fill="#fde68a" stroke="#ea580c" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-217"><a href="#cb3-217" aria-label="217"></a><span class="in">    &lt;rect x="343" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-218"><a href="#cb3-218" aria-label="218"></a><span class="in">    &lt;rect x="370" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-219"><a href="#cb3-219" aria-label="219"></a><span class="in">    &lt;rect x="397" y="104" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-220"><a href="#cb3-220" aria-label="220"></a></span>
+<span id="cb3-221"><a href="#cb3-221" aria-label="221"></a><span class="in">    &lt;rect x="316" y="131" width="24" height="24" rx="3" fill="#fcd34d" stroke="#ea580c" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-222"><a href="#cb3-222" aria-label="222"></a><span class="in">    &lt;rect x="343" y="131" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-223"><a href="#cb3-223" aria-label="223"></a><span class="in">    &lt;rect x="370" y="131" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-224"><a href="#cb3-224" aria-label="224"></a><span class="in">    &lt;rect x="397" y="131" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-225"><a href="#cb3-225" aria-label="225"></a></span>
+<span id="cb3-226"><a href="#cb3-226" aria-label="226"></a><span class="in">    &lt;rect x="316" y="158" width="24" height="24" rx="3" fill="#fbbf24" stroke="#ea580c" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-227"><a href="#cb3-227" aria-label="227"></a><span class="in">    &lt;rect x="343" y="158" width="24" height="24" rx="3" fill="#fb923c" stroke="#ea580c" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-228"><a href="#cb3-228" aria-label="228"></a><span class="in">    &lt;rect x="370" y="158" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-229"><a href="#cb3-229" aria-label="229"></a><span class="in">    &lt;rect x="397" y="158" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-230"><a href="#cb3-230" aria-label="230"></a></span>
+<span id="cb3-231"><a href="#cb3-231" aria-label="231"></a><span class="in">    &lt;rect x="316" y="185" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-232"><a href="#cb3-232" aria-label="232"></a><span class="in">    &lt;rect x="343" y="185" width="24" height="24" rx="3" fill="#ea580c" stroke="#9a3412" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-233"><a href="#cb3-233" aria-label="233"></a><span class="in">    &lt;rect x="370" y="185" width="24" height="24" rx="3" fill="#dc2626" stroke="#991b1b" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-234"><a href="#cb3-234" aria-label="234"></a><span class="in">    &lt;rect x="397" y="185" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-235"><a href="#cb3-235" aria-label="235"></a><span class="in">  &lt;/g&gt;</span></span>
+<span id="cb3-236"><a href="#cb3-236" aria-label="236"></a><span class="in">  &lt;path d="M 328,116 L 328,170 L 355,170 L 355,197 L 405,197" fill="none" stroke="#9a3412" stroke-width="2"/&gt;</span></span>
+<span id="cb3-237"><a href="#cb3-237" aria-label="237"></a><span class="in">  &lt;text x="369" y="224" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#c2410c"&gt;通った道すべてがスタートまで一斉に色づく！&lt;/text&gt;</span></span>
+<span id="cb3-238"><a href="#cb3-238" aria-label="238"></a></span>
+<span id="cb3-239"><a href="#cb3-239" aria-label="239"></a><span class="in">  &lt;line x1="472" y1="155" x2="498" y2="155" stroke="#ea580c" stroke-width="2.2" marker-end="url(#cmp-arrow-orange)"/&gt;</span></span>
+<span id="cb3-240"><a href="#cb3-240" aria-label="240"></a></span>
+<span id="cb3-241"><a href="#cb3-241" aria-label="241"></a><span class="in">  &lt;!-- MC Stage 3: Effect of subsequent failures/variance --&gt;</span></span>
+<span id="cb3-242"><a href="#cb3-242" aria-label="242"></a><span class="in">  &lt;rect x="504" y="76" width="204" height="158" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/&gt;</span></span>
+<span id="cb3-243"><a href="#cb3-243" aria-label="243"></a><span class="in">  &lt;text x="606" y="94" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9a3412"&gt;(c) 数百エピソード後の特徴&lt;/text&gt;</span></span>
+<span id="cb3-244"><a href="#cb3-244" aria-label="244"></a><span class="in">  &lt;text x="516" y="118" font-size="9.6" fill="#334155"&gt;・1回の成功で一気に道がつながる一方、&lt;/text&gt;</span></span>
+<span id="cb3-245"><a href="#cb3-245" aria-label="245"></a><span class="in">  &lt;text x="516" y="135" font-size="9.6" fill="#334155"&gt;　その後の探索や氷のスリップで&lt;/text&gt;</span></span>
+<span id="cb3-246"><a href="#cb3-246" aria-label="246"></a><span class="in">  &lt;text x="516" y="152" font-size="9.6" font-weight="bold" fill="#b91c1c"&gt;　途中で穴に落ちると、そこまでに&lt;/text&gt;</span></span>
+<span id="cb3-247"><a href="#cb3-247" aria-label="247"></a><span class="in">  &lt;text x="516" y="169" font-size="9.6" font-weight="bold" fill="#b91c1c"&gt;　通った全マスに「0」が平均される&lt;/text&gt;</span></span>
+<span id="cb3-248"><a href="#cb3-248" aria-label="248"></a><span class="in">  &lt;rect x="516" y="182" width="180" height="40" rx="5" fill="#fff1f2" stroke="#fda4af" stroke-width="1"/&gt;</span></span>
+<span id="cb3-249"><a href="#cb3-249" aria-label="249"></a><span class="in">  &lt;text x="606" y="199" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#9f1239"&gt;スタートに近いほど途中の失敗も混ざり&lt;/text&gt;</span></span>
+<span id="cb3-250"><a href="#cb3-250" aria-label="250"></a><span class="in">  &lt;text x="606" y="214" text-anchor="middle" font-size="9.2" fill="#9f1239"&gt;推定価値が低め・不安定になりやすい&lt;/text&gt;</span></span>
+<span id="cb3-251"><a href="#cb3-251" aria-label="251"></a></span>
+<span id="cb3-252"><a href="#cb3-252" aria-label="252"></a><span class="in">  &lt;!-- ==================== BOTTOM PANEL: Q-LEARNING ==================== --&gt;</span></span>
+<span id="cb3-253"><a href="#cb3-253" aria-label="253"></a><span class="in">  &lt;rect x="18" y="262" width="704" height="212" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-254"><a href="#cb3-254" aria-label="254"></a><span class="in">  &lt;rect x="18" y="262" width="704" height="28" rx="8" fill="#bfdbfe"/&gt;</span></span>
+<span id="cb3-255"><a href="#cb3-255" aria-label="255"></a><span class="in">  &lt;rect x="18" y="282" width="704" height="8" fill="#bfdbfe"/&gt;</span></span>
+<span id="cb3-256"><a href="#cb3-256" aria-label="256"></a><span class="in">  &lt;text x="32" y="281" font-size="12" font-weight="bold" fill="#1e3a8a"&gt;② Q-learning：1歩進むたびに移動先の最大価値を引き継ぐ「バケツリレー方式」&lt;/text&gt;</span></span>
+<span id="cb3-257"><a href="#cb3-257" aria-label="257"></a></span>
+<span id="cb3-258"><a href="#cb3-258" aria-label="258"></a><span class="in">  &lt;!-- QL Stage 1: First Goal Episode --&gt;</span></span>
+<span id="cb3-259"><a href="#cb3-259" aria-label="259"></a><span class="in">  &lt;rect x="32" y="300" width="202" height="160" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.6"/&gt;</span></span>
+<span id="cb3-260"><a href="#cb3-260" aria-label="260"></a><span class="in">  &lt;text x="133" y="318" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8"&gt;(a) 初めてゴールした直後&lt;/text&gt;</span></span>
+<span id="cb3-261"><a href="#cb3-261" aria-label="261"></a><span class="in">  &lt;!-- Mini 4x4 grid (x=80, y=328): ONLY cell 14 lit! --&gt;</span></span>
+<span id="cb3-262"><a href="#cb3-262" aria-label="262"></a><span class="in">  &lt;g stroke="#94a3b8" stroke-width="0.9"&gt;</span></span>
+<span id="cb3-263"><a href="#cb3-263" aria-label="263"></a><span class="in">    &lt;rect x="80" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-264"><a href="#cb3-264" aria-label="264"></a><span class="in">    &lt;rect x="107" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-265"><a href="#cb3-265" aria-label="265"></a><span class="in">    &lt;rect x="134" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-266"><a href="#cb3-266" aria-label="266"></a><span class="in">    &lt;rect x="161" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-267"><a href="#cb3-267" aria-label="267"></a></span>
+<span id="cb3-268"><a href="#cb3-268" aria-label="268"></a><span class="in">    &lt;rect x="80" y="355" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-269"><a href="#cb3-269" aria-label="269"></a><span class="in">    &lt;rect x="107" y="355" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-270"><a href="#cb3-270" aria-label="270"></a><span class="in">    &lt;rect x="134" y="355" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-271"><a href="#cb3-271" aria-label="271"></a><span class="in">    &lt;rect x="161" y="355" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-272"><a href="#cb3-272" aria-label="272"></a></span>
+<span id="cb3-273"><a href="#cb3-273" aria-label="273"></a><span class="in">    &lt;rect x="80" y="382" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-274"><a href="#cb3-274" aria-label="274"></a><span class="in">    &lt;rect x="107" y="382" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-275"><a href="#cb3-275" aria-label="275"></a><span class="in">    &lt;rect x="134" y="382" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-276"><a href="#cb3-276" aria-label="276"></a><span class="in">    &lt;rect x="161" y="382" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-277"><a href="#cb3-277" aria-label="277"></a></span>
+<span id="cb3-278"><a href="#cb3-278" aria-label="278"></a><span class="in">    &lt;rect x="80" y="409" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-279"><a href="#cb3-279" aria-label="279"></a><span class="in">    &lt;rect x="107" y="409" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-280"><a href="#cb3-280" aria-label="280"></a><span class="in">    &lt;rect x="134" y="409" width="24" height="24" rx="3" fill="#fbbf24" stroke="#16a34a" stroke-width="2.4"/&gt;</span></span>
+<span id="cb3-281"><a href="#cb3-281" aria-label="281"></a><span class="in">    &lt;rect x="161" y="409" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-282"><a href="#cb3-282" aria-label="282"></a><span class="in">  &lt;/g&gt;</span></span>
+<span id="cb3-283"><a href="#cb3-283" aria-label="283"></a><span class="in">  &lt;text x="133" y="448" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1d4ed8"&gt;ゴール隣の「1マスだけ」が色づく！&lt;/text&gt;</span></span>
+<span id="cb3-284"><a href="#cb3-284" aria-label="284"></a></span>
+<span id="cb3-285"><a href="#cb3-285" aria-label="285"></a><span class="in">  &lt;line x1="236" y1="380" x2="262" y2="380" stroke="#2563eb" stroke-width="2.2" marker-end="url(#cmp-arrow-blue)"/&gt;</span></span>
+<span id="cb3-286"><a href="#cb3-286" aria-label="286"></a></span>
+<span id="cb3-287"><a href="#cb3-287" aria-label="287"></a><span class="in">  &lt;!-- QL Stage 2: Subsequent episodes touch lit cells MID-EPISODE --&gt;</span></span>
+<span id="cb3-288"><a href="#cb3-288" aria-label="288"></a><span class="in">  &lt;rect x="268" y="300" width="202" height="160" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/&gt;</span></span>
+<span id="cb3-289"><a href="#cb3-289" aria-label="289"></a><span class="in">  &lt;text x="369" y="318" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8"&gt;(b) 色づいたマスに入った「その瞬間」&lt;/text&gt;</span></span>
+<span id="cb3-290"><a href="#cb3-290" aria-label="290"></a><span class="in">  &lt;!-- Mini 4x4 grid (x=316, y=328): wave expands to 10 &amp; 13 mid-episode! --&gt;</span></span>
+<span id="cb3-291"><a href="#cb3-291" aria-label="291"></a><span class="in">  &lt;g stroke="#94a3b8" stroke-width="0.9"&gt;</span></span>
+<span id="cb3-292"><a href="#cb3-292" aria-label="292"></a><span class="in">    &lt;rect x="316" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-293"><a href="#cb3-293" aria-label="293"></a><span class="in">    &lt;rect x="343" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-294"><a href="#cb3-294" aria-label="294"></a><span class="in">    &lt;rect x="370" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-295"><a href="#cb3-295" aria-label="295"></a><span class="in">    &lt;rect x="397" y="328" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-296"><a href="#cb3-296" aria-label="296"></a></span>
+<span id="cb3-297"><a href="#cb3-297" aria-label="297"></a><span class="in">    &lt;rect x="316" y="355" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-298"><a href="#cb3-298" aria-label="298"></a><span class="in">    &lt;rect x="343" y="355" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-299"><a href="#cb3-299" aria-label="299"></a><span class="in">    &lt;rect x="370" y="355" width="24" height="24" rx="3" fill="#fde68a"/&gt;</span></span>
+<span id="cb3-300"><a href="#cb3-300" aria-label="300"></a><span class="in">    &lt;rect x="397" y="355" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-301"><a href="#cb3-301" aria-label="301"></a></span>
+<span id="cb3-302"><a href="#cb3-302" aria-label="302"></a><span class="in">    &lt;rect x="316" y="382" width="24" height="24" rx="3" fill="#ecf6ff"/&gt;</span></span>
+<span id="cb3-303"><a href="#cb3-303" aria-label="303"></a><span class="in">    &lt;rect x="343" y="382" width="24" height="24" rx="3" fill="#fde68a"/&gt;</span></span>
+<span id="cb3-304"><a href="#cb3-304" aria-label="304"></a><span class="in">    &lt;rect x="370" y="382" width="24" height="24" rx="3" fill="#fcd34d" stroke="#16a34a" stroke-width="2.4"/&gt;</span></span>
+<span id="cb3-305"><a href="#cb3-305" aria-label="305"></a><span class="in">    &lt;rect x="397" y="382" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-306"><a href="#cb3-306" aria-label="306"></a></span>
+<span id="cb3-307"><a href="#cb3-307" aria-label="307"></a><span class="in">    &lt;rect x="316" y="409" width="24" height="24" rx="3" fill="#1e3a5f"/&gt;</span></span>
+<span id="cb3-308"><a href="#cb3-308" aria-label="308"></a><span class="in">    &lt;rect x="343" y="409" width="24" height="24" rx="3" fill="#fcd34d" stroke="#16a34a" stroke-width="2.4"/&gt;</span></span>
+<span id="cb3-309"><a href="#cb3-309" aria-label="309"></a><span class="in">    &lt;rect x="370" y="409" width="24" height="24" rx="3" fill="#fb923c"/&gt;</span></span>
+<span id="cb3-310"><a href="#cb3-310" aria-label="310"></a><span class="in">    &lt;rect x="397" y="409" width="24" height="24" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-311"><a href="#cb3-311" aria-label="311"></a><span class="in">  &lt;/g&gt;</span></span>
+<span id="cb3-312"><a href="#cb3-312" aria-label="312"></a><span class="in">  &lt;circle cx="382" cy="421" r="6.5" fill="#1d4ed8"/&gt;</span></span>
+<span id="cb3-313"><a href="#cb3-313" aria-label="313"></a><span class="in">  &lt;text x="369" y="448" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#15803d"&gt;終了前でも1歩ごとに波紋が1マス広がる！&lt;/text&gt;</span></span>
+<span id="cb3-314"><a href="#cb3-314" aria-label="314"></a></span>
+<span id="cb3-315"><a href="#cb3-315" aria-label="315"></a><span class="in">  &lt;line x1="472" y1="380" x2="498" y2="380" stroke="#2563eb" stroke-width="2.2" marker-end="url(#cmp-arrow-blue)"/&gt;</span></span>
+<span id="cb3-316"><a href="#cb3-316" aria-label="316"></a></span>
+<span id="cb3-317"><a href="#cb3-317" aria-label="317"></a><span class="in">  &lt;!-- QL Stage 3: Converged Heatmap --&gt;</span></span>
+<span id="cb3-318"><a href="#cb3-318" aria-label="318"></a><span class="in">  &lt;rect x="504" y="300" width="204" height="160" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.6"/&gt;</span></span>
+<span id="cb3-319"><a href="#cb3-319" aria-label="319"></a><span class="in">  &lt;text x="606" y="318" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8"&gt;(c) 数百エピソード後の特徴&lt;/text&gt;</span></span>
+<span id="cb3-320"><a href="#cb3-320" aria-label="320"></a><span class="in">  &lt;text x="516" y="341" font-size="9.6" fill="#334155"&gt;・途中で穴に落ちたエピソードでも、&lt;/text&gt;</span></span>
+<span id="cb3-321"><a href="#cb3-321" aria-label="321"></a><span class="in">  &lt;text x="516" y="358" font-size="9.6" font-weight="bold" fill="#15803d"&gt;　それ以前のステップの更新は残る！&lt;/text&gt;</span></span>
+<span id="cb3-322"><a href="#cb3-322" aria-label="322"></a><span class="in">  &lt;text x="516" y="375" font-size="9.6" fill="#334155"&gt;・移動先では「最良行動の見込み」だけを&lt;/text&gt;</span></span>
+<span id="cb3-323"><a href="#cb3-323" aria-label="323"></a><span class="in">  &lt;text x="516" y="392" font-size="9.6" fill="#334155"&gt;　引き継ぐため探索ミスに引きずられない&lt;/text&gt;</span></span>
+<span id="cb3-324"><a href="#cb3-324" aria-label="324"></a><span class="in">  &lt;rect x="516" y="404" width="180" height="42" rx="5" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/&gt;</span></span>
+<span id="cb3-325"><a href="#cb3-325" aria-label="325"></a><span class="in">  &lt;text x="606" y="421" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#166534"&gt;ゴールからスタートへ綺麗な濃淡ができ&lt;/text&gt;</span></span>
+<span id="cb3-326"><a href="#cb3-326" aria-label="326"></a><span class="in">  &lt;text x="606" y="436" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#166534"&gt;理論上の最適状態価値 V*(s) に収束！&lt;/text&gt;</span></span>
+<span id="cb3-327"><a href="#cb3-327" aria-label="327"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb3-328"><a href="#cb3-328" aria-label="328"></a><span class="in">```</span></span>
+<span id="cb3-329"><a href="#cb3-329" aria-label="329"></a></span>
+<span id="cb3-330"><a href="#cb3-330" aria-label="330"></a><span class="fu">### 違い①：いつヒートマップが変化するか（更新のタイミング）</span></span>
+<span id="cb3-331"><a href="#cb3-331" aria-label="331"></a></span>
+<span id="cb3-332"><a href="#cb3-332" aria-label="332"></a><span class="ss">- </span>**モンテカルロ法（エピソード終了時の一括更新）**:</span>
+<span id="cb3-333"><a href="#cb3-333" aria-label="333"></a>  エージェントが氷の上を1歩、2歩…と歩いているアニメーションの最中は、**ヒートマップの色も数値も一切変化しません**。エージェントは通過した `(状態, 行動, 報酬)` の履歴をメモリに記録し続け、ゴールに到達するか穴に落ちて**1エピソードが完全に終了した瞬間**に、初めてゴール側から逆向きに収益 $G_t$ を計算して通過マスの価値をまとめて書き換えます。</span>
+<span id="cb3-334"><a href="#cb3-334" aria-label="334"></a><span class="ss">- </span>**Q-learning（1歩ごとのリアルタイム更新）**:</span>
+<span id="cb3-335"><a href="#cb3-335" aria-label="335"></a>  エピソードが終わるのを一切待ちません。エージェントが状態 $s$ から次の状態 $s'$ へ**1歩移動したその瞬間に**、移動先 $s'$ がすでに持っている状態価値 $V(s') = \max_{a'} Q(s', a')$ を手掛かりにして、元のマス $s$ の価値をその場で即座に書き換えます。そのため、**たとえその数歩後にエージェントが穴 `H` に落ちてエピソードが失敗に終わったとしても、穴に落ちる前のステップで行われたバケツリレーの学習結果は消えずにしっかり残ります**。</span>
+<span id="cb3-336"><a href="#cb3-336" aria-label="336"></a></span>
+<span id="cb3-337"><a href="#cb3-337" aria-label="337"></a><span class="fu">### 違い②：どのようにゴールからスタートへ価値が広がるか（伝播の形）</span></span>
+<span id="cb3-338"><a href="#cb3-338" aria-label="338"></a></span>
+<span id="cb3-339"><a href="#cb3-339" aria-label="339"></a><span class="ss">- </span>**モンテカルロ法（「一本の道」が一気に浮かび上がる）**:</span>
+<span id="cb3-340"><a href="#cb3-340" aria-label="340"></a>  初めてゴール <span class="in">`G`</span> にたどり着いたエピソードが終わった瞬間、**スタート `S` からゴール直前のマスまで、そのエピソードで通ったルート上のすべてのマスが一斉に色づきます**。たった1回のゴール経験でスタート地点まで行動の手掛かりが届く一方、もしその1回目に遠回りのルートを通っていれば、その遠回りルートにそのまま価値がついてしまいます。</span>
+<span id="cb3-341"><a href="#cb3-341" aria-label="341"></a><span class="ss">- </span>**Q-learning（「波紋」のようにゴール周辺から1マスずつ広がる）**:</span>
+<span id="cb3-342"><a href="#cb3-342" aria-label="342"></a>  初めてゴール <span class="in">`G`</span> にたどり着いたエピソードでは、最後の1歩（たとえば <span class="in">`14 → 15`</span>）でしか正の報酬が得られないため、**ゴールのすぐ隣の1マス（状態 `14`）ただ1つだけ**が色づき、それより手前のマスはすべて <span class="in">`0.00`</span> のままです。</span>
+<span id="cb3-343"><a href="#cb3-343" aria-label="343"></a>  そして次回以降のエピソードでエージェントが状態 <span class="in">`14`</span> に足を踏み入れた瞬間に2歩手前のマス（<span class="in">`10`</span> や <span class="in">`13`</span>）が色づき、さらにその次に3歩手前のマス（<span class="in">`6`</span> や <span class="in">`9`</span>）が色づく…というように、**ゴールの周囲からスタート `S` に向かって1マスずつ波紋（バケツリレー）のように状態価値が広がっていきます**。</span>
+<span id="cb3-344"><a href="#cb3-344" aria-label="344"></a></span>
+<span id="cb3-345"><a href="#cb3-345" aria-label="345"></a><span class="fu">### 違い③：学習が進んだあとの収束値と「探索ミス・滑り」への強さ</span></span>
+<span id="cb3-346"><a href="#cb3-346" aria-label="346"></a></span>
+<span id="cb3-347"><a href="#cb3-347" aria-label="347"></a><span class="ss">- </span>**モンテカルロ法は「その後の探索ミスやスリップ」も丸ごと平均してしまう**:</span>
+<span id="cb3-348"><a href="#cb3-348" aria-label="348"></a>  学習中も $\varepsilon$-greedy 法（たとえば $\varepsilon = 0.2$）でときどきランダムな行動を試すため、スタート <span class="in">`S`</span> で正しい方向を選んでも、3歩目や4歩目のランダム探索（あるいは氷のスリップ）で穴に落ちて報酬 <span class="in">`0`</span> になるエピソードが一定の割合で発生します。モンテカルロ法は「最終的に得られた結果」をそのまま平均するため、**途中の探索ミスで穴に落ちるたびにスタート付近のマスの平均値まで引き下げられてしまい**、理論上の最適状態価値（$V^*(0) \approx 0.59$）よりも低い値にとどまります。</span>
+<span id="cb3-349"><a href="#cb3-349" aria-label="349"></a><span class="ss">- </span>**Q-learning は「移動先では最善を尽くす」と仮定して最高の見込みを引き継ぐ**:</span>
+<span id="cb3-350"><a href="#cb3-350" aria-label="350"></a>  第9章で学んだとおり、Q-learning は1歩手前の行動を評価するとき、移動先の状態では**一番評価が高い最善の行動（$\max_{a'} Q(s', a')$）を選ぶはずだ**という最高の見込みだけを基準にします。その後に探索でランダムな方向を試して穴に落ちたとしても手前のマスの評価は引きずり下げられないため、エピソードを重ねるとすべての氷マスが**理論上の最適状態価値 $V^*(s)$（$1.00 \to 0.90 \to 0.81 \to 0.73 \to 0.66 \to 0.59$）へと正確に収束**します。</span>
+<span id="cb3-351"><a href="#cb3-351" aria-label="351"></a></span>
+<span id="cb3-352"><a href="#cb3-352" aria-label="352"></a>---</span>
+<span id="cb3-353"><a href="#cb3-353" aria-label="353"></a></span>
+<span id="cb3-354"><a href="#cb3-354" aria-label="354"></a><span class="fu">## 実験プログラムによる視覚的比較</span></span>
+<span id="cb3-355"><a href="#cb3-355" aria-label="355"></a></span>
+<span id="cb3-356"><a href="#cb3-356" aria-label="356"></a>それでは、実際に実験プログラムを手元のパソコンにダウンロードして動かし、モンテカルロ法と Q-learning の違いを自分の目で確かめてみましょう。</span>
+<span id="cb3-357"><a href="#cb3-357" aria-label="357"></a></span>
+<span id="cb3-358"><a href="#cb3-358" aria-label="358"></a><span class="fu">### 実験プログラム `frozen_lake_cmp.py` の機能と画面構成</span></span>
+<span id="cb3-359"><a href="#cb3-359" aria-label="359"></a></span>
+<span id="cb3-360"><a href="#cb3-360" aria-label="360"></a>実験プログラム <span class="in">`frozen_lake_cmp.py`</span> には、2つの手法の違いを直感的に比較できるよう、以下の機能が備わっています（これまでに導入済みの <span class="in">`gymnasium`</span>・<span class="in">`pygame`</span>・<span class="in">`numpy`</span> のみで動作します）。</span>
+<span id="cb3-361"><a href="#cb3-361" aria-label="361"></a></span>
+<span id="cb3-362"><a href="#cb3-362" aria-label="362"></a><span class="ss">1. </span>**1エピソードのアニメーション実行と状態価値ヒートマップ表示**:</span>
+<span id="cb3-363"><a href="#cb3-363" aria-label="363"></a>   キー（<span class="in">`[Space]`</span>）を押すと1エピソードを実行し、エージェントがスタート <span class="in">`S(0)`</span> から移動する様子をアニメーション表示するとともに、その時点の各マスの状態価値 $V(s) = \max_a Q(s, a)$ を**ヒートマップの色・数値・推奨行動の矢印**でリアルタイム表示します。</span>
+<span id="cb3-364"><a href="#cb3-364" aria-label="364"></a><span class="ss">2. </span>**次のエピソードの実行と 100 エピソードまとめて高速実行**:</span>
+<span id="cb3-365"><a href="#cb3-365" aria-label="365"></a>   <span class="in">`[Space]`</span> キーを押すたびに次の1エピソードを実行できるほか、<span class="in">`[F]`</span> キーを押すとアニメーションを省略して **100 エピソード分をまとめて一気に学習**させることができます（さらに序盤の観察用に、価値が変化する次のエピソードまで自動スキップしてアニメーション再生する <span class="in">`[G]`</span> キーも用意しています）。</span>
+<span id="cb3-366"><a href="#cb3-366" aria-label="366"></a><span class="ss">3. </span>**モンテカルロ法と Q-learning のワンタッチ切り替え（自動リセット）**:</span>
+<span id="cb3-367"><a href="#cb3-367" aria-label="367"></a>   <span class="in">`[1]`</span> キー（モンテカルロ法）・<span class="in">`[2]`</span> キー（Q-learning）・<span class="in">`[M]`</span> キー（交互切替）または画面右上のタブクリックで、いつでもアルゴリズムを切り替えられます。**アルゴリズムを切り替えたときは、公平に最初から比較できるよう、学習データは自動的に初期状態（エピソード 0・全マスの価値 `0.00`）に戻ります**。</span>
+<span id="cb3-368"><a href="#cb3-368" aria-label="368"></a></span>
+<span id="cb3-369"><a href="#cb3-369" aria-label="369"></a><span class="in">```{=html}</span></span>
+<span id="cb3-370"><a href="#cb3-370" aria-label="370"></a><span class="in">&lt;svg viewBox="0 0 740 430" width="100%" height="430" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb3-371"><a href="#cb3-371" aria-label="371"></a><span class="in">  &lt;!-- Outer Window --&gt;</span></span>
+<span id="cb3-372"><a href="#cb3-372" aria-label="372"></a><span class="in">  &lt;rect x="16" y="12" width="708" height="406" rx="10" fill="#f4f7fb" stroke="#334155" stroke-width="2.2"/&gt;</span></span>
+<span id="cb3-373"><a href="#cb3-373" aria-label="373"></a><span class="in">  &lt;path d="M 16,22 Q 16,12 26,12 L 714,12 Q 724,12 724,22 L 724,36 L 16,36 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/&gt;</span></span>
+<span id="cb3-374"><a href="#cb3-374" aria-label="374"></a><span class="in">  &lt;circle cx="32" cy="24" r="4.2" fill="#ef4444"/&gt;</span></span>
+<span id="cb3-375"><a href="#cb3-375" aria-label="375"></a><span class="in">  &lt;circle cx="46" cy="24" r="4.2" fill="#f59e0b"/&gt;</span></span>
+<span id="cb3-376"><a href="#cb3-376" aria-label="376"></a><span class="in">  &lt;circle cx="60" cy="24" r="4.2" fill="#10b981"/&gt;</span></span>
+<span id="cb3-377"><a href="#cb3-377" aria-label="377"></a><span class="in">  &lt;text x="370" y="28" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#334155"&gt;Frozen Lake 視覚比較：モンテカルロ法 vs Q-learning (frozen_lake_cmp.py)&lt;/text&gt;</span></span>
+<span id="cb3-378"><a href="#cb3-378" aria-label="378"></a></span>
+<span id="cb3-379"><a href="#cb3-379" aria-label="379"></a><span class="in">  &lt;!-- Header &amp; Mode Tabs --&gt;</span></span>
+<span id="cb3-380"><a href="#cb3-380" aria-label="380"></a><span class="in">  &lt;text x="32" y="58" font-size="12.5" font-weight="bold" fill="#0f172a"&gt;Frozen Lake 視覚比較：モンテカルロ法 vs Q-learning&lt;/text&gt;</span></span>
+<span id="cb3-381"><a href="#cb3-381" aria-label="381"></a><span class="in">  &lt;rect x="422" y="42" width="140" height="24" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/&gt;</span></span>
+<span id="cb3-382"><a href="#cb3-382" aria-label="382"></a><span class="in">  &lt;text x="492" y="58" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;○ [1] モンテカルロ法&lt;/text&gt;</span></span>
+<span id="cb3-383"><a href="#cb3-383" aria-label="383"></a><span class="in">  &lt;rect x="568" y="42" width="140" height="24" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-384"><a href="#cb3-384" aria-label="384"></a><span class="in">  &lt;text x="638" y="58" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff"&gt;● [2] Q-learning&lt;/text&gt;</span></span>
+<span id="cb3-385"><a href="#cb3-385" aria-label="385"></a></span>
+<span id="cb3-386"><a href="#cb3-386" aria-label="386"></a><span class="in">  &lt;!-- Status Banner --&gt;</span></span>
+<span id="cb3-387"><a href="#cb3-387" aria-label="387"></a><span class="in">  &lt;rect x="30" y="72" width="680" height="42" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-388"><a href="#cb3-388" aria-label="388"></a><span class="in">  &lt;text x="42" y="88" font-size="9.8" font-weight="bold" fill="#1e293b"&gt;エピソード数: 82 回 ｜ ゴール到達: 1 回 ｜ 氷 [S]: 滑らない氷 (決定的) ｜ γ=0.90, ε=0.20, α=0.30&lt;/text&gt;</span></span>
+<span id="cb3-389"><a href="#cb3-389" aria-label="389"></a><span class="in">  &lt;text x="42" y="105" font-size="9.3" font-weight="bold" fill="#15803d"&gt;★ Q-learning 1歩更新！ 状態 10 (↓): Q = 0.000 → 0.081 （移動先 14 の最大Q値 0.300 をその場で即座に反映！）&lt;/text&gt;</span></span>
+<span id="cb3-390"><a href="#cb3-390" aria-label="390"></a></span>
+<span id="cb3-391"><a href="#cb3-391" aria-label="391"></a><span class="in">  &lt;!-- Left Grid Card --&gt;</span></span>
+<span id="cb3-392"><a href="#cb3-392" aria-label="392"></a><span class="in">  &lt;rect x="30" y="122" width="376" height="232" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-393"><a href="#cb3-393" aria-label="393"></a><span class="in">  &lt;text x="42" y="139" font-size="10.5" font-weight="bold" fill="#0f172a"&gt;氷の湖 (4×4) と状態価値 V(s) ヒートマップ&lt;/text&gt;</span></span>
+<span id="cb3-394"><a href="#cb3-394" aria-label="394"></a></span>
+<span id="cb3-395"><a href="#cb3-395" aria-label="395"></a><span class="in">  &lt;!-- 4x4 Grid inside Left Card (cell=46, gap=4, origin x=44, y=148) --&gt;</span></span>
+<span id="cb3-396"><a href="#cb3-396" aria-label="396"></a><span class="in">  &lt;!-- Row 0 --&gt;</span></span>
+<span id="cb3-397"><a href="#cb3-397" aria-label="397"></a><span class="in">  &lt;rect x="44" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-398"><a href="#cb3-398" aria-label="398"></a><span class="in">  &lt;text x="49" y="159" font-size="8" fill="#475569"&gt;S(0)&lt;/text&gt;</span></span>
+<span id="cb3-399"><a href="#cb3-399" aria-label="399"></a><span class="in">  &lt;text x="77" y="177" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;0.00&lt;/text&gt;</span></span>
+<span id="cb3-400"><a href="#cb3-400" aria-label="400"></a></span>
+<span id="cb3-401"><a href="#cb3-401" aria-label="401"></a><span class="in">  &lt;rect x="114" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-402"><a href="#cb3-402" aria-label="402"></a><span class="in">  &lt;text x="119" y="159" font-size="8" fill="#475569"&gt;1&lt;/text&gt;</span></span>
+<span id="cb3-403"><a href="#cb3-403" aria-label="403"></a><span class="in">  &lt;text x="147" y="177" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;0.00&lt;/text&gt;</span></span>
+<span id="cb3-404"><a href="#cb3-404" aria-label="404"></a></span>
+<span id="cb3-405"><a href="#cb3-405" aria-label="405"></a><span class="in">  &lt;rect x="184" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-406"><a href="#cb3-406" aria-label="406"></a><span class="in">  &lt;text x="189" y="159" font-size="8" fill="#475569"&gt;2&lt;/text&gt;</span></span>
+<span id="cb3-407"><a href="#cb3-407" aria-label="407"></a><span class="in">  &lt;text x="217" y="177" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;0.00&lt;/text&gt;</span></span>
+<span id="cb3-408"><a href="#cb3-408" aria-label="408"></a></span>
+<span id="cb3-409"><a href="#cb3-409" aria-label="409"></a><span class="in">  &lt;rect x="254" y="148" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-410"><a href="#cb3-410" aria-label="410"></a><span class="in">  &lt;text x="259" y="159" font-size="8" fill="#475569"&gt;3&lt;/text&gt;</span></span>
+<span id="cb3-411"><a href="#cb3-411" aria-label="411"></a><span class="in">  &lt;text x="287" y="177" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;0.00&lt;/text&gt;</span></span>
+<span id="cb3-412"><a href="#cb3-412" aria-label="412"></a></span>
+<span id="cb3-413"><a href="#cb3-413" aria-label="413"></a><span class="in">  &lt;!-- Row 1 --&gt;</span></span>
+<span id="cb3-414"><a href="#cb3-414" aria-label="414"></a><span class="in">  &lt;rect x="44" y="198" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-415"><a href="#cb3-415" aria-label="415"></a><span class="in">  &lt;text x="49" y="209" font-size="8" fill="#475569"&gt;4&lt;/text&gt;</span></span>
+<span id="cb3-416"><a href="#cb3-416" aria-label="416"></a><span class="in">  &lt;text x="77" y="227" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;0.00&lt;/text&gt;</span></span>
+<span id="cb3-417"><a href="#cb3-417" aria-label="417"></a></span>
+<span id="cb3-418"><a href="#cb3-418" aria-label="418"></a><span class="in">  &lt;rect x="114" y="198" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"/&gt;</span></span>
+<span id="cb3-419"><a href="#cb3-419" aria-label="419"></a><span class="in">  &lt;text x="147" y="225" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0"&gt;H (穴)&lt;/text&gt;</span></span>
+<span id="cb3-420"><a href="#cb3-420" aria-label="420"></a></span>
+<span id="cb3-421"><a href="#cb3-421" aria-label="421"></a><span class="in">  &lt;rect x="184" y="198" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-422"><a href="#cb3-422" aria-label="422"></a><span class="in">  &lt;text x="189" y="209" font-size="8" fill="#475569"&gt;6&lt;/text&gt;</span></span>
+<span id="cb3-423"><a href="#cb3-423" aria-label="423"></a><span class="in">  &lt;text x="217" y="227" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;0.00&lt;/text&gt;</span></span>
+<span id="cb3-424"><a href="#cb3-424" aria-label="424"></a></span>
+<span id="cb3-425"><a href="#cb3-425" aria-label="425"></a><span class="in">  &lt;rect x="254" y="198" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"/&gt;</span></span>
+<span id="cb3-426"><a href="#cb3-426" aria-label="426"></a><span class="in">  &lt;text x="287" y="225" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0"&gt;H (穴)&lt;/text&gt;</span></span>
+<span id="cb3-427"><a href="#cb3-427" aria-label="427"></a></span>
+<span id="cb3-428"><a href="#cb3-428" aria-label="428"></a><span class="in">  &lt;!-- Row 2 --&gt;</span></span>
+<span id="cb3-429"><a href="#cb3-429" aria-label="429"></a><span class="in">  &lt;rect x="44" y="248" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-430"><a href="#cb3-430" aria-label="430"></a><span class="in">  &lt;text x="49" y="259" font-size="8" fill="#475569"&gt;8&lt;/text&gt;</span></span>
+<span id="cb3-431"><a href="#cb3-431" aria-label="431"></a><span class="in">  &lt;text x="77" y="277" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;0.00&lt;/text&gt;</span></span>
+<span id="cb3-432"><a href="#cb3-432" aria-label="432"></a></span>
+<span id="cb3-433"><a href="#cb3-433" aria-label="433"></a><span class="in">  &lt;rect x="114" y="248" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-434"><a href="#cb3-434" aria-label="434"></a><span class="in">  &lt;text x="119" y="259" font-size="8" fill="#475569"&gt;9&lt;/text&gt;</span></span>
+<span id="cb3-435"><a href="#cb3-435" aria-label="435"></a><span class="in">  &lt;text x="147" y="277" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;0.00&lt;/text&gt;</span></span>
+<span id="cb3-436"><a href="#cb3-436" aria-label="436"></a></span>
+<span id="cb3-437"><a href="#cb3-437" aria-label="437"></a><span class="in">  &lt;rect x="184" y="248" width="66" height="46" rx="5" fill="#fef08a" stroke="#16a34a" stroke-width="2.5"/&gt;</span></span>
+<span id="cb3-438"><a href="#cb3-438" aria-label="438"></a><span class="in">  &lt;text x="189" y="259" font-size="8" font-weight="bold" fill="#1e293b"&gt;10&lt;/text&gt;</span></span>
+<span id="cb3-439"><a href="#cb3-439" aria-label="439"></a><span class="in">  &lt;text x="241" y="259" font-size="9" font-weight="bold" fill="#b45309"&gt;↓&lt;/text&gt;</span></span>
+<span id="cb3-440"><a href="#cb3-440" aria-label="440"></a><span class="in">  &lt;text x="217" y="277" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a"&gt;0.08&lt;/text&gt;</span></span>
+<span id="cb3-441"><a href="#cb3-441" aria-label="441"></a></span>
+<span id="cb3-442"><a href="#cb3-442" aria-label="442"></a><span class="in">  &lt;rect x="254" y="248" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"/&gt;</span></span>
+<span id="cb3-443"><a href="#cb3-443" aria-label="443"></a><span class="in">  &lt;text x="287" y="275" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0"&gt;H (穴)&lt;/text&gt;</span></span>
+<span id="cb3-444"><a href="#cb3-444" aria-label="444"></a></span>
+<span id="cb3-445"><a href="#cb3-445" aria-label="445"></a><span class="in">  &lt;!-- Row 3 --&gt;</span></span>
+<span id="cb3-446"><a href="#cb3-446" aria-label="446"></a><span class="in">  &lt;rect x="44" y="298" width="66" height="46" rx="5" fill="#1e3a5f" stroke="#0f172a"/&gt;</span></span>
+<span id="cb3-447"><a href="#cb3-447" aria-label="447"></a><span class="in">  &lt;text x="77" y="325" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#e2e8f0"&gt;H (穴)&lt;/text&gt;</span></span>
+<span id="cb3-448"><a href="#cb3-448" aria-label="448"></a></span>
+<span id="cb3-449"><a href="#cb3-449" aria-label="449"></a><span class="in">  &lt;rect x="114" y="298" width="66" height="46" rx="5" fill="#ebf5ff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-450"><a href="#cb3-450" aria-label="450"></a><span class="in">  &lt;text x="119" y="309" font-size="8" fill="#475569"&gt;13&lt;/text&gt;</span></span>
+<span id="cb3-451"><a href="#cb3-451" aria-label="451"></a><span class="in">  &lt;text x="147" y="327" text-anchor="middle" font-size="9.5" fill="#64748b"&gt;0.00&lt;/text&gt;</span></span>
+<span id="cb3-452"><a href="#cb3-452" aria-label="452"></a></span>
+<span id="cb3-453"><a href="#cb3-453" aria-label="453"></a><span class="in">  &lt;rect x="184" y="298" width="66" height="46" rx="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-454"><a href="#cb3-454" aria-label="454"></a><span class="in">  &lt;text x="189" y="309" font-size="8" font-weight="bold" fill="#1e293b"&gt;14&lt;/text&gt;</span></span>
+<span id="cb3-455"><a href="#cb3-455" aria-label="455"></a><span class="in">  &lt;text x="241" y="309" font-size="9" font-weight="bold" fill="#b45309"&gt;→&lt;/text&gt;</span></span>
+<span id="cb3-456"><a href="#cb3-456" aria-label="456"></a><span class="in">  &lt;text x="217" y="321" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a"&gt;0.30&lt;/text&gt;</span></span>
+<span id="cb3-457"><a href="#cb3-457" aria-label="457"></a><span class="in">  &lt;circle cx="217" cy="335" r="8" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-458"><a href="#cb3-458" aria-label="458"></a><span class="in">  &lt;text x="217" y="338" text-anchor="middle" font-size="7" font-weight="bold" fill="#ffffff"&gt;AI&lt;/text&gt;</span></span>
+<span id="cb3-459"><a href="#cb3-459" aria-label="459"></a></span>
+<span id="cb3-460"><a href="#cb3-460" aria-label="460"></a><span class="in">  &lt;rect x="254" y="298" width="66" height="46" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/&gt;</span></span>
+<span id="cb3-461"><a href="#cb3-461" aria-label="461"></a><span class="in">  &lt;text x="287" y="321" text-anchor="middle" font-size="10" font-weight="bold" fill="#15803d"&gt;G ★&lt;/text&gt;</span></span>
+<span id="cb3-462"><a href="#cb3-462" aria-label="462"></a><span class="in">  &lt;text x="287" y="336" text-anchor="middle" font-size="8.5" fill="#166534"&gt;+1.0&lt;/text&gt;</span></span>
+<span id="cb3-463"><a href="#cb3-463" aria-label="463"></a></span>
+<span id="cb3-464"><a href="#cb3-464" aria-label="464"></a><span class="in">  &lt;!-- Trajectory line 0-&gt;1-&gt;2-&gt;6-&gt;10-&gt;14 --&gt;</span></span>
+<span id="cb3-465"><a href="#cb3-465" aria-label="465"></a><span class="in">  &lt;path d="M 77,185 L 217,185 L 217,335" fill="none" stroke="#2563eb" stroke-width="2" opacity="0.8"/&gt;</span></span>
+<span id="cb3-466"><a href="#cb3-466" aria-label="466"></a></span>
+<span id="cb3-467"><a href="#cb3-467" aria-label="467"></a><span class="in">  &lt;!-- Colorbar inside Left Card --&gt;</span></span>
+<span id="cb3-468"><a href="#cb3-468" aria-label="468"></a><span class="in">  &lt;defs&gt;</span></span>
+<span id="cb3-469"><a href="#cb3-469" aria-label="469"></a><span class="in">    &lt;linearGradient id="fl-cbar" x1="0" y1="0" x2="0" y2="1"&gt;</span></span>
+<span id="cb3-470"><a href="#cb3-470" aria-label="470"></a><span class="in">      &lt;stop offset="0%" stop-color="#cd2424"/&gt;</span></span>
+<span id="cb3-471"><a href="#cb3-471" aria-label="471"></a><span class="in">      &lt;stop offset="35%" stop-color="#ea580c"/&gt;</span></span>
+<span id="cb3-472"><a href="#cb3-472" aria-label="472"></a><span class="in">      &lt;stop offset="70%" stop-color="#fdd858"/&gt;</span></span>
+<span id="cb3-473"><a href="#cb3-473" aria-label="473"></a><span class="in">      &lt;stop offset="96%" stop-color="#fef3c7"/&gt;</span></span>
+<span id="cb3-474"><a href="#cb3-474" aria-label="474"></a><span class="in">      &lt;stop offset="100%" stop-color="#ebf5ff"/&gt;</span></span>
+<span id="cb3-475"><a href="#cb3-475" aria-label="475"></a><span class="in">    &lt;/linearGradient&gt;</span></span>
+<span id="cb3-476"><a href="#cb3-476" aria-label="476"></a><span class="in">  &lt;/defs&gt;</span></span>
+<span id="cb3-477"><a href="#cb3-477" aria-label="477"></a><span class="in">  &lt;rect x="342" y="156" width="14" height="180" fill="url(#fl-cbar)" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-478"><a href="#cb3-478" aria-label="478"></a><span class="in">  &lt;text x="362" y="162" font-size="8.5" fill="#475569"&gt;1.00&lt;/text&gt;</span></span>
+<span id="cb3-479"><a href="#cb3-479" aria-label="479"></a><span class="in">  &lt;text x="362" y="249" font-size="8.5" fill="#475569"&gt;0.50&lt;/text&gt;</span></span>
+<span id="cb3-480"><a href="#cb3-480" aria-label="480"></a><span class="in">  &lt;text x="362" y="336" font-size="8.5" fill="#475569"&gt;0 (氷)&lt;/text&gt;</span></span>
+<span id="cb3-481"><a href="#cb3-481" aria-label="481"></a></span>
+<span id="cb3-482"><a href="#cb3-482" aria-label="482"></a><span class="in">  &lt;!-- Right Monitor Panels --&gt;</span></span>
+<span id="cb3-483"><a href="#cb3-483" aria-label="483"></a><span class="in">  &lt;rect x="418" y="122" width="292" height="70" rx="8" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-484"><a href="#cb3-484" aria-label="484"></a><span class="in">  &lt;text x="428" y="139" font-size="10" font-weight="bold" fill="#1e3a8a"&gt;【Q-learning】1歩進むたびにバケツリレー更新&lt;/text&gt;</span></span>
+<span id="cb3-485"><a href="#cb3-485" aria-label="485"></a><span class="in">  &lt;text x="428" y="156" font-size="8.8" fill="#334155"&gt;・1歩動くたび移動先の max Q(s') から即座に更新&lt;/text&gt;</span></span>
+<span id="cb3-486"><a href="#cb3-486" aria-label="486"></a><span class="in">  &lt;text x="428" y="172" font-size="8.8" fill="#334155"&gt;・途中で穴に落ちても、それ以前の更新は保持される&lt;/text&gt;</span></span>
+<span id="cb3-487"><a href="#cb3-487" aria-label="487"></a></span>
+<span id="cb3-488"><a href="#cb3-488" aria-label="488"></a><span class="in">  &lt;rect x="418" y="200" width="292" height="92" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-489"><a href="#cb3-489" aria-label="489"></a><span class="in">  &lt;text x="428" y="217" font-size="9.8" font-weight="bold" fill="#1e3a8a"&gt;リアルタイム観察：直前の1歩のバケツリレー更新&lt;/text&gt;</span></span>
+<span id="cb3-490"><a href="#cb3-490" aria-label="490"></a><span class="in">  &lt;text x="428" y="234" font-size="9" font-weight="bold" fill="#0f172a"&gt;遷移: 状態 10 ──[ ↓ Down ]──→ 次状態 14&lt;/text&gt;</span></span>
+<span id="cb3-491"><a href="#cb3-491" aria-label="491"></a><span class="in">  &lt;rect x="426" y="241" width="276" height="44" rx="5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/&gt;</span></span>
+<span id="cb3-492"><a href="#cb3-492" aria-label="492"></a><span class="in">  &lt;text x="434" y="256" font-size="8.7" fill="#334155"&gt;直後の報酬 r: +0.00 ｜ 移動先見込み: 0.90 × 0.300 = 0.270&lt;/text&gt;</span></span>
+<span id="cb3-493"><a href="#cb3-493" aria-label="493"></a><span class="in">  &lt;text x="434" y="274" font-size="9.3" font-weight="bold" fill="#15803d"&gt;Q(10, ↓) : 0.000 ──→ 0.081 ★エピソード途中で即更新!&lt;/text&gt;</span></span>
+<span id="cb3-494"><a href="#cb3-494" aria-label="494"></a></span>
+<span id="cb3-495"><a href="#cb3-495" aria-label="495"></a><span class="in">  &lt;rect x="418" y="300" width="292" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-496"><a href="#cb3-496" aria-label="496"></a><span class="in">  &lt;text x="428" y="317" font-size="9.5" font-weight="bold" fill="#0f172a"&gt;価値が広がった氷マス数 (V &amp;gt; 0): 2 / 11 マス&lt;/text&gt;</span></span>
+<span id="cb3-497"><a href="#cb3-497" aria-label="497"></a><span class="in">  &lt;rect x="428" y="325" width="272" height="8" rx="4" fill="#e2e8f0"/&gt;</span></span>
+<span id="cb3-498"><a href="#cb3-498" aria-label="498"></a><span class="in">  &lt;rect x="428" y="325" width="50" height="8" rx="4" fill="#2563eb"/&gt;</span></span>
+<span id="cb3-499"><a href="#cb3-499" aria-label="499"></a><span class="in">  &lt;text x="428" y="346" font-size="8.5" fill="#475569"&gt;スタート V(0) = 0.00 / ゴール隣 V(14) = 0.30&lt;/text&gt;</span></span>
+<span id="cb3-500"><a href="#cb3-500" aria-label="500"></a></span>
+<span id="cb3-501"><a href="#cb3-501" aria-label="501"></a><span class="in">  &lt;!-- Bottom Control Bar --&gt;</span></span>
+<span id="cb3-502"><a href="#cb3-502" aria-label="502"></a><span class="in">  &lt;rect x="30" y="362" width="680" height="46" rx="8" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.5"/&gt;</span></span>
+<span id="cb3-503"><a href="#cb3-503" aria-label="503"></a><span class="in">  &lt;rect x="40" y="370" width="112" height="26" rx="5" fill="#1d4ed8"/&gt;</span></span>
+<span id="cb3-504"><a href="#cb3-504" aria-label="504"></a><span class="in">  &lt;text x="96" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#ffffff"&gt;[Space] 1エピソード&lt;/text&gt;</span></span>
+<span id="cb3-505"><a href="#cb3-505" aria-label="505"></a><span class="in">  &lt;rect x="158" y="370" width="112" height="26" rx="5" fill="#15803d"/&gt;</span></span>
+<span id="cb3-506"><a href="#cb3-506" aria-label="506"></a><span class="in">  &lt;text x="214" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#ffffff"&gt;[F] +100エピソード&lt;/text&gt;</span></span>
+<span id="cb3-507"><a href="#cb3-507" aria-label="507"></a><span class="in">  &lt;rect x="276" y="370" width="118" height="26" rx="5" fill="#b45309"/&gt;</span></span>
+<span id="cb3-508"><a href="#cb3-508" aria-label="508"></a><span class="in">  &lt;text x="335" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#ffffff"&gt;[G] 次の更新を再生&lt;/text&gt;</span></span>
+<span id="cb3-509"><a href="#cb3-509" aria-label="509"></a><span class="in">  &lt;rect x="400" y="370" width="122" height="26" rx="5" fill="#ffffff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-510"><a href="#cb3-510" aria-label="510"></a><span class="in">  &lt;text x="461" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#1e293b"&gt;[M] 手法切替(初期化)&lt;/text&gt;</span></span>
+<span id="cb3-511"><a href="#cb3-511" aria-label="511"></a><span class="in">  &lt;rect x="528" y="370" width="102" height="26" rx="5" fill="#ffffff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-512"><a href="#cb3-512" aria-label="512"></a><span class="in">  &lt;text x="579" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#1e293b"&gt;[S] 氷の滑り切替&lt;/text&gt;</span></span>
+<span id="cb3-513"><a href="#cb3-513" aria-label="513"></a><span class="in">  &lt;rect x="636" y="370" width="64" height="26" rx="5" fill="#ffffff" stroke="#94a3b8"/&gt;</span></span>
+<span id="cb3-514"><a href="#cb3-514" aria-label="514"></a><span class="in">  &lt;text x="668" y="387" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#b91c1c"&gt;[R] リセット&lt;/text&gt;</span></span>
+<span id="cb3-515"><a href="#cb3-515" aria-label="515"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb3-516"><a href="#cb3-516" aria-label="516"></a><span class="in">```</span></span>
+<span id="cb3-517"><a href="#cb3-517" aria-label="517"></a></span>
+<span id="cb3-518"><a href="#cb3-518" aria-label="518"></a><span class="fu">### ダウンロードと実行手順</span></span>
+<span id="cb3-519"><a href="#cb3-519" aria-label="519"></a></span>
+<span id="cb3-520"><a href="#cb3-520" aria-label="520"></a><span class="ss">1. </span>**プログラムのダウンロード**:</span>
+<span id="cb3-521"><a href="#cb3-521" aria-label="521"></a>   以下のリンクをクリック（または右クリックして「リンク先を別名で保存」）し、作業フォルダに <span class="in">`frozen_lake_cmp.py`</span> を保存してください。</span>
+<span id="cb3-522"><a href="#cb3-522" aria-label="522"></a><span class="ss">   - </span>📥 **[`frozen_lake_cmp.py` をダウンロードする](frozen_lake_cmp.py){download="frozen_lake_cmp.py"}**</span>
+<span id="cb3-523"><a href="#cb3-523" aria-label="523"></a></span>
+<span id="cb3-524"><a href="#cb3-524" aria-label="524"></a><span class="ss">2. </span>**ターミナルからの実行方法**:</span>
+<span id="cb3-525"><a href="#cb3-525" aria-label="525"></a>   ファイルが保存されているフォルダでターミナル（コマンドプロンプト / PowerShell）を開き、以下のコマンドを実行します：</span>
+<span id="cb3-526"><a href="#cb3-526" aria-label="526"></a><span class="ss">   - </span>**Windows の場合**:</span>
+<span id="cb3-527"><a href="#cb3-527" aria-label="527"></a>     <span class="in">```bash</span></span>
+<span id="cb3-528"><a href="#cb3-528" aria-label="528"></a>     <span class="ex">python</span> frozen_lake_cmp.py</span>
+<span id="cb3-529"><a href="#cb3-529" aria-label="529"></a>     <span class="in">```</span></span>
+<span id="cb3-530"><a href="#cb3-530" aria-label="530"></a><span class="ss">   - </span>**macOS の場合**:</span>
+<span id="cb3-531"><a href="#cb3-531" aria-label="531"></a>     <span class="in">```bash</span></span>
+<span id="cb3-532"><a href="#cb3-532" aria-label="532"></a>     <span class="ex">python3</span> frozen_lake_cmp.py</span>
+<span id="cb3-533"><a href="#cb3-533" aria-label="533"></a>     <span class="in">```</span></span>
+<span id="cb3-534"><a href="#cb3-534" aria-label="534"></a>     （※ macOS では実行中にターミナルへ <span class="in">`error messaging the mach port for IMKCFRunLoopWakeUpReliable`</span> というメッセージが表示されることがありますが、macOS の文字入力システムが出す無害な通知であり、プログラムの動作には影響ありません。）</span>
+<span id="cb3-535"><a href="#cb3-535" aria-label="535"></a></span>
+<span id="cb3-536"><a href="#cb3-536" aria-label="536"></a><span class="ss">3. </span>**キーボード操作一覧（画面上のボタンクリックでも同じ操作ができます）**:</span>
+<span id="cb3-537"><a href="#cb3-537" aria-label="537"></a></span>
+<span id="cb3-538"><a href="#cb3-538" aria-label="538"></a><span class="pp">|</span> キー操作 <span class="pp">|</span> 動作内容 <span class="pp">|</span></span>
+<span id="cb3-539"><a href="#cb3-539" aria-label="539"></a><span class="pp">| :---:</span> <span class="pp">| :---</span> <span class="pp">|</span></span>
+<span id="cb3-540"><a href="#cb3-540" aria-label="540"></a><span class="pp">|</span> **`[Space]`**（または `[Enter]`） | **1エピソードを実行**し、エージェントの移動をアニメーション表示する（移動中に押すとそのエピソードの残りを即座に完了） <span class="pp">|</span></span>
+<span id="cb3-541"><a href="#cb3-541" aria-label="541"></a><span class="pp">|</span> **`[F]`** | アニメーションを省略して **100エピソードをまとめて高速実行**する <span class="pp">|</span></span>
+<span id="cb3-542"><a href="#cb3-542" aria-label="542"></a><span class="pp">|</span> **`[G]`** | 価値 $Q(s, a)$ が変化する（またはゴールする）**次のエピソードまで進めてアニメーション再生**する <span class="pp">|</span></span>
+<span id="cb3-543"><a href="#cb3-543" aria-label="543"></a><span class="pp">|</span> **`[1]` / `[2]` / `[M]`** | **`[1]`：モンテカルロ法**、**`[2]`：Q-learning**、**`[M]`：交互切替**（**切り替えた時は学習は初期状態に戻る**） <span class="pp">|</span></span>
+<span id="cb3-544"><a href="#cb3-544" aria-label="544"></a><span class="pp">|</span> **`[S]`** | 氷の設定を **「滑らない氷（決定的）」⇄「滑る氷（確率 1/3 でスリップ）」** に切り替える（学習は初期状態に戻る） <span class="pp">|</span></span>
+<span id="cb3-545"><a href="#cb3-545" aria-label="545"></a><span class="pp">|</span> **`[R]`** / **`[ESC]`** | **`[R]`**：現在の設定のまま学習を初期状態（0回）にリセット ／ **`[ESC]`**：終了 <span class="pp">|</span></span>
+<span id="cb3-546"><a href="#cb3-546" aria-label="546"></a></span>
+<span id="cb3-547"><a href="#cb3-547" aria-label="547"></a>---</span>
+<span id="cb3-548"><a href="#cb3-548" aria-label="548"></a></span>
+<span id="cb3-549"><a href="#cb3-549" aria-label="549"></a><span class="fu">## ステップバイステップ観察ガイド</span></span>
+<span id="cb3-550"><a href="#cb3-550" aria-label="550"></a></span>
+<span id="cb3-551"><a href="#cb3-551" aria-label="551"></a>プログラムを起動したら、次の **実験①〜実験③** の順番にキーを押して、2つの手法の動きを見比べてみましょう。</span>
+<span id="cb3-552"><a href="#cb3-552" aria-label="552"></a></span>
+<span id="cb3-553"><a href="#cb3-553" aria-label="553"></a><span class="fu">### 実験①：1エピソードごとの更新タイミングと「最初のゴール」を比較する</span></span>
+<span id="cb3-554"><a href="#cb3-554" aria-label="554"></a></span>
+<span id="cb3-555"><a href="#cb3-555" aria-label="555"></a><span class="ss">1. </span>**モンテカルロ法での観察（起動直後の状態）**:</span>
+<span id="cb3-556"><a href="#cb3-556" aria-label="556"></a><span class="ss">   - </span>まず **`[Space]` キー**を2〜3回押してみましょう。まだ一度もゴールしていないうちは、ランダムに歩いて穴 <span class="in">`H`</span> に落ち、報酬が <span class="in">`0`</span> なのでどのマスも冷たい氷色（<span class="in">`0.00`</span>）のままであることが分かります。</span>
+<span id="cb3-557"><a href="#cb3-557" aria-label="557"></a><span class="ss">   - </span>次に **`[G]` キー**を1回押して、「初めてゴールに到達するエピソード」のアニメーションをじっくり観察してください。</span>
+<span id="cb3-558"><a href="#cb3-558" aria-label="558"></a><span class="ss">     - </span>エージェントが歩いている**途中**は、通過マスにオレンジ色の枠（履歴記録中）がつくだけで、数値はまだ <span class="in">`0.00`</span> のままです。</span>
+<span id="cb3-559"><a href="#cb3-559" aria-label="559"></a><span class="ss">     - </span>そしてゴール <span class="in">`G(15)`</span> に飛び込んだ**終了の瞬間**、**スタート `S(0)` からゴール手前まで、今回通ったすべてのマスが一斉に暖色に色づく**ことを確認しましょう！</span>
+<span id="cb3-560"><a href="#cb3-560" aria-label="560"></a><span class="ss">   - </span>続けて **`[Space]` キー**を何回か押すと、途中で穴に落ちたエピソードの終了時に、通ったマスの平均価値が少しずつ下がる様子も観察できます。</span>
+<span id="cb3-561"><a href="#cb3-561" aria-label="561"></a></span>
+<span id="cb3-562"><a href="#cb3-562" aria-label="562"></a><span class="ss">2. </span>**Q-learning に切り替えて同じ場面を観察**:</span>
+<span id="cb3-563"><a href="#cb3-563" aria-label="563"></a><span class="ss">   - </span>**`[2]` キー**（または **`[M]` キー**）を押して **Q-learning** に切り替えます（エピソード数が <span class="in">`0`</span> に戻り、すべてのマスが初期状態の <span class="in">`0.00`</span> にリセットされます）。</span>
+<span id="cb3-564"><a href="#cb3-564" aria-label="564"></a><span class="ss">   - </span>ここで **`[G]` キー**を1回押して、「初めてゴールに到達するエピソード」を観察してください。モンテカルロ法のときとは対照的に、**ゴールの1歩手前のマス（`14`）ただ1つだけが `0.30` に色づき、それ以外のマスはすべて `0.00` のまま**です！</span>
+<span id="cb3-565"><a href="#cb3-565" aria-label="565"></a><span class="ss">   - </span>もう1回 **`[G]` キー**を押して次の更新エピソードを観察しましょう。エージェントが先ほど色づいたマス `14` に足を踏み入れた**その瞬間（まだエピソードが終わっていない途中！）**に、1つ手前のマス（`10` や `13`）が緑色に光って `0.08` に即座に更新される「バケツリレー」の瞬間が目撃できます。さらに **`[G]` キー**を数回押すと、ゴール周辺からスタートへ向かって1マスずつ波紋が広がっていく様子がはっきり分かります。</span>
+<span id="cb3-566"><a href="#cb3-566" aria-label="566"></a></span>
+<span id="cb3-567"><a href="#cb3-567" aria-label="567"></a>::: {.callout-note icon=false}</span>
+<span id="cb3-568"><a href="#cb3-568" aria-label="568"></a><span class="fu">### 練習問題 A-02：1エピソード実行時のヒートマップの変化の観察</span></span>
+<span id="cb3-569"><a href="#cb3-569" aria-label="569"></a><span class="in">`frozen_lake_cmp.py`</span> を動かして実験①を行い、次の問いに答えてみましょう。</span>
+<span id="cb3-570"><a href="#cb3-570" aria-label="570"></a></span>
+<span id="cb3-571"><a href="#cb3-571" aria-label="571"></a><span class="ss">1. </span>初期状態から初めてゴール <span class="in">`G(15)`</span> に到達した1エピソードが完了した直後、「色づいた氷マスの数（$V(s) &gt; 0$ となったマスの数）」は**モンテカルロ法**と **Q-learning** でそれぞれどのようになりましたか？</span>
+<span id="cb3-572"><a href="#cb3-572" aria-label="572"></a><span class="ss">2. </span>Q-learning において、あるエピソードでエージェントが「すでに価値がついているマス（例：状態 <span class="in">`14`</span>）」を通過したあと、ゴールできずに誤って「穴 <span class="in">`H`</span>（例：状態 <span class="in">`11`</span> や <span class="in">`12`</span>）」に落ちてしまったとします。そのエピソードで行われたバケツリレーの更新は消えてしまうでしょうか、それとも残るでしょうか？実際に観察して確かめてみましょう。</span>
+<span id="cb3-573"><a href="#cb3-573" aria-label="573"></a>:::</span>
+<span id="cb3-574"><a href="#cb3-574" aria-label="574"></a></span>
+<span id="cb3-575"><a href="#cb3-575" aria-label="575"></a><span class="fu">### 実験②：`[F]` キー（+100エピソード）で収束後のヒートマップを比較する</span></span>
+<span id="cb3-576"><a href="#cb3-576" aria-label="576"></a></span>
+<span id="cb3-577"><a href="#cb3-577" aria-label="577"></a>次に、**`[1]` キー（モンテカルロ法）**と **`[2]` キー（Q-learning）**のそれぞれで、初期状態から **`[F]` キー（+100エピソードまとめて実行）を3〜5回（300〜500エピソード）**押して、学習が進んだあとのヒートマップと <span class="in">`[Space]`</span> キーでの歩き方を比べてみましょう。</span>
+<span id="cb3-578"><a href="#cb3-578" aria-label="578"></a></span>
+<span id="cb3-579"><a href="#cb3-579" aria-label="579"></a><span class="ss">- </span>**Q-learning で 300〜500 エピソード進めたとき**:</span>
+<span id="cb3-580"><a href="#cb3-580" aria-label="580"></a>  ゴール隣の <span class="in">`1.00`</span> から <span class="in">`0.90`</span> $\to$ <span class="in">`0.81`</span> $\to$ <span class="in">`0.73`</span> $\to$ <span class="in">`0.66`</span> $\to$ スタート <span class="in">`S(0)`</span> の **`0.59`** まで、練習問題 A-01 で計算した**理論上の最適状態価値 $V^*(s)$ とピタリと一致する美しいグラデーション**が完成します。</span>
+<span id="cb3-581"><a href="#cb3-581" aria-label="581"></a><span class="ss">- </span>**モンテカルロ法で 300〜500 エピソード進めたとき**:</span>
+<span id="cb3-582"><a href="#cb3-582" aria-label="582"></a>  ゴールへの道筋はしっかり学習されて <span class="in">`[Space]`</span> キーでゴールできるようになりますが、スタート <span class="in">`S(0)`</span> の価値は <span class="in">`0.30〜0.45`</span> 程度にとどまります。これは、学習序盤に失敗した <span class="in">`0.0`</span> の記録や、移動途中で $\varepsilon = 0.2$ のランダム探索によって穴に落ちた回の <span class="in">`0.0`</span> もすべて標本平均に含まれているためです。</span>
+<span id="cb3-583"><a href="#cb3-583" aria-label="583"></a></span>
+<span id="cb3-584"><a href="#cb3-584" aria-label="584"></a><span class="fu">### 実験③：`[S]` キーで「滑る氷（確率的環境）」に切り替えて比較する</span></span>
+<span id="cb3-585"><a href="#cb3-585" aria-label="585"></a></span>
+<span id="cb3-586"><a href="#cb3-586" aria-label="586"></a>最後に、**`[S]` キー**を押して Gymnasium 標準の**「滑る氷（選んだ方向に 1/3、左右直角の方向に各 1/3 の確率で滑る環境）」**に切り替え、モンテカルロ法と Q-learning のそれぞれで **`[F]` キー（+100エピソード）を5回（500エピソード）**押してみましょう。</span>
+<span id="cb3-587"><a href="#cb3-587" aria-label="587"></a></span>
+<span id="cb3-588"><a href="#cb3-588" aria-label="588"></a>::: {.callout-tip icon=true}</span>
+<span id="cb3-589"><a href="#cb3-589" aria-label="589"></a><span class="fu">### 滑る氷の環境で Q-learning が見つけ出す「壁を使った安全策」に注目！</span></span>
+<span id="cb3-590"><a href="#cb3-590" aria-label="590"></a>滑る氷（<span class="in">`is_slippery=True`</span>）で Q-learning を 500〜1,000 エピソード学習させると、たとえば穴 <span class="in">`5`</span> の左隣にある**状態 `4`** の推奨矢印が、下（`↓`）ではなく**左の壁に向かう `←`** になることがあります！</span>
+<span id="cb3-591"><a href="#cb3-591" aria-label="591"></a></span>
+<span id="cb3-592"><a href="#cb3-592" aria-label="592"></a>なぜでしょうか？もし状態 <span class="in">`4`</span> で下（<span class="in">`↓`</span>）を選ぶと、1/3 の確率で右へ滑って穴 <span class="in">`5`</span> に落ちてしまいます。しかし**あえて左の壁（`←`）に向かって進めば、直進（1/3）は壁で安全に跳ね返り、左右へのスリップ（各 1/3）は上（`0`）か下（`8`）へ滑るため、右の穴 `5` に落ちる確率を 0% にできる**からです！人間が教えていないにもかかわらず、バケツリレーの数値更新だけでこのような巧妙な安全策を見つけ出すのも強化学習の面白さです。</span>
+<span id="cb3-593"><a href="#cb3-593" aria-label="593"></a>:::</span>
+<span id="cb3-594"><a href="#cb3-594" aria-label="594"></a></span>
+<span id="cb3-595"><a href="#cb3-595" aria-label="595"></a>::: {.callout-note icon=false}</span>
+<span id="cb3-596"><a href="#cb3-596" aria-label="596"></a><span class="fu">### 練習問題 A-03：100エピソード一括学習と「滑る氷」での比較実験</span></span>
+<span id="cb3-597"><a href="#cb3-597" aria-label="597"></a><span class="ss">1. </span>**滑らない氷**の設定で、モンテカルロ法（`[1]`）と Q-learning（`[2]`）をそれぞれ **`[F]` キーで 500 エピソード**学習させたとき、スタート地点 <span class="in">`S(0)`</span> の状態価値 $V(0)$ がより理論最適値（<span class="in">`0.59`</span>）に近くなるのはどちらの手法ですか？また、もう一方の手法で $V(0)$ が低めになる理由を説明してみましょう。</span>
+<span id="cb3-598"><a href="#cb3-598" aria-label="598"></a><span class="ss">2. </span>**`[S]` キーで「滑る氷」**に切り替えて、モンテカルロ法と Q-learning をそれぞれ **`[F]` キーで 500 エピソード**実行したとき、画面上部の「ゴール到達回数」やヒートマップの広がり方にどのような違いが現れますか？確認してみましょう。</span>
+<span id="cb3-599"><a href="#cb3-599" aria-label="599"></a>:::</span>
+<span id="cb3-600"><a href="#cb3-600" aria-label="600"></a></span>
+<span id="cb3-601"><a href="#cb3-601" aria-label="601"></a>---</span>
+<span id="cb3-602"><a href="#cb3-602" aria-label="602"></a></span>
+<span id="cb3-603"><a href="#cb3-603" aria-label="603"></a><span class="fu">## まとめ</span></span>
+<span id="cb3-604"><a href="#cb3-604" aria-label="604"></a></span>
+<span id="cb3-605"><a href="#cb3-605" aria-label="605"></a>本付録で確認したモンテカルロ法と Q-learning の視覚的・構造的な違いを整理します。</span>
+<span id="cb3-606"><a href="#cb3-606" aria-label="606"></a></span>
+<span id="cb3-607"><a href="#cb3-607" aria-label="607"></a><span class="pp">|</span> 比較の観点 <span class="pp">|</span> モンテカルロ法（Monte Carlo Method） <span class="pp">|</span> Q-learning（Q学習） <span class="pp">|</span></span>
+<span id="cb3-608"><a href="#cb3-608" aria-label="608"></a><span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">|</span></span>
+<span id="cb3-609"><a href="#cb3-609" aria-label="609"></a><span class="pp">|</span> **1エピソード中の更新タイミング** | 移動中は一切更新せず、**エピソード終了時**に通過した全マスを逆向きに**一括更新**する。 | **1歩移動するたび**に、移動先の最大価値 $\max_{a'} Q(s', a')$ を手掛かりに**その場で即更新**する。 <span class="pp">|</span></span>
+<span id="cb3-610"><a href="#cb3-610" aria-label="610"></a><span class="pp">|</span> **初回ゴール時のヒートマップ** | スタートからゴール手前まで、**その回に通った一本の道すべてが一斉に色づく**。 | **ゴールのすぐ隣の1マスだけ**が色づき、以降はゴール周辺から**1マスずつ波紋のように広がる**。 <span class="pp">|</span></span>
+<span id="cb3-611"><a href="#cb3-611" aria-label="611"></a><span class="pp">|</span> **途中で穴に落ちたエピソード** | 通過した全マスに収益 `0` が記録され、平均値が引き下げられる。 | 穴に落ちる前のステップで行われたバケツリレーの更新は**消えずにそのまま活かされる**。 <span class="pp">|</span></span>
+<span id="cb3-612"><a href="#cb3-612" aria-label="612"></a><span class="pp">|</span> **収束値と確率環境への強さ** | 途中の探索ミスやスリップによる失敗も丸ごと平均されるため、値が低めになりばらつきに弱い。 | 移動先で最良行動をとる見込みだけを引き継ぐため、**真の最適状態価値 $V^*(s)$ へ安定して収束**する。 <span class="pp">|</span></span></code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
