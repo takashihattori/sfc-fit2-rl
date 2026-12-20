@@ -289,7 +289,7 @@ for name, score in scores.items():
 
 ---
 
-## オブジェクトとは
+## オブジェクトとは {#sec-object}
 
 ここまで `list` や `dictionary`、数値、文字列など様々なデータを扱ってきました。
 Pythonでは、これらプログラムで扱われるすべてのデータが**「オブジェクト（Object）」**です。

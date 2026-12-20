@@ -398,13 +398,20 @@
 
 ### `gymnasium.Env` クラスに必要な5つのパーツ
 
-自作ゲームを Gymnasium 環境にするには、`gym.Env` を継承したクラスの中に以下の要素を用意します（コード自体は Antigravity に指示して作成してもらいます）：
+自作ゲームを Gymnasium 環境にするには、`gymnasium.Env`を継承したクラスの中に以下の要素を用意します（コード自体は Antigravity に指示して作成してもらいます）：
 
 1. **`action_space`（行動空間の定義）**：AIが選べる行動の種類。
 2. **`observation_space`（状態空間の定義）**：AIに観測させる状態の形式や範囲。
 3. **`reset()` メソッド**：ゲームを初期状態に戻す。
 4. **`step(action)` メソッド**：AIが選んだ `action` に従ってゲームを1ステップ進め、`次の状態, 報酬, terminated, truncated, info` の5つを返す。
 5. **`render()` メソッド**：現在のゲームの画面を描画する。
+
+::: {.callout-important icon=true}
+### 「継承」とは？
+クラス（class）とはオブジェクトを作るための「設計図」のことであると「[-@sec-object]オブジェクトとは」で学びました。継承とは、既存の設計図（親クラス・ここでは`gymnasium.Env`）を丸ごとコピーして土台にし、必要な部分だけを書き換えたり付け足したりして新しい設計図を作る仕組みです。
+
+「斜めボールキャッチ」の例では、`BallCatchEnv(gymnasium.Env)`のように書くことで、Gymnasium の共通ルールや枠組み（`gymnasium.Env`）はそのまま引き継ぎつつ、自分のゲームに合わせた5つのパーツを追加した新しいクラス（`BallCatchEnv`）を実装できます。
+:::
 
 ### `action_space` と `observation_space` の設計と指定方法
 
@@ -571,7 +578,7 @@ Antigravity のチャット欄に、第10回の `ball_catch_game.py` がある�
 
 ::: {.callout-tip icon=true}
 ### プロンプト入力例
-前回作成した `ball_catch_game.py` をもとに、Gymnasium の標準環境クラス `BallCatchEnv(gym.Env)` を実装した `ball_catch_env.py` を作成してください。ゲームロジックや描画は元の `BallCatchGame` クラスを再利用してください。
+前回作成した `ball_catch_game.py` をもとに、Gymnasium の標準環境クラス `BallCatchEnv(gymnasium.Env)` を実装した `ball_catch_env.py` を作成してください。ゲームロジックや描画は元の `BallCatchGame` クラスを再利用してください。
 
 【環境の仕様】
 

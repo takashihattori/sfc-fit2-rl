@@ -781,7 +781,7 @@ window.Quarto = {
 </section>
 <section id="gymnasium.env-クラスに必要な5つのパーツ" class="level3" data-number="11.5.2">
 <h3 data-number="11.5.2" class="anchored" data-anchor-id="gymnasium.env-クラスに必要な5つのパーツ"><span class="header-section-number">11.5.2</span> <code>gymnasium.Env</code> クラスに必要な5つのパーツ</h3>
-<p>自作ゲームを Gymnasium 環境にするには、<code>gym.Env</code> を継承したクラスの中に以下の要素を用意します（コード自体は Antigravity に指示して作成してもらいます）：</p>
+<p>自作ゲームを Gymnasium 環境にするには、<code>gymnasium.Env</code>を継承したクラスの中に以下の要素を用意します（コード自体は Antigravity に指示して作成してもらいます）：</p>
 <ol type="1">
 <li><strong><code>action_space</code>（行動空間の定義）</strong>：AIが選べる行動の種類。</li>
 <li><strong><code>observation_space</code>（状態空間の定義）</strong>：AIに観測させる状態の形式や範囲。</li>
@@ -789,6 +789,20 @@ window.Quarto = {
 <li><strong><code>step(action)</code> メソッド</strong>：AIが選んだ <code>action</code> に従ってゲームを1ステップ進め、<code>次の状態, 報酬, terminated, truncated, info</code> の5つを返す。</li>
 <li><strong><code>render()</code> メソッド</strong>：現在のゲームの画面を描画する。</li>
 </ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>「継承」とは？
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>クラス（class）とはオブジェクトを作るための「設計図」のことであると「<a href="03_python_basics2.html#sec-object" class="quarto-xref"><span>3.4</span></a>オブジェクトとは」で学びました。継承とは、既存の設計図（親クラス・ここでは<code>gymnasium.Env</code>）を丸ごとコピーして土台にし、必要な部分だけを書き換えたり付け足したりして新しい設計図を作る仕組みです。</p>
+<p>「斜めボールキャッチ」の例では、<code>BallCatchEnv(gymnasium.Env)</code>のように書くことで、Gymnasium の共通ルールや枠組み（<code>gymnasium.Env</code>）はそのまま引き継ぎつつ、自分のゲームに合わせた5つのパーツを追加した新しいクラス（<code>BallCatchEnv</code>）を実装できます。</p>
+</div>
+</div>
 </section>
 <section id="action_space-と-observation_space-の設計と指定方法" class="level3" data-number="11.5.3">
 <h3 data-number="11.5.3" class="anchored" data-anchor-id="action_space-と-observation_space-の設計と指定方法"><span class="header-section-number">11.5.3</span> <code>action_space</code> と <code>observation_space</code> の設計と指定方法</h3>
@@ -1024,7 +1038,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>前回作成した <code>ball_catch_game.py</code> をもとに、Gymnasium の標準環境クラス <code>BallCatchEnv(gym.Env)</code> を実装した <code>ball_catch_env.py</code> を作成してください。ゲームロジックや描画は元の <code>BallCatchGame</code> クラスを再利用してください。</p>
+<p>前回作成した <code>ball_catch_game.py</code> をもとに、Gymnasium の標準環境クラス <code>BallCatchEnv(gymnasium.Env)</code> を実装した <code>ball_catch_env.py</code> を作成してください。ゲームロジックや描画は元の <code>BallCatchGame</code> クラスを再利用してください。</p>
 <p>【環境の仕様】</p>
 <ul>
 <li><code>action_space</code>: <code>spaces.Discrete(3)</code>（<code>0</code>: 左移動、<code>1</code>: 静止、<code>2</code>: 右移動）</li>
@@ -1979,7 +1993,7 @@ window.Quarto = {
 <span id="cb7-398"><a href="#cb7-398" aria-label="398"></a></span>
 <span id="cb7-399"><a href="#cb7-399" aria-label="399"></a><span class="fu">### `gymnasium.Env` クラスに必要な5つのパーツ</span></span>
 <span id="cb7-400"><a href="#cb7-400" aria-label="400"></a></span>
-<span id="cb7-401"><a href="#cb7-401" aria-label="401"></a>自作ゲームを Gymnasium 環境にするには、<span class="in">`gym.Env`</span> を継承したクラスの中に以下の要素を用意します（コード自体は Antigravity に指示して作成してもらいます）：</span>
+<span id="cb7-401"><a href="#cb7-401" aria-label="401"></a>自作ゲームを Gymnasium 環境にするには、<span class="in">`gymnasium.Env`</span>を継承したクラスの中に以下の要素を用意します（コード自体は Antigravity に指示して作成してもらいます）：</span>
 <span id="cb7-402"><a href="#cb7-402" aria-label="402"></a></span>
 <span id="cb7-403"><a href="#cb7-403" aria-label="403"></a><span class="ss">1. </span>**`action_space`（行動空間の定義）**：AIが選べる行動の種類。</span>
 <span id="cb7-404"><a href="#cb7-404" aria-label="404"></a><span class="ss">2. </span>**`observation_space`（状態空間の定義）**：AIに観測させる状態の形式や範囲。</span>
@@ -1987,252 +2001,259 @@ window.Quarto = {
 <span id="cb7-406"><a href="#cb7-406" aria-label="406"></a><span class="ss">4. </span>**`step(action)` メソッド**：AIが選んだ <span class="in">`action`</span> に従ってゲームを1ステップ進め、<span class="in">`次の状態, 報酬, terminated, truncated, info`</span> の5つを返す。</span>
 <span id="cb7-407"><a href="#cb7-407" aria-label="407"></a><span class="ss">5. </span>**`render()` メソッド**：現在のゲームの画面を描画する。</span>
 <span id="cb7-408"><a href="#cb7-408" aria-label="408"></a></span>
-<span id="cb7-409"><a href="#cb7-409" aria-label="409"></a><span class="fu">### `action_space` と `observation_space` の設計と指定方法</span></span>
-<span id="cb7-410"><a href="#cb7-410" aria-label="410"></a></span>
-<span id="cb7-411"><a href="#cb7-411" aria-label="411"></a>自作ゲームを Gymnasium 環境にするとき、**一番大切な設計ポイント**が `action_space`（行動空間）と `observation_space`（状態空間）の決め方です。この2つは、**「ゲーム環境」と「強化学習AI」の間でやり取りするデータの型・個数・数値範囲を約束する規格書**の役割を果たします。</span>
+<span id="cb7-409"><a href="#cb7-409" aria-label="409"></a>::: {.callout-important icon=true}</span>
+<span id="cb7-410"><a href="#cb7-410" aria-label="410"></a><span class="fu">### 「継承」とは？</span></span>
+<span id="cb7-411"><a href="#cb7-411" aria-label="411"></a>クラス（class）とはオブジェクトを作るための「設計図」のことであると「<span class="co">[</span><span class="ot">-@sec-object</span><span class="co">]</span>オブジェクトとは」で学びました。継承とは、既存の設計図（親クラス・ここでは<span class="in">`gymnasium.Env`</span>）を丸ごとコピーして土台にし、必要な部分だけを書き換えたり付け足したりして新しい設計図を作る仕組みです。</span>
 <span id="cb7-412"><a href="#cb7-412" aria-label="412"></a></span>
-<span id="cb7-413"><a href="#cb7-413" aria-label="413"></a>DQN や PPO などの学習アルゴリズムは、この宣言を読み取ることで「ニューラルネットワークの入力を何個にするか（<span class="in">`observation_space`</span>）」「出力する行動の選択肢を何通りにするか（<span class="in">`action_space`</span>）」を自動で決定します。</span>
-<span id="cb7-414"><a href="#cb7-414" aria-label="414"></a></span>
-<span id="cb7-415"><a href="#cb7-415" aria-label="415"></a><span class="in">```{=html}</span></span>
-<span id="cb7-416"><a href="#cb7-416" aria-label="416"></a><span class="in">&lt;svg viewBox="0 0 740 270" width="100%" height="270" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
-<span id="cb7-417"><a href="#cb7-417" aria-label="417"></a><span class="in">  &lt;defs&gt;</span></span>
-<span id="cb7-418"><a href="#cb7-418" aria-label="418"></a><span class="in">    &lt;marker id="sp-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
-<span id="cb7-419"><a href="#cb7-419" aria-label="419"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" /&gt;</span></span>
-<span id="cb7-420"><a href="#cb7-420" aria-label="420"></a><span class="in">    &lt;/marker&gt;</span></span>
-<span id="cb7-421"><a href="#cb7-421" aria-label="421"></a><span class="in">    &lt;marker id="sp-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
-<span id="cb7-422"><a href="#cb7-422" aria-label="422"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" /&gt;</span></span>
-<span id="cb7-423"><a href="#cb7-423" aria-label="423"></a><span class="in">    &lt;/marker&gt;</span></span>
-<span id="cb7-424"><a href="#cb7-424" aria-label="424"></a><span class="in">  &lt;/defs&gt;</span></span>
-<span id="cb7-425"><a href="#cb7-425" aria-label="425"></a></span>
-<span id="cb7-426"><a href="#cb7-426" aria-label="426"></a><span class="in">  &lt;text x="370" y="24" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;【observation_space と action_space の役割】環境と AI をつなぐデータの約束事&lt;/text&gt;</span></span>
-<span id="cb7-427"><a href="#cb7-427" aria-label="427"></a></span>
-<span id="cb7-428"><a href="#cb7-428" aria-label="428"></a><span class="in">  &lt;!-- Left: Game Environment --&gt;</span></span>
-<span id="cb7-429"><a href="#cb7-429" aria-label="429"></a><span class="in">  &lt;rect x="24" y="54" width="175" height="170" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.8"/&gt;</span></span>
-<span id="cb7-430"><a href="#cb7-430" aria-label="430"></a><span class="in">  &lt;rect x="24" y="54" width="175" height="28" rx="8" fill="#e2e8f0"/&gt;</span></span>
-<span id="cb7-431"><a href="#cb7-431" aria-label="431"></a><span class="in">  &lt;rect x="24" y="74" width="175" height="8" fill="#e2e8f0"/&gt;</span></span>
-<span id="cb7-432"><a href="#cb7-432" aria-label="432"></a><span class="in">  &lt;text x="111" y="73" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e293b"&gt;自作ゲーム環境&lt;/text&gt;</span></span>
-<span id="cb7-433"><a href="#cb7-433" aria-label="433"></a><span class="in">  &lt;text x="111" y="102" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155"&gt;（例：斜めボールキャッチ）&lt;/text&gt;</span></span>
-<span id="cb7-434"><a href="#cb7-434" aria-label="434"></a><span class="in">  &lt;!-- Mini game illustration --&gt;</span></span>
-<span id="cb7-435"><a href="#cb7-435" aria-label="435"></a><span class="in">  &lt;rect x="46" y="112" width="131" height="94" rx="5" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/&gt;</span></span>
-<span id="cb7-436"><a href="#cb7-436" aria-label="436"></a><span class="in">  &lt;circle cx="96" cy="144" r="6" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.2"/&gt;</span></span>
-<span id="cb7-437"><a href="#cb7-437" aria-label="437"></a><span class="in">  &lt;line x1="80" y1="128" x2="91" y2="139" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3,2"/&gt;</span></span>
-<span id="cb7-438"><a href="#cb7-438" aria-label="438"></a><span class="in">  &lt;rect x="112" y="191" width="38" height="7" rx="3" fill="#38bdf8"/&gt;</span></span>
-<span id="cb7-439"><a href="#cb7-439" aria-label="439"></a><span class="in">  &lt;text x="111" y="176" text-anchor="middle" font-size="8.5" fill="#94a3b8"&gt;座標・速度を数値化&lt;/text&gt;</span></span>
-<span id="cb7-440"><a href="#cb7-440" aria-label="440"></a></span>
-<span id="cb7-441"><a href="#cb7-441" aria-label="441"></a><span class="in">  &lt;!-- Top Arrow: observation_space --&gt;</span></span>
-<span id="cb7-442"><a href="#cb7-442" aria-label="442"></a><span class="in">  &lt;path d="M 199,98 L 533,98" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#sp-arrow-blue)"/&gt;</span></span>
-<span id="cb7-443"><a href="#cb7-443" aria-label="443"></a><span class="in">  &lt;rect x="228" y="48" width="276" height="82" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/&gt;</span></span>
-<span id="cb7-444"><a href="#cb7-444" aria-label="444"></a><span class="in">  &lt;text x="366" y="66" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8"&gt;observation_space（AI に見せる情報）&lt;/text&gt;</span></span>
-<span id="cb7-445"><a href="#cb7-445" aria-label="445"></a><span class="in">  &lt;text x="366" y="84" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a"&gt;例：spaces.Box（5次元の正規化された小数）&lt;/text&gt;</span></span>
-<span id="cb7-446"><a href="#cb7-446" aria-label="446"></a><span class="in">  &lt;text x="366" y="102" text-anchor="middle" font-size="9.5" fill="#334155"&gt;[ パッドx, ボールx, ボールy, 速度vx, 速度vy ]&lt;/text&gt;</span></span>
-<span id="cb7-447"><a href="#cb7-447" aria-label="447"></a><span class="in">  &lt;text x="366" y="119" text-anchor="middle" font-size="9" fill="#2563eb"&gt;→ 範囲 [0.0〜1.0] / [-1.0〜1.0]・float32 に揃える&lt;/text&gt;</span></span>
-<span id="cb7-448"><a href="#cb7-448" aria-label="448"></a></span>
-<span id="cb7-449"><a href="#cb7-449" aria-label="449"></a><span class="in">  &lt;!-- Bottom Arrow: action_space --&gt;</span></span>
-<span id="cb7-450"><a href="#cb7-450" aria-label="450"></a><span class="in">  &lt;path d="M 541,188 L 207,188" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#sp-arrow-green)"/&gt;</span></span>
-<span id="cb7-451"><a href="#cb7-451" aria-label="451"></a><span class="in">  &lt;rect x="228" y="150" width="276" height="74" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/&gt;</span></span>
-<span id="cb7-452"><a href="#cb7-452" aria-label="452"></a><span class="in">  &lt;text x="366" y="168" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d"&gt;action_space（AI が選ぶ操作ボタン）&lt;/text&gt;</span></span>
-<span id="cb7-453"><a href="#cb7-453" aria-label="453"></a><span class="in">  &lt;text x="366" y="186" text-anchor="middle" font-size="10" font-weight="bold" fill="#14532d"&gt;例：spaces.Discrete(3)（3択の整数）&lt;/text&gt;</span></span>
-<span id="cb7-454"><a href="#cb7-454" aria-label="454"></a><span class="in">  &lt;text x="366" y="204" text-anchor="middle" font-size="9.5" fill="#334155"&gt;0：左移動 ／ 1：静止 ／ 2：右移動&lt;/text&gt;</span></span>
-<span id="cb7-455"><a href="#cb7-455" aria-label="455"></a><span class="in">  &lt;text x="366" y="218" text-anchor="middle" font-size="8.8" fill="#15803d"&gt;→ DQN を使う場合は Discrete（離散）にする&lt;/text&gt;</span></span>
-<span id="cb7-456"><a href="#cb7-456" aria-label="456"></a></span>
-<span id="cb7-457"><a href="#cb7-457" aria-label="457"></a><span class="in">  &lt;!-- Right: RL Agent --&gt;</span></span>
-<span id="cb7-458"><a href="#cb7-458" aria-label="458"></a><span class="in">  &lt;rect x="541" y="54" width="175" height="170" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.8"/&gt;</span></span>
-<span id="cb7-459"><a href="#cb7-459" aria-label="459"></a><span class="in">  &lt;rect x="541" y="54" width="175" height="28" rx="8" fill="#e2e8f0"/&gt;</span></span>
-<span id="cb7-460"><a href="#cb7-460" aria-label="460"></a><span class="in">  &lt;rect x="541" y="74" width="175" height="8" fill="#e2e8f0"/&gt;</span></span>
-<span id="cb7-461"><a href="#cb7-461" aria-label="461"></a><span class="in">  &lt;text x="628" y="73" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e293b"&gt;強化学習 AI&lt;/text&gt;</span></span>
-<span id="cb7-462"><a href="#cb7-462" aria-label="462"></a><span class="in">  &lt;text x="628" y="102" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155"&gt;Q-learning / DQN / PPO&lt;/text&gt;</span></span>
-<span id="cb7-463"><a href="#cb7-463" aria-label="463"></a><span class="in">  &lt;rect x="558" y="116" width="141" height="40" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/&gt;</span></span>
-<span id="cb7-464"><a href="#cb7-464" aria-label="464"></a><span class="in">  &lt;text x="628" y="133" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1d4ed8"&gt;入力層のサイズ&lt;/text&gt;</span></span>
-<span id="cb7-465"><a href="#cb7-465" aria-label="465"></a><span class="in">  &lt;text x="628" y="148" text-anchor="middle" font-size="9" fill="#1e3a8a"&gt;observation_space から自動決定&lt;/text&gt;</span></span>
-<span id="cb7-466"><a href="#cb7-466" aria-label="466"></a><span class="in">  &lt;rect x="558" y="168" width="141" height="40" rx="5" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/&gt;</span></span>
-<span id="cb7-467"><a href="#cb7-467" aria-label="467"></a><span class="in">  &lt;text x="628" y="185" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#15803d"&gt;出力する選択肢の数&lt;/text&gt;</span></span>
-<span id="cb7-468"><a href="#cb7-468" aria-label="468"></a><span class="in">  &lt;text x="628" y="200" text-anchor="middle" font-size="9" fill="#14532d"&gt;action_space から自動決定&lt;/text&gt;</span></span>
-<span id="cb7-469"><a href="#cb7-469" aria-label="469"></a></span>
-<span id="cb7-470"><a href="#cb7-470" aria-label="470"></a><span class="in">  &lt;text x="370" y="252" text-anchor="middle" font-size="10" fill="#475569"&gt;※ reset() や step() が返す状態は、必ず observation_space で宣言した型・形・範囲に一致している必要があります。&lt;/text&gt;</span></span>
-<span id="cb7-471"><a href="#cb7-471" aria-label="471"></a><span class="in">&lt;/svg&gt;</span></span>
-<span id="cb7-472"><a href="#cb7-472" aria-label="472"></a><span class="in">```</span></span>
-<span id="cb7-473"><a href="#cb7-473" aria-label="473"></a></span>
-<span id="cb7-474"><a href="#cb7-474" aria-label="474"></a><span class="fu">#### Gymnasium でよく使う空間タイプ（`gymnasium.spaces`）</span></span>
-<span id="cb7-475"><a href="#cb7-475" aria-label="475"></a></span>
-<span id="cb7-476"><a href="#cb7-476" aria-label="476"></a>Gymnasium にはいくつかの空間タイプが用意されていますが、ミニプロジェクトで実際に使うのは主に次の3種類です。</span>
-<span id="cb7-477"><a href="#cb7-477" aria-label="477"></a></span>
-<span id="cb7-478"><a href="#cb7-478" aria-label="478"></a><span class="ss">- </span>**`spaces.Discrete(n)`**</span>
-<span id="cb7-479"><a href="#cb7-479" aria-label="479"></a><span class="ss">  - </span>**表すデータの形**：<span class="in">`0`</span>〜<span class="in">`n-1`</span> の整数1つ</span>
-<span id="cb7-480"><a href="#cb7-480" aria-label="480"></a><span class="ss">  - </span>**どんなときに使うか**：ボタン操作の選択肢（<span class="in">`0`</span>: 左、<span class="in">`1`</span>: 静止、<span class="in">`2`</span>: 右）、マス目番号（5×5マスなら <span class="in">`0`</span>〜<span class="in">`24`</span>）など</span>
-<span id="cb7-481"><a href="#cb7-481" aria-label="481"></a><span class="ss">  - </span>**指定の例**：<span class="in">`spaces.Discrete(3)`</span></span>
-<span id="cb7-482"><a href="#cb7-482" aria-label="482"></a><span class="ss">  - </span>**値の例**：<span class="in">`1`</span></span>
-<span id="cb7-483"><a href="#cb7-483" aria-label="483"></a><span class="ss">- </span>**`spaces.Box(low, high, shape, dtype)`**</span>
-<span id="cb7-484"><a href="#cb7-484" aria-label="484"></a><span class="ss">  - </span>**表すデータの形**：小数の配列（<span class="in">`low`</span>, <span class="in">`high`</span>は各要素の最小値と最大値を並べた配列、<span class="in">`shape`</span>はデータの次元、<span class="in">`dtype`</span>は要素の型で<span class="in">`np.float32`</span>がよく使われる）</span>
-<span id="cb7-485"><a href="#cb7-485" aria-label="485"></a><span class="ss">  - </span>**どんなときに使うか**：座標・速度・角度など、複数の連続値をまとめて渡すとき</span>
-<span id="cb7-486"><a href="#cb7-486" aria-label="486"></a><span class="ss">  - </span>**指定の例**：<span class="in">`spaces.Box(low=[0,0,0,-1,0], high=[1,1,1,1,1], shape=(5,), dtype=np.float32)`</span></span>
-<span id="cb7-487"><a href="#cb7-487" aria-label="487"></a><span class="ss">  - </span>**値の例**：<span class="in">`[0.50, 0.32, 0.71, -0.60, 0.85]`</span></span>
-<span id="cb7-488"><a href="#cb7-488" aria-label="488"></a><span class="ss">- </span>**`spaces.MultiDiscrete([n1, n2, ...])`**</span>
-<span id="cb7-489"><a href="#cb7-489" aria-label="489"></a><span class="ss">  - </span>**表すデータの形**：複数の整数の組</span>
-<span id="cb7-490"><a href="#cb7-490" aria-label="490"></a><span class="ss">  - </span>**どんなときに使うか**：マス目のX座標とY座標など、複数の整数を組み合わせたいとき</span>
-<span id="cb7-491"><a href="#cb7-491" aria-label="491"></a><span class="ss">  - </span>**指定の例**：<span class="in">`spaces.Multidiscrete([10, 10])`</span></span>
-<span id="cb7-492"><a href="#cb7-492" aria-label="492"></a><span class="ss">  - </span>**値の例**：<span class="in">`[3, 2]`</span></span>
-<span id="cb7-493"><a href="#cb7-493" aria-label="493"></a></span>
-<span id="cb7-494"><a href="#cb7-494" aria-label="494"></a>※ このほか辞書型の <span class="in">`spaces.Dict`</span> や組の <span class="in">`spaces.Tuple`</span> もありますが、**DQN や PPO（Stable-Baselines3 など）にそのまま渡して最も扱いやすいのは、`action_space` に `Discrete`、`observation_space` に 1つの `Box`（必要な数値を1列に並べた数値配列）を使う組み合わせ**です。迷ったらこの組み合わせを選ぶのがおすすめです。</span>
-<span id="cb7-495"><a href="#cb7-495" aria-label="495"></a></span>
-<span id="cb7-496"><a href="#cb7-496" aria-label="496"></a><span class="fu">#### `action_space`（行動空間）の決め方</span></span>
-<span id="cb7-497"><a href="#cb7-497" aria-label="497"></a></span>
-<span id="cb7-498"><a href="#cb7-498" aria-label="498"></a><span class="in">`action_space`</span> は、**「人間がゲームを操作するときに選べるボタンのパターンが何通りあるか」**を数えて決めます。</span>
-<span id="cb7-499"><a href="#cb7-499" aria-label="499"></a></span>
-<span id="cb7-500"><a href="#cb7-500" aria-label="500"></a><span class="ss">- </span>**基本は `spaces.Discrete(n)` にする**：</span>
-<span id="cb7-501"><a href="#cb7-501" aria-label="501"></a>  今回学んだ **DQN** は「各行動ごとの Q値を出力する」仕組みのため、行動空間は離散値（<span class="in">`Discrete`</span>）である必要があります。まずは操作パターンを <span class="in">`0, 1, 2, ...`</span> の整数番号に割り当てましょう。</span>
-<span id="cb7-502"><a href="#cb7-502" aria-label="502"></a><span class="ss">  - </span>左右移動のみ（Cart Pole 型）：<span class="in">`spaces.Discrete(2)`</span>（<span class="in">`0`</span>: 左、<span class="in">`1`</span>: 右）</span>
-<span id="cb7-503"><a href="#cb7-503" aria-label="503"></a><span class="ss">  - </span>左右移動＋静止（ボールキャッチ・ブロック崩し型）：<span class="in">`spaces.Discrete(3)`</span>（<span class="in">`0`</span>: 左、<span class="in">`1`</span>: 静止、<span class="in">`2`</span>: 右）</span>
-<span id="cb7-504"><a href="#cb7-504" aria-label="504"></a><span class="ss">  - </span>走る＋ジャンプ（障害物回避型）：<span class="in">`spaces.Discrete(2)`</span>（<span class="in">`0`</span>: そのまま、<span class="in">`1`</span>: ジャンプ）</span>
-<span id="cb7-505"><a href="#cb7-505" aria-label="505"></a><span class="ss">  - </span>上下左右の移動（迷路・グリッド型）：<span class="in">`spaces.Discrete(4)`</span>（<span class="in">`0`</span>: 上、<span class="in">`1`</span>: 下、<span class="in">`2`</span>: 左、<span class="in">`3`</span>: 右）※その場待機を入れるなら <span class="in">`Discrete(5)`</span></span>
-<span id="cb7-506"><a href="#cb7-506" aria-label="506"></a><span class="ss">- </span>**同時押しがあるゲームの工夫**：</span>
-<span id="cb7-507"><a href="#cb7-507" aria-label="507"></a>  「左に動きながら弾を撃つ」のように複数キーを同時に押せるゲームでも、AI用には <span class="in">`0`</span>: 静止、<span class="in">`1`</span>: 左、<span class="in">`2`</span>: 右、<span class="in">`3`</span>: 静止＋射撃、<span class="in">`4`</span>: 左＋射撃、<span class="in">`5`</span>: 右＋射撃 のように**組み合わせを1つの番号にまとめて `Discrete(6)` にする**と、DQN をそのまま適用できます。</span>
-<span id="cb7-508"><a href="#cb7-508" aria-label="508"></a><span class="ss">- </span>**連続値の操作（`spaces.Box`）を使いたい場合**：</span>
-<span id="cb7-509"><a href="#cb7-509" aria-label="509"></a>  車のハンドル角度（<span class="in">`-1.0`</span>〜<span class="in">`+1.0`</span>）のように滑らかな小数で操作したい場合は <span class="in">`spaces.Box`</span> を使いますが、DQN は使えないため、次回（第12回）で学ぶ方策勾配法（PPO など）と組み合わせます。</span>
-<span id="cb7-510"><a href="#cb7-510" aria-label="510"></a></span>
-<span id="cb7-511"><a href="#cb7-511" aria-label="511"></a><span class="fu">#### `observation_space`（状態空間）の決め方</span></span>
-<span id="cb7-512"><a href="#cb7-512" aria-label="512"></a></span>
-<span id="cb7-513"><a href="#cb7-513" aria-label="513"></a><span class="in">`observation_space`</span> は、**AI に渡す「視界（判断材料）」のリスト**です。次の4つのポイントを押さえて設計すると、次回のAI学習がぐっと成功しやすくなります。</span>
-<span id="cb7-514"><a href="#cb7-514" aria-label="514"></a></span>
-<span id="cb7-515"><a href="#cb7-515" aria-label="515"></a><span class="ss">1. </span>**「その瞬間の数値だけを見て人間が判断できるか？」を確認する（必要な情報の洗い出し）**:</span>
-<span id="cb7-516"><a href="#cb7-516" aria-label="516"></a><span class="ss">   - </span>AIは画面の映像ではなく、<span class="in">`observation_space`</span> で渡された数値だけを見て次の行動を決めます。</span>
-<span id="cb7-517"><a href="#cb7-517" aria-label="517"></a><span class="ss">   - </span>たとえば「斜めボールキャッチ」でボールの座標 $(x, y)$ だけを渡して**速度 $(v_x, v_y)$ を入れ忘れると、AIにはボールが右向きに落ちているのか左向きに落ちているのか区別がつきません**。</span>
-<span id="cb7-518"><a href="#cb7-518" aria-label="518"></a><span class="ss">   - </span>「プレイヤーの位置」「落ち物や敵の位置・速度」「ジャンプ中かどうか」など、**次の1手を決めるのに不可欠な情報**を漏れなく含めましょう。逆に、スコア表示や演出用エフェクトなど**行動判断に関係しない情報**は入れない方が学習が速くなります。</span>
-<span id="cb7-519"><a href="#cb7-519" aria-label="519"></a><span class="ss">2. </span>**複数の数値があるときは 1つの `spaces.Box`にまとめる**:</span>
-<span id="cb7-520"><a href="#cb7-520" aria-label="520"></a><span class="ss">   - </span>座標・速度などの連続ゲームはもちろん、マス目ゲームであっても「プレイヤーの $(x, y)$・敵の $(x, y)$・ゴールの $(x, y)$」のように数値が複数あるなら、6個の数値を1列に並べた <span class="in">`spaces.Box`</span>（形 <span class="in">`shape=(6,)`</span>）にすると DQN・PPO へそのまま入力できます。</span>
-<span id="cb7-521"><a href="#cb7-521" aria-label="521"></a><span class="ss">   - </span>逆に、表形式の Q-learning だけで解く単純な迷路（状態数が数百通り以下）なら、<span class="in">`spaces.Discrete(総状態数)`</span>（例：5×5マスなら <span class="in">`Discrete(25)`</span>）にするとシンプルです。</span>
-<span id="cb7-522"><a href="#cb7-522" aria-label="522"></a><span class="ss">3. </span>**数値のスケールを `0.0〜1.0` や `-1.0〜1.0` に揃える（正規化）**:</span>
-<span id="cb7-523"><a href="#cb7-523" aria-label="523"></a><span class="ss">   - </span>ピクセル座標（<span class="in">`0〜600`</span>）と速度（<span class="in">`-5〜+5`</span>）のように桁が大きく異なる値をそのままニューラルネットワークに入れると、大きい数値の影響ばかりが強くなり学習が不安定になります。</span>
-<span id="cb7-524"><a href="#cb7-524" aria-label="524"></a><span class="ss">   - </span>画面の幅・高さや最大速度で割って **`0.0〜1.0`（負の値を取りうる速度などは `-1.0〜1.0`）に正規化**し、データ型を <span class="in">`np.float32`</span> に統一するのが基本です。</span>
-<span id="cb7-525"><a href="#cb7-525" aria-label="525"></a><span class="ss">4. </span>**最小値 `low` と最大値 `high` を正確に書き、範囲外へのはみ出しを防ぐ**:</span>
-<span id="cb7-526"><a href="#cb7-526" aria-label="526"></a><span class="ss">   - </span>各項目ごとに取りうる下限（<span class="in">`low`</span>）と上限（<span class="in">`high`</span>）を配列で指定します（例：位置3項目は <span class="in">`0.0〜1.0`</span>、横速度は <span class="in">`-1.0〜1.0`</span>、縦速度は <span class="in">`0.0〜1.0`</span> なら <span class="in">`low=[0, 0, 0, -1, 0]`</span>、<span class="in">`high=[1, 1, 1, 1, 1]`</span>）。</span>
-<span id="cb7-527"><a href="#cb7-527" aria-label="527"></a><span class="ss">   - </span>ゲームオーバーの瞬間だけボールが画面端をわずかに超えるなどして範囲外に出ると <span class="in">`check_env()`</span> でエラーになるため、値を <span class="in">`[low, high]`</span> に収める**クリッピング（`np.clip`）**を入れておくと安全です。</span>
-<span id="cb7-528"><a href="#cb7-528" aria-label="528"></a></span>
-<span id="cb7-529"><a href="#cb7-529" aria-label="529"></a><span class="fu">#### ゲームジャンル別：`action_space` と `observation_space` の設計早見表</span></span>
-<span id="cb7-530"><a href="#cb7-530" aria-label="530"></a></span>
-<span id="cb7-531"><a href="#cb7-531" aria-label="531"></a>自分のミニプロジェクトがどのタイプに近いかを見ながら、設計の参考にしてください。</span>
-<span id="cb7-532"><a href="#cb7-532" aria-label="532"></a></span>
-<span id="cb7-533"><a href="#cb7-533" aria-label="533"></a><span class="pp">|</span> ゲームの例 <span class="pp">|</span> <span class="in">`action_space`</span> <span class="pp">|</span> <span class="in">`observation_space`</span>（中身と型） <span class="pp">|</span> 設計のポイント <span class="pp">|</span></span>
-<span id="cb7-534"><a href="#cb7-534" aria-label="534"></a><span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">|</span></span>
-<span id="cb7-535"><a href="#cb7-535" aria-label="535"></a><span class="pp">|</span> **固定迷路（5×5マス）** <span class="pp">|</span> <span class="in">`Discrete(4)`</span><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（上下左右） <span class="pp">|</span> <span class="in">`Discrete(25)`</span>（現在マス番号）<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>※DQNなら <span class="in">`Box`</span>（2個：<span class="in">`0.0〜1.0`</span>）で正規化 <span class="in">`(x, y)`</span> <span class="pp">|</span> 状態数が少ないため Q-learning でも DQN でも学習可能。 <span class="pp">|</span></span>
-<span id="cb7-536"><a href="#cb7-536" aria-label="536"></a><span class="pp">|</span> **動く敵から逃げる迷路** <span class="pp">|</span> <span class="in">`Discrete(5)`</span><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（上下左右＋静止） <span class="pp">|</span> <span class="in">`Box`</span>（6個：<span class="in">`0.0〜1.0`</span>）<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span><span class="in">`[自x, 自y, 敵x, 敵y, ゴールx, ゴールy]`</span> <span class="pp">|</span> 敵やゴールの位置も状態に入れないと AI が反応できない。 <span class="pp">|</span></span>
-<span id="cb7-537"><a href="#cb7-537" aria-label="537"></a><span class="pp">|</span> **斜めボールキャッチ**<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（本章の具体例） <span class="pp">|</span> <span class="in">`Discrete(3)`</span><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（左・静止・右） <span class="pp">|</span> <span class="in">`Box`</span>（5個：<span class="in">`[0, 0, 0, -1, 0]`</span>〜<span class="in">`[1, 1, 1, 1, 1]`</span>）<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span><span class="in">`[パッドx, 玉x, 玉y, 玉vx, 玉vy]`</span> <span class="pp">|</span> 速度 $(v_x, v_y)$ を入れることで壁反射や落下先を予測できる。 <span class="pp">|</span></span>
-<span id="cb7-538"><a href="#cb7-538" aria-label="538"></a><span class="pp">|</span> **リンゴ拾い＆爆弾回避**<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（複数オブジェクト） <span class="pp">|</span> <span class="in">`Discrete(3)`</span><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（左・静止・右） <span class="pp">|</span> <span class="in">`Box`</span>（7個：<span class="in">`0.0〜1.0`</span>）<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span><span class="in">`[自x, リンゴx, y, 爆弾1x, y, 爆弾2x, y]`</span> <span class="pp">|</span> 画面上の物体数が変わる場合は「最も近い上位 $K$ 個」に個数を固定し、存在しない場合は <span class="in">`0.0`</span> や画面外の値で埋める。 <span class="pp">|</span></span>
-<span id="cb7-539"><a href="#cb7-539" aria-label="539"></a><span class="pp">|</span> **障害物ジャンプゲーム**<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（ランナー型） <span class="pp">|</span> <span class="in">`Discrete(2)`</span><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（走る・ジャンプ） <span class="pp">|</span> <span class="in">`Box`</span>（4個：<span class="in">`[0, -1, 0, 0]`</span>〜<span class="in">`[1, 1, 1, 1]`</span>）<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span><span class="in">`[自y, 自vy, 次の障害物までの距離, 障害物の高さ]`</span> <span class="pp">|</span> 絶対座標より「次の障害物までの相対距離」にすると汎化しやすい。 <span class="pp">|</span></span>
-<span id="cb7-540"><a href="#cb7-540" aria-label="540"></a></span>
-<span id="cb7-541"><a href="#cb7-541" aria-label="541"></a>::: {.callout-tip icon=true}</span>
-<span id="cb7-542"><a href="#cb7-542" aria-label="542"></a><span class="fu">### Antigravity に `action_space` と `observation_space` を指示するコツ</span></span>
-<span id="cb7-543"><a href="#cb7-543" aria-label="543"></a>vibe coding のプロンプトでは、次の4点を箇条書きで明確に伝えると、エラーのないきれいな <span class="in">`gymnasium.Env`</span> が一発で作られやすくなります：</span>
-<span id="cb7-544"><a href="#cb7-544" aria-label="544"></a></span>
-<span id="cb7-545"><a href="#cb7-545" aria-label="545"></a><span class="ss">1. </span>**行動の数と意味**：何択の行動か（例：<span class="in">`Discrete(3)`</span> で <span class="in">`0`</span>: 左、<span class="in">`1`</span>: 静止、<span class="in">`2`</span>: 右）</span>
-<span id="cb7-546"><a href="#cb7-546" aria-label="546"></a><span class="ss">2. </span>**状態に含める項目**：AI に渡したい数値のリスト（座標だけでなく速度や敵の位置など）</span>
-<span id="cb7-547"><a href="#cb7-547" aria-label="547"></a><span class="ss">3. </span>**正規化と型・範囲**：<span class="in">`spaces.Box`</span>（<span class="in">`dtype=np.float32`</span>）で <span class="in">`0.0〜1.0`</span>（負の値がある項目は <span class="in">`-1.0〜1.0`</span>）に正規化し、範囲外に出ないようクリップすること</span>
-<span id="cb7-548"><a href="#cb7-548" aria-label="548"></a><span class="ss">4. </span>**チェックの実施**：作成後に <span class="in">`gymnasium.utils.env_checker.check_env()`</span> で型・範囲エラーがないか確認すること</span>
-<span id="cb7-549"><a href="#cb7-549" aria-label="549"></a>:::</span>
-<span id="cb7-550"><a href="#cb7-550" aria-label="550"></a></span>
-<span id="cb7-551"><a href="#cb7-551" aria-label="551"></a><span class="fu">### vibe coding：自作ゲームの `Env` 化とランダムAIによる動作テスト</span></span>
-<span id="cb7-552"><a href="#cb7-552" aria-label="552"></a></span>
-<span id="cb7-553"><a href="#cb7-553" aria-label="553"></a>Antigravity に対して、前回作成したゲームのプロトタイプを <span class="in">`gymnasium.Env`</span> を継承したクラス（例：<span class="in">`my_game_env.py`</span>）に変換するよう指示します。さらに、**変換した環境が正しく動くかを確かめるテストプログラム**を作成し、ランダムに行動を選ぶAI（<span class="in">`env.action_space.sample()`</span>）に100エピソード遊ばせて以下をチェックします：</span>
-<span id="cb7-554"><a href="#cb7-554" aria-label="554"></a></span>
-<span id="cb7-555"><a href="#cb7-555" aria-label="555"></a><span class="ss">- </span>エラーで止まることなく100エピソード最後まで完走できるか？</span>
-<span id="cb7-556"><a href="#cb7-556" aria-label="556"></a><span class="ss">- </span>状態（<span class="in">`obs`</span>）の数値が <span class="in">`observation_space`</span> で定義した範囲内に収まっているか？</span>
-<span id="cb7-557"><a href="#cb7-557" aria-label="557"></a><span class="ss">- </span>ゲームクリアやゲームオーバーのときに正しく報酬が与えられ、<span class="in">`terminated`</span> または <span class="in">`truncated`</span> が <span class="in">`True`</span> になってエピソードが終了するか？</span>
-<span id="cb7-558"><a href="#cb7-558" aria-label="558"></a></span>
-<span id="cb7-559"><a href="#cb7-559" aria-label="559"></a>ここでは具体例として、第10回で作成した「斜めボールキャッチ」ゲーム（<span class="in">`ball_catch_game.py`</span>）を Gymnasium 環境クラス <span class="in">`BallCatchEnv`</span>（<span class="in">`ball_catch_env.py`</span>）に変換する例を見てみましょう。第10回の時点でゲームの更新処理（<span class="in">`BallCatchGame.step`</span>）と描画処理（<span class="in">`BallCatchGame.draw`</span>）を分けて設計しておいたため、元の <span class="in">`BallCatchGame`</span> クラスをそのまま再利用しながら、次のように5つのパーツへ対応づけることができます：</span>
-<span id="cb7-560"><a href="#cb7-560" aria-label="560"></a></span>
-<span id="cb7-561"><a href="#cb7-561" aria-label="561"></a><span class="ss">- </span>**`action_space`**：<span class="in">`spaces.Discrete(3)`</span>（<span class="in">`0`</span>：左移動、<span class="in">`1`</span>：静止、<span class="in">`2`</span>：右移動）</span>
-<span id="cb7-562"><a href="#cb7-562" aria-label="562"></a><span class="ss">- </span>**`observation_space`**：5次元の連続値 `spaces.Box`（`float32`）。次回以降に DQN などのニューラルネットワークで安定して学習できるよう、ピクセル座標や速度を次の範囲に**正規化（スケーリング）**して渡します：</span>
-<span id="cb7-563"><a href="#cb7-563" aria-label="563"></a><span class="ss">  - </span>パッド左端の横位置：<span class="in">`[0.0, 1.0]`</span>、ボールの座標 $(x, y)$：<span class="in">`[0.0, 1.0]`</span>、ボールの横速度 $v_x$：<span class="in">`[-1.0, 1.0]`</span>、ボールの縦速度 $v_y$：<span class="in">`[0.0, 1.0]`</span></span>
-<span id="cb7-564"><a href="#cb7-564" aria-label="564"></a><span class="ss">- </span>**`reset(seed=None)`**：<span class="in">`BallCatchGame.reset()`</span> で初期状態に戻し、正規化した初期状態 <span class="in">`obs`</span> と補助情報 <span class="in">`info`</span> を返す。</span>
-<span id="cb7-565"><a href="#cb7-565" aria-label="565"></a><span class="ss">- </span>**`step(action)`**：<span class="in">`BallCatchGame.step(int(action))`</span> を1ステップ実行し、次の状態・報酬（キャッチ $+1.0$／ミス $-1.0$／それ以外 $0.0$）・<span class="in">`terminated`</span>（10個キャッチのクリア、またはライフ0のゲームオーバー）・<span class="in">`truncated`</span>（最大 2,000 ステップ到達）・<span class="in">`info`</span> の5つを返す。</span>
-<span id="cb7-566"><a href="#cb7-566" aria-label="566"></a><span class="ss">- </span>**`render()` / `close()`**：<span class="in">`render_mode="human"`</span> が指定されたときだけ Pygame ウィンドウを開いて <span class="in">`BallCatchGame.draw(...)`</span> で描画する（<span class="in">`render_mode=None`</span> のときはウィンドウを開かずに高速実行できる）。</span>
+<span id="cb7-413"><a href="#cb7-413" aria-label="413"></a>「斜めボールキャッチ」の例では、<span class="in">`BallCatchEnv(gymnasium.Env)`</span>のように書くことで、Gymnasium の共通ルールや枠組み（<span class="in">`gymnasium.Env`</span>）はそのまま引き継ぎつつ、自分のゲームに合わせた5つのパーツを追加した新しいクラス（<span class="in">`BallCatchEnv`</span>）を実装できます。</span>
+<span id="cb7-414"><a href="#cb7-414" aria-label="414"></a>:::</span>
+<span id="cb7-415"><a href="#cb7-415" aria-label="415"></a></span>
+<span id="cb7-416"><a href="#cb7-416" aria-label="416"></a><span class="fu">### `action_space` と `observation_space` の設計と指定方法</span></span>
+<span id="cb7-417"><a href="#cb7-417" aria-label="417"></a></span>
+<span id="cb7-418"><a href="#cb7-418" aria-label="418"></a>自作ゲームを Gymnasium 環境にするとき、**一番大切な設計ポイント**が `action_space`（行動空間）と `observation_space`（状態空間）の決め方です。この2つは、**「ゲーム環境」と「強化学習AI」の間でやり取りするデータの型・個数・数値範囲を約束する規格書**の役割を果たします。</span>
+<span id="cb7-419"><a href="#cb7-419" aria-label="419"></a></span>
+<span id="cb7-420"><a href="#cb7-420" aria-label="420"></a>DQN や PPO などの学習アルゴリズムは、この宣言を読み取ることで「ニューラルネットワークの入力を何個にするか（<span class="in">`observation_space`</span>）」「出力する行動の選択肢を何通りにするか（<span class="in">`action_space`</span>）」を自動で決定します。</span>
+<span id="cb7-421"><a href="#cb7-421" aria-label="421"></a></span>
+<span id="cb7-422"><a href="#cb7-422" aria-label="422"></a><span class="in">```{=html}</span></span>
+<span id="cb7-423"><a href="#cb7-423" aria-label="423"></a><span class="in">&lt;svg viewBox="0 0 740 270" width="100%" height="270" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #fafafa; border-radius: 8px; border: 1px solid #e0e0e0; margin: 1.5em 0;"&gt;</span></span>
+<span id="cb7-424"><a href="#cb7-424" aria-label="424"></a><span class="in">  &lt;defs&gt;</span></span>
+<span id="cb7-425"><a href="#cb7-425" aria-label="425"></a><span class="in">    &lt;marker id="sp-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb7-426"><a href="#cb7-426" aria-label="426"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" /&gt;</span></span>
+<span id="cb7-427"><a href="#cb7-427" aria-label="427"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb7-428"><a href="#cb7-428" aria-label="428"></a><span class="in">    &lt;marker id="sp-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"&gt;</span></span>
+<span id="cb7-429"><a href="#cb7-429" aria-label="429"></a><span class="in">      &lt;path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" /&gt;</span></span>
+<span id="cb7-430"><a href="#cb7-430" aria-label="430"></a><span class="in">    &lt;/marker&gt;</span></span>
+<span id="cb7-431"><a href="#cb7-431" aria-label="431"></a><span class="in">  &lt;/defs&gt;</span></span>
+<span id="cb7-432"><a href="#cb7-432" aria-label="432"></a></span>
+<span id="cb7-433"><a href="#cb7-433" aria-label="433"></a><span class="in">  &lt;text x="370" y="24" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b"&gt;【observation_space と action_space の役割】環境と AI をつなぐデータの約束事&lt;/text&gt;</span></span>
+<span id="cb7-434"><a href="#cb7-434" aria-label="434"></a></span>
+<span id="cb7-435"><a href="#cb7-435" aria-label="435"></a><span class="in">  &lt;!-- Left: Game Environment --&gt;</span></span>
+<span id="cb7-436"><a href="#cb7-436" aria-label="436"></a><span class="in">  &lt;rect x="24" y="54" width="175" height="170" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.8"/&gt;</span></span>
+<span id="cb7-437"><a href="#cb7-437" aria-label="437"></a><span class="in">  &lt;rect x="24" y="54" width="175" height="28" rx="8" fill="#e2e8f0"/&gt;</span></span>
+<span id="cb7-438"><a href="#cb7-438" aria-label="438"></a><span class="in">  &lt;rect x="24" y="74" width="175" height="8" fill="#e2e8f0"/&gt;</span></span>
+<span id="cb7-439"><a href="#cb7-439" aria-label="439"></a><span class="in">  &lt;text x="111" y="73" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e293b"&gt;自作ゲーム環境&lt;/text&gt;</span></span>
+<span id="cb7-440"><a href="#cb7-440" aria-label="440"></a><span class="in">  &lt;text x="111" y="102" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155"&gt;（例：斜めボールキャッチ）&lt;/text&gt;</span></span>
+<span id="cb7-441"><a href="#cb7-441" aria-label="441"></a><span class="in">  &lt;!-- Mini game illustration --&gt;</span></span>
+<span id="cb7-442"><a href="#cb7-442" aria-label="442"></a><span class="in">  &lt;rect x="46" y="112" width="131" height="94" rx="5" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/&gt;</span></span>
+<span id="cb7-443"><a href="#cb7-443" aria-label="443"></a><span class="in">  &lt;circle cx="96" cy="144" r="6" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.2"/&gt;</span></span>
+<span id="cb7-444"><a href="#cb7-444" aria-label="444"></a><span class="in">  &lt;line x1="80" y1="128" x2="91" y2="139" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3,2"/&gt;</span></span>
+<span id="cb7-445"><a href="#cb7-445" aria-label="445"></a><span class="in">  &lt;rect x="112" y="191" width="38" height="7" rx="3" fill="#38bdf8"/&gt;</span></span>
+<span id="cb7-446"><a href="#cb7-446" aria-label="446"></a><span class="in">  &lt;text x="111" y="176" text-anchor="middle" font-size="8.5" fill="#94a3b8"&gt;座標・速度を数値化&lt;/text&gt;</span></span>
+<span id="cb7-447"><a href="#cb7-447" aria-label="447"></a></span>
+<span id="cb7-448"><a href="#cb7-448" aria-label="448"></a><span class="in">  &lt;!-- Top Arrow: observation_space --&gt;</span></span>
+<span id="cb7-449"><a href="#cb7-449" aria-label="449"></a><span class="in">  &lt;path d="M 199,98 L 533,98" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#sp-arrow-blue)"/&gt;</span></span>
+<span id="cb7-450"><a href="#cb7-450" aria-label="450"></a><span class="in">  &lt;rect x="228" y="48" width="276" height="82" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/&gt;</span></span>
+<span id="cb7-451"><a href="#cb7-451" aria-label="451"></a><span class="in">  &lt;text x="366" y="66" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8"&gt;observation_space（AI に見せる情報）&lt;/text&gt;</span></span>
+<span id="cb7-452"><a href="#cb7-452" aria-label="452"></a><span class="in">  &lt;text x="366" y="84" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a"&gt;例：spaces.Box（5次元の正規化された小数）&lt;/text&gt;</span></span>
+<span id="cb7-453"><a href="#cb7-453" aria-label="453"></a><span class="in">  &lt;text x="366" y="102" text-anchor="middle" font-size="9.5" fill="#334155"&gt;[ パッドx, ボールx, ボールy, 速度vx, 速度vy ]&lt;/text&gt;</span></span>
+<span id="cb7-454"><a href="#cb7-454" aria-label="454"></a><span class="in">  &lt;text x="366" y="119" text-anchor="middle" font-size="9" fill="#2563eb"&gt;→ 範囲 [0.0〜1.0] / [-1.0〜1.0]・float32 に揃える&lt;/text&gt;</span></span>
+<span id="cb7-455"><a href="#cb7-455" aria-label="455"></a></span>
+<span id="cb7-456"><a href="#cb7-456" aria-label="456"></a><span class="in">  &lt;!-- Bottom Arrow: action_space --&gt;</span></span>
+<span id="cb7-457"><a href="#cb7-457" aria-label="457"></a><span class="in">  &lt;path d="M 541,188 L 207,188" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#sp-arrow-green)"/&gt;</span></span>
+<span id="cb7-458"><a href="#cb7-458" aria-label="458"></a><span class="in">  &lt;rect x="228" y="150" width="276" height="74" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/&gt;</span></span>
+<span id="cb7-459"><a href="#cb7-459" aria-label="459"></a><span class="in">  &lt;text x="366" y="168" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d"&gt;action_space（AI が選ぶ操作ボタン）&lt;/text&gt;</span></span>
+<span id="cb7-460"><a href="#cb7-460" aria-label="460"></a><span class="in">  &lt;text x="366" y="186" text-anchor="middle" font-size="10" font-weight="bold" fill="#14532d"&gt;例：spaces.Discrete(3)（3択の整数）&lt;/text&gt;</span></span>
+<span id="cb7-461"><a href="#cb7-461" aria-label="461"></a><span class="in">  &lt;text x="366" y="204" text-anchor="middle" font-size="9.5" fill="#334155"&gt;0：左移動 ／ 1：静止 ／ 2：右移動&lt;/text&gt;</span></span>
+<span id="cb7-462"><a href="#cb7-462" aria-label="462"></a><span class="in">  &lt;text x="366" y="218" text-anchor="middle" font-size="8.8" fill="#15803d"&gt;→ DQN を使う場合は Discrete（離散）にする&lt;/text&gt;</span></span>
+<span id="cb7-463"><a href="#cb7-463" aria-label="463"></a></span>
+<span id="cb7-464"><a href="#cb7-464" aria-label="464"></a><span class="in">  &lt;!-- Right: RL Agent --&gt;</span></span>
+<span id="cb7-465"><a href="#cb7-465" aria-label="465"></a><span class="in">  &lt;rect x="541" y="54" width="175" height="170" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.8"/&gt;</span></span>
+<span id="cb7-466"><a href="#cb7-466" aria-label="466"></a><span class="in">  &lt;rect x="541" y="54" width="175" height="28" rx="8" fill="#e2e8f0"/&gt;</span></span>
+<span id="cb7-467"><a href="#cb7-467" aria-label="467"></a><span class="in">  &lt;rect x="541" y="74" width="175" height="8" fill="#e2e8f0"/&gt;</span></span>
+<span id="cb7-468"><a href="#cb7-468" aria-label="468"></a><span class="in">  &lt;text x="628" y="73" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e293b"&gt;強化学習 AI&lt;/text&gt;</span></span>
+<span id="cb7-469"><a href="#cb7-469" aria-label="469"></a><span class="in">  &lt;text x="628" y="102" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155"&gt;Q-learning / DQN / PPO&lt;/text&gt;</span></span>
+<span id="cb7-470"><a href="#cb7-470" aria-label="470"></a><span class="in">  &lt;rect x="558" y="116" width="141" height="40" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/&gt;</span></span>
+<span id="cb7-471"><a href="#cb7-471" aria-label="471"></a><span class="in">  &lt;text x="628" y="133" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1d4ed8"&gt;入力層のサイズ&lt;/text&gt;</span></span>
+<span id="cb7-472"><a href="#cb7-472" aria-label="472"></a><span class="in">  &lt;text x="628" y="148" text-anchor="middle" font-size="9" fill="#1e3a8a"&gt;observation_space から自動決定&lt;/text&gt;</span></span>
+<span id="cb7-473"><a href="#cb7-473" aria-label="473"></a><span class="in">  &lt;rect x="558" y="168" width="141" height="40" rx="5" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/&gt;</span></span>
+<span id="cb7-474"><a href="#cb7-474" aria-label="474"></a><span class="in">  &lt;text x="628" y="185" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#15803d"&gt;出力する選択肢の数&lt;/text&gt;</span></span>
+<span id="cb7-475"><a href="#cb7-475" aria-label="475"></a><span class="in">  &lt;text x="628" y="200" text-anchor="middle" font-size="9" fill="#14532d"&gt;action_space から自動決定&lt;/text&gt;</span></span>
+<span id="cb7-476"><a href="#cb7-476" aria-label="476"></a></span>
+<span id="cb7-477"><a href="#cb7-477" aria-label="477"></a><span class="in">  &lt;text x="370" y="252" text-anchor="middle" font-size="10" fill="#475569"&gt;※ reset() や step() が返す状態は、必ず observation_space で宣言した型・形・範囲に一致している必要があります。&lt;/text&gt;</span></span>
+<span id="cb7-478"><a href="#cb7-478" aria-label="478"></a><span class="in">&lt;/svg&gt;</span></span>
+<span id="cb7-479"><a href="#cb7-479" aria-label="479"></a><span class="in">```</span></span>
+<span id="cb7-480"><a href="#cb7-480" aria-label="480"></a></span>
+<span id="cb7-481"><a href="#cb7-481" aria-label="481"></a><span class="fu">#### Gymnasium でよく使う空間タイプ（`gymnasium.spaces`）</span></span>
+<span id="cb7-482"><a href="#cb7-482" aria-label="482"></a></span>
+<span id="cb7-483"><a href="#cb7-483" aria-label="483"></a>Gymnasium にはいくつかの空間タイプが用意されていますが、ミニプロジェクトで実際に使うのは主に次の3種類です。</span>
+<span id="cb7-484"><a href="#cb7-484" aria-label="484"></a></span>
+<span id="cb7-485"><a href="#cb7-485" aria-label="485"></a><span class="ss">- </span>**`spaces.Discrete(n)`**</span>
+<span id="cb7-486"><a href="#cb7-486" aria-label="486"></a><span class="ss">  - </span>**表すデータの形**：<span class="in">`0`</span>〜<span class="in">`n-1`</span> の整数1つ</span>
+<span id="cb7-487"><a href="#cb7-487" aria-label="487"></a><span class="ss">  - </span>**どんなときに使うか**：ボタン操作の選択肢（<span class="in">`0`</span>: 左、<span class="in">`1`</span>: 静止、<span class="in">`2`</span>: 右）、マス目番号（5×5マスなら <span class="in">`0`</span>〜<span class="in">`24`</span>）など</span>
+<span id="cb7-488"><a href="#cb7-488" aria-label="488"></a><span class="ss">  - </span>**指定の例**：<span class="in">`spaces.Discrete(3)`</span></span>
+<span id="cb7-489"><a href="#cb7-489" aria-label="489"></a><span class="ss">  - </span>**値の例**：<span class="in">`1`</span></span>
+<span id="cb7-490"><a href="#cb7-490" aria-label="490"></a><span class="ss">- </span>**`spaces.Box(low, high, shape, dtype)`**</span>
+<span id="cb7-491"><a href="#cb7-491" aria-label="491"></a><span class="ss">  - </span>**表すデータの形**：小数の配列（<span class="in">`low`</span>, <span class="in">`high`</span>は各要素の最小値と最大値を並べた配列、<span class="in">`shape`</span>はデータの次元、<span class="in">`dtype`</span>は要素の型で<span class="in">`np.float32`</span>がよく使われる）</span>
+<span id="cb7-492"><a href="#cb7-492" aria-label="492"></a><span class="ss">  - </span>**どんなときに使うか**：座標・速度・角度など、複数の連続値をまとめて渡すとき</span>
+<span id="cb7-493"><a href="#cb7-493" aria-label="493"></a><span class="ss">  - </span>**指定の例**：<span class="in">`spaces.Box(low=[0,0,0,-1,0], high=[1,1,1,1,1], shape=(5,), dtype=np.float32)`</span></span>
+<span id="cb7-494"><a href="#cb7-494" aria-label="494"></a><span class="ss">  - </span>**値の例**：<span class="in">`[0.50, 0.32, 0.71, -0.60, 0.85]`</span></span>
+<span id="cb7-495"><a href="#cb7-495" aria-label="495"></a><span class="ss">- </span>**`spaces.MultiDiscrete([n1, n2, ...])`**</span>
+<span id="cb7-496"><a href="#cb7-496" aria-label="496"></a><span class="ss">  - </span>**表すデータの形**：複数の整数の組</span>
+<span id="cb7-497"><a href="#cb7-497" aria-label="497"></a><span class="ss">  - </span>**どんなときに使うか**：マス目のX座標とY座標など、複数の整数を組み合わせたいとき</span>
+<span id="cb7-498"><a href="#cb7-498" aria-label="498"></a><span class="ss">  - </span>**指定の例**：<span class="in">`spaces.Multidiscrete([10, 10])`</span></span>
+<span id="cb7-499"><a href="#cb7-499" aria-label="499"></a><span class="ss">  - </span>**値の例**：<span class="in">`[3, 2]`</span></span>
+<span id="cb7-500"><a href="#cb7-500" aria-label="500"></a></span>
+<span id="cb7-501"><a href="#cb7-501" aria-label="501"></a>※ このほか辞書型の <span class="in">`spaces.Dict`</span> や組の <span class="in">`spaces.Tuple`</span> もありますが、**DQN や PPO（Stable-Baselines3 など）にそのまま渡して最も扱いやすいのは、`action_space` に `Discrete`、`observation_space` に 1つの `Box`（必要な数値を1列に並べた数値配列）を使う組み合わせ**です。迷ったらこの組み合わせを選ぶのがおすすめです。</span>
+<span id="cb7-502"><a href="#cb7-502" aria-label="502"></a></span>
+<span id="cb7-503"><a href="#cb7-503" aria-label="503"></a><span class="fu">#### `action_space`（行動空間）の決め方</span></span>
+<span id="cb7-504"><a href="#cb7-504" aria-label="504"></a></span>
+<span id="cb7-505"><a href="#cb7-505" aria-label="505"></a><span class="in">`action_space`</span> は、**「人間がゲームを操作するときに選べるボタンのパターンが何通りあるか」**を数えて決めます。</span>
+<span id="cb7-506"><a href="#cb7-506" aria-label="506"></a></span>
+<span id="cb7-507"><a href="#cb7-507" aria-label="507"></a><span class="ss">- </span>**基本は `spaces.Discrete(n)` にする**：</span>
+<span id="cb7-508"><a href="#cb7-508" aria-label="508"></a>  今回学んだ **DQN** は「各行動ごとの Q値を出力する」仕組みのため、行動空間は離散値（<span class="in">`Discrete`</span>）である必要があります。まずは操作パターンを <span class="in">`0, 1, 2, ...`</span> の整数番号に割り当てましょう。</span>
+<span id="cb7-509"><a href="#cb7-509" aria-label="509"></a><span class="ss">  - </span>左右移動のみ（Cart Pole 型）：<span class="in">`spaces.Discrete(2)`</span>（<span class="in">`0`</span>: 左、<span class="in">`1`</span>: 右）</span>
+<span id="cb7-510"><a href="#cb7-510" aria-label="510"></a><span class="ss">  - </span>左右移動＋静止（ボールキャッチ・ブロック崩し型）：<span class="in">`spaces.Discrete(3)`</span>（<span class="in">`0`</span>: 左、<span class="in">`1`</span>: 静止、<span class="in">`2`</span>: 右）</span>
+<span id="cb7-511"><a href="#cb7-511" aria-label="511"></a><span class="ss">  - </span>走る＋ジャンプ（障害物回避型）：<span class="in">`spaces.Discrete(2)`</span>（<span class="in">`0`</span>: そのまま、<span class="in">`1`</span>: ジャンプ）</span>
+<span id="cb7-512"><a href="#cb7-512" aria-label="512"></a><span class="ss">  - </span>上下左右の移動（迷路・グリッド型）：<span class="in">`spaces.Discrete(4)`</span>（<span class="in">`0`</span>: 上、<span class="in">`1`</span>: 下、<span class="in">`2`</span>: 左、<span class="in">`3`</span>: 右）※その場待機を入れるなら <span class="in">`Discrete(5)`</span></span>
+<span id="cb7-513"><a href="#cb7-513" aria-label="513"></a><span class="ss">- </span>**同時押しがあるゲームの工夫**：</span>
+<span id="cb7-514"><a href="#cb7-514" aria-label="514"></a>  「左に動きながら弾を撃つ」のように複数キーを同時に押せるゲームでも、AI用には <span class="in">`0`</span>: 静止、<span class="in">`1`</span>: 左、<span class="in">`2`</span>: 右、<span class="in">`3`</span>: 静止＋射撃、<span class="in">`4`</span>: 左＋射撃、<span class="in">`5`</span>: 右＋射撃 のように**組み合わせを1つの番号にまとめて `Discrete(6)` にする**と、DQN をそのまま適用できます。</span>
+<span id="cb7-515"><a href="#cb7-515" aria-label="515"></a><span class="ss">- </span>**連続値の操作（`spaces.Box`）を使いたい場合**：</span>
+<span id="cb7-516"><a href="#cb7-516" aria-label="516"></a>  車のハンドル角度（<span class="in">`-1.0`</span>〜<span class="in">`+1.0`</span>）のように滑らかな小数で操作したい場合は <span class="in">`spaces.Box`</span> を使いますが、DQN は使えないため、次回（第12回）で学ぶ方策勾配法（PPO など）と組み合わせます。</span>
+<span id="cb7-517"><a href="#cb7-517" aria-label="517"></a></span>
+<span id="cb7-518"><a href="#cb7-518" aria-label="518"></a><span class="fu">#### `observation_space`（状態空間）の決め方</span></span>
+<span id="cb7-519"><a href="#cb7-519" aria-label="519"></a></span>
+<span id="cb7-520"><a href="#cb7-520" aria-label="520"></a><span class="in">`observation_space`</span> は、**AI に渡す「視界（判断材料）」のリスト**です。次の4つのポイントを押さえて設計すると、次回のAI学習がぐっと成功しやすくなります。</span>
+<span id="cb7-521"><a href="#cb7-521" aria-label="521"></a></span>
+<span id="cb7-522"><a href="#cb7-522" aria-label="522"></a><span class="ss">1. </span>**「その瞬間の数値だけを見て人間が判断できるか？」を確認する（必要な情報の洗い出し）**:</span>
+<span id="cb7-523"><a href="#cb7-523" aria-label="523"></a><span class="ss">   - </span>AIは画面の映像ではなく、<span class="in">`observation_space`</span> で渡された数値だけを見て次の行動を決めます。</span>
+<span id="cb7-524"><a href="#cb7-524" aria-label="524"></a><span class="ss">   - </span>たとえば「斜めボールキャッチ」でボールの座標 $(x, y)$ だけを渡して**速度 $(v_x, v_y)$ を入れ忘れると、AIにはボールが右向きに落ちているのか左向きに落ちているのか区別がつきません**。</span>
+<span id="cb7-525"><a href="#cb7-525" aria-label="525"></a><span class="ss">   - </span>「プレイヤーの位置」「落ち物や敵の位置・速度」「ジャンプ中かどうか」など、**次の1手を決めるのに不可欠な情報**を漏れなく含めましょう。逆に、スコア表示や演出用エフェクトなど**行動判断に関係しない情報**は入れない方が学習が速くなります。</span>
+<span id="cb7-526"><a href="#cb7-526" aria-label="526"></a><span class="ss">2. </span>**複数の数値があるときは 1つの `spaces.Box`にまとめる**:</span>
+<span id="cb7-527"><a href="#cb7-527" aria-label="527"></a><span class="ss">   - </span>座標・速度などの連続ゲームはもちろん、マス目ゲームであっても「プレイヤーの $(x, y)$・敵の $(x, y)$・ゴールの $(x, y)$」のように数値が複数あるなら、6個の数値を1列に並べた <span class="in">`spaces.Box`</span>（形 <span class="in">`shape=(6,)`</span>）にすると DQN・PPO へそのまま入力できます。</span>
+<span id="cb7-528"><a href="#cb7-528" aria-label="528"></a><span class="ss">   - </span>逆に、表形式の Q-learning だけで解く単純な迷路（状態数が数百通り以下）なら、<span class="in">`spaces.Discrete(総状態数)`</span>（例：5×5マスなら <span class="in">`Discrete(25)`</span>）にするとシンプルです。</span>
+<span id="cb7-529"><a href="#cb7-529" aria-label="529"></a><span class="ss">3. </span>**数値のスケールを `0.0〜1.0` や `-1.0〜1.0` に揃える（正規化）**:</span>
+<span id="cb7-530"><a href="#cb7-530" aria-label="530"></a><span class="ss">   - </span>ピクセル座標（<span class="in">`0〜600`</span>）と速度（<span class="in">`-5〜+5`</span>）のように桁が大きく異なる値をそのままニューラルネットワークに入れると、大きい数値の影響ばかりが強くなり学習が不安定になります。</span>
+<span id="cb7-531"><a href="#cb7-531" aria-label="531"></a><span class="ss">   - </span>画面の幅・高さや最大速度で割って **`0.0〜1.0`（負の値を取りうる速度などは `-1.0〜1.0`）に正規化**し、データ型を <span class="in">`np.float32`</span> に統一するのが基本です。</span>
+<span id="cb7-532"><a href="#cb7-532" aria-label="532"></a><span class="ss">4. </span>**最小値 `low` と最大値 `high` を正確に書き、範囲外へのはみ出しを防ぐ**:</span>
+<span id="cb7-533"><a href="#cb7-533" aria-label="533"></a><span class="ss">   - </span>各項目ごとに取りうる下限（<span class="in">`low`</span>）と上限（<span class="in">`high`</span>）を配列で指定します（例：位置3項目は <span class="in">`0.0〜1.0`</span>、横速度は <span class="in">`-1.0〜1.0`</span>、縦速度は <span class="in">`0.0〜1.0`</span> なら <span class="in">`low=[0, 0, 0, -1, 0]`</span>、<span class="in">`high=[1, 1, 1, 1, 1]`</span>）。</span>
+<span id="cb7-534"><a href="#cb7-534" aria-label="534"></a><span class="ss">   - </span>ゲームオーバーの瞬間だけボールが画面端をわずかに超えるなどして範囲外に出ると <span class="in">`check_env()`</span> でエラーになるため、値を <span class="in">`[low, high]`</span> に収める**クリッピング（`np.clip`）**を入れておくと安全です。</span>
+<span id="cb7-535"><a href="#cb7-535" aria-label="535"></a></span>
+<span id="cb7-536"><a href="#cb7-536" aria-label="536"></a><span class="fu">#### ゲームジャンル別：`action_space` と `observation_space` の設計早見表</span></span>
+<span id="cb7-537"><a href="#cb7-537" aria-label="537"></a></span>
+<span id="cb7-538"><a href="#cb7-538" aria-label="538"></a>自分のミニプロジェクトがどのタイプに近いかを見ながら、設計の参考にしてください。</span>
+<span id="cb7-539"><a href="#cb7-539" aria-label="539"></a></span>
+<span id="cb7-540"><a href="#cb7-540" aria-label="540"></a><span class="pp">|</span> ゲームの例 <span class="pp">|</span> <span class="in">`action_space`</span> <span class="pp">|</span> <span class="in">`observation_space`</span>（中身と型） <span class="pp">|</span> 設計のポイント <span class="pp">|</span></span>
+<span id="cb7-541"><a href="#cb7-541" aria-label="541"></a><span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">|</span></span>
+<span id="cb7-542"><a href="#cb7-542" aria-label="542"></a><span class="pp">|</span> **固定迷路（5×5マス）** <span class="pp">|</span> <span class="in">`Discrete(4)`</span><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（上下左右） <span class="pp">|</span> <span class="in">`Discrete(25)`</span>（現在マス番号）<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>※DQNなら <span class="in">`Box`</span>（2個：<span class="in">`0.0〜1.0`</span>）で正規化 <span class="in">`(x, y)`</span> <span class="pp">|</span> 状態数が少ないため Q-learning でも DQN でも学習可能。 <span class="pp">|</span></span>
+<span id="cb7-543"><a href="#cb7-543" aria-label="543"></a><span class="pp">|</span> **動く敵から逃げる迷路** <span class="pp">|</span> <span class="in">`Discrete(5)`</span><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（上下左右＋静止） <span class="pp">|</span> <span class="in">`Box`</span>（6個：<span class="in">`0.0〜1.0`</span>）<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span><span class="in">`[自x, 自y, 敵x, 敵y, ゴールx, ゴールy]`</span> <span class="pp">|</span> 敵やゴールの位置も状態に入れないと AI が反応できない。 <span class="pp">|</span></span>
+<span id="cb7-544"><a href="#cb7-544" aria-label="544"></a><span class="pp">|</span> **斜めボールキャッチ**<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（本章の具体例） <span class="pp">|</span> <span class="in">`Discrete(3)`</span><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（左・静止・右） <span class="pp">|</span> <span class="in">`Box`</span>（5個：<span class="in">`[0, 0, 0, -1, 0]`</span>〜<span class="in">`[1, 1, 1, 1, 1]`</span>）<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span><span class="in">`[パッドx, 玉x, 玉y, 玉vx, 玉vy]`</span> <span class="pp">|</span> 速度 $(v_x, v_y)$ を入れることで壁反射や落下先を予測できる。 <span class="pp">|</span></span>
+<span id="cb7-545"><a href="#cb7-545" aria-label="545"></a><span class="pp">|</span> **リンゴ拾い＆爆弾回避**<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（複数オブジェクト） <span class="pp">|</span> <span class="in">`Discrete(3)`</span><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（左・静止・右） <span class="pp">|</span> <span class="in">`Box`</span>（7個：<span class="in">`0.0〜1.0`</span>）<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span><span class="in">`[自x, リンゴx, y, 爆弾1x, y, 爆弾2x, y]`</span> <span class="pp">|</span> 画面上の物体数が変わる場合は「最も近い上位 $K$ 個」に個数を固定し、存在しない場合は <span class="in">`0.0`</span> や画面外の値で埋める。 <span class="pp">|</span></span>
+<span id="cb7-546"><a href="#cb7-546" aria-label="546"></a><span class="pp">|</span> **障害物ジャンプゲーム**<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（ランナー型） <span class="pp">|</span> <span class="in">`Discrete(2)`</span><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>（走る・ジャンプ） <span class="pp">|</span> <span class="in">`Box`</span>（4個：<span class="in">`[0, -1, 0, 0]`</span>〜<span class="in">`[1, 1, 1, 1]`</span>）<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span><span class="in">`[自y, 自vy, 次の障害物までの距離, 障害物の高さ]`</span> <span class="pp">|</span> 絶対座標より「次の障害物までの相対距離」にすると汎化しやすい。 <span class="pp">|</span></span>
+<span id="cb7-547"><a href="#cb7-547" aria-label="547"></a></span>
+<span id="cb7-548"><a href="#cb7-548" aria-label="548"></a>::: {.callout-tip icon=true}</span>
+<span id="cb7-549"><a href="#cb7-549" aria-label="549"></a><span class="fu">### Antigravity に `action_space` と `observation_space` を指示するコツ</span></span>
+<span id="cb7-550"><a href="#cb7-550" aria-label="550"></a>vibe coding のプロンプトでは、次の4点を箇条書きで明確に伝えると、エラーのないきれいな <span class="in">`gymnasium.Env`</span> が一発で作られやすくなります：</span>
+<span id="cb7-551"><a href="#cb7-551" aria-label="551"></a></span>
+<span id="cb7-552"><a href="#cb7-552" aria-label="552"></a><span class="ss">1. </span>**行動の数と意味**：何択の行動か（例：<span class="in">`Discrete(3)`</span> で <span class="in">`0`</span>: 左、<span class="in">`1`</span>: 静止、<span class="in">`2`</span>: 右）</span>
+<span id="cb7-553"><a href="#cb7-553" aria-label="553"></a><span class="ss">2. </span>**状態に含める項目**：AI に渡したい数値のリスト（座標だけでなく速度や敵の位置など）</span>
+<span id="cb7-554"><a href="#cb7-554" aria-label="554"></a><span class="ss">3. </span>**正規化と型・範囲**：<span class="in">`spaces.Box`</span>（<span class="in">`dtype=np.float32`</span>）で <span class="in">`0.0〜1.0`</span>（負の値がある項目は <span class="in">`-1.0〜1.0`</span>）に正規化し、範囲外に出ないようクリップすること</span>
+<span id="cb7-555"><a href="#cb7-555" aria-label="555"></a><span class="ss">4. </span>**チェックの実施**：作成後に <span class="in">`gymnasium.utils.env_checker.check_env()`</span> で型・範囲エラーがないか確認すること</span>
+<span id="cb7-556"><a href="#cb7-556" aria-label="556"></a>:::</span>
+<span id="cb7-557"><a href="#cb7-557" aria-label="557"></a></span>
+<span id="cb7-558"><a href="#cb7-558" aria-label="558"></a><span class="fu">### vibe coding：自作ゲームの `Env` 化とランダムAIによる動作テスト</span></span>
+<span id="cb7-559"><a href="#cb7-559" aria-label="559"></a></span>
+<span id="cb7-560"><a href="#cb7-560" aria-label="560"></a>Antigravity に対して、前回作成したゲームのプロトタイプを <span class="in">`gymnasium.Env`</span> を継承したクラス（例：<span class="in">`my_game_env.py`</span>）に変換するよう指示します。さらに、**変換した環境が正しく動くかを確かめるテストプログラム**を作成し、ランダムに行動を選ぶAI（<span class="in">`env.action_space.sample()`</span>）に100エピソード遊ばせて以下をチェックします：</span>
+<span id="cb7-561"><a href="#cb7-561" aria-label="561"></a></span>
+<span id="cb7-562"><a href="#cb7-562" aria-label="562"></a><span class="ss">- </span>エラーで止まることなく100エピソード最後まで完走できるか？</span>
+<span id="cb7-563"><a href="#cb7-563" aria-label="563"></a><span class="ss">- </span>状態（<span class="in">`obs`</span>）の数値が <span class="in">`observation_space`</span> で定義した範囲内に収まっているか？</span>
+<span id="cb7-564"><a href="#cb7-564" aria-label="564"></a><span class="ss">- </span>ゲームクリアやゲームオーバーのときに正しく報酬が与えられ、<span class="in">`terminated`</span> または <span class="in">`truncated`</span> が <span class="in">`True`</span> になってエピソードが終了するか？</span>
+<span id="cb7-565"><a href="#cb7-565" aria-label="565"></a></span>
+<span id="cb7-566"><a href="#cb7-566" aria-label="566"></a>ここでは具体例として、第10回で作成した「斜めボールキャッチ」ゲーム（<span class="in">`ball_catch_game.py`</span>）を Gymnasium 環境クラス <span class="in">`BallCatchEnv`</span>（<span class="in">`ball_catch_env.py`</span>）に変換する例を見てみましょう。第10回の時点でゲームの更新処理（<span class="in">`BallCatchGame.step`</span>）と描画処理（<span class="in">`BallCatchGame.draw`</span>）を分けて設計しておいたため、元の <span class="in">`BallCatchGame`</span> クラスをそのまま再利用しながら、次のように5つのパーツへ対応づけることができます：</span>
 <span id="cb7-567"><a href="#cb7-567" aria-label="567"></a></span>
-<span id="cb7-568"><a href="#cb7-568" aria-label="568"></a><span class="fu">#### エージェントへの指示（プロンプト例）</span></span>
-<span id="cb7-569"><a href="#cb7-569" aria-label="569"></a></span>
-<span id="cb7-570"><a href="#cb7-570" aria-label="570"></a>Antigravity のチャット欄に、第10回の <span class="in">`ball_catch_game.py`</span> があるフォルダを開いた状態で次のように指示します。</span>
-<span id="cb7-571"><a href="#cb7-571" aria-label="571"></a></span>
-<span id="cb7-572"><a href="#cb7-572" aria-label="572"></a>::: {.callout-tip icon=true}</span>
-<span id="cb7-573"><a href="#cb7-573" aria-label="573"></a><span class="fu">### プロンプト入力例</span></span>
-<span id="cb7-574"><a href="#cb7-574" aria-label="574"></a>前回作成した <span class="in">`ball_catch_game.py`</span> をもとに、Gymnasium の標準環境クラス <span class="in">`BallCatchEnv(gym.Env)`</span> を実装した <span class="in">`ball_catch_env.py`</span> を作成してください。ゲームロジックや描画は元の <span class="in">`BallCatchGame`</span> クラスを再利用してください。</span>
-<span id="cb7-575"><a href="#cb7-575" aria-label="575"></a></span>
-<span id="cb7-576"><a href="#cb7-576" aria-label="576"></a>【環境の仕様】</span>
-<span id="cb7-577"><a href="#cb7-577" aria-label="577"></a></span>
-<span id="cb7-578"><a href="#cb7-578" aria-label="578"></a><span class="ss">- </span><span class="in">`action_space`</span>: <span class="in">`spaces.Discrete(3)`</span>（<span class="in">`0`</span>: 左移動、<span class="in">`1`</span>: 静止、<span class="in">`2`</span>: 右移動）</span>
-<span id="cb7-579"><a href="#cb7-579" aria-label="579"></a><span class="ss">- </span><span class="in">`observation_space`</span>: 5次元の <span class="in">`spaces.Box`</span>（<span class="in">`dtype=np.float32`</span>）。ニューラルネットワークで学習しやすいよう、以下の値を正規化して格納してください（値が範囲外に出ないようクリップも行う）：</span>
-<span id="cb7-580"><a href="#cb7-580" aria-label="580"></a><span class="ss">  1. </span>パッド左端の横位置（<span class="in">`0.0`</span>〜<span class="in">`1.0`</span>）</span>
-<span id="cb7-581"><a href="#cb7-581" aria-label="581"></a><span class="ss">  2. </span>ボールの X 座標（<span class="in">`0.0`</span>〜<span class="in">`1.0`</span>）</span>
-<span id="cb7-582"><a href="#cb7-582" aria-label="582"></a><span class="ss">  3. </span>ボールの Y 座標（<span class="in">`0.0`</span>〜<span class="in">`1.0`</span>）</span>
-<span id="cb7-583"><a href="#cb7-583" aria-label="583"></a><span class="ss">  4. </span>ボールの横速度 $v_x$（<span class="in">`-1.0`</span>〜<span class="in">`1.0`</span>）</span>
-<span id="cb7-584"><a href="#cb7-584" aria-label="584"></a><span class="ss">  5. </span>ボールの縦速度 $v_y$（<span class="in">`0.0`</span>〜<span class="in">`1.0`</span>）</span>
-<span id="cb7-585"><a href="#cb7-585" aria-label="585"></a><span class="ss">- </span><span class="in">`reset(seed=None, options=None)`</span>: 乱数シードを反映してゲームを初期化し、<span class="in">`(obs, info)`</span> を返してください。</span>
-<span id="cb7-586"><a href="#cb7-586" aria-label="586"></a><span class="ss">- </span><span class="in">`step(action)`</span>: ゲームを1ステップ進め、<span class="in">`(obs, reward, terminated, truncated, info)`</span> を返してください。スコア10到達またはライフ0で <span class="in">`terminated = True`</span>、最大ステップ数（既定 2,000）に達したら <span class="in">`truncated = True`</span> にしてください。</span>
-<span id="cb7-587"><a href="#cb7-587" aria-label="587"></a><span class="ss">- </span><span class="in">`render()`</span> と <span class="in">`close()`</span>: <span class="in">`render_mode="human"`</span> のときだけ Pygame ウィンドウを開いて描画し、<span class="in">`render_mode=None`</span> のときは描画なしで高速に動かせるようにしてください。</span>
-<span id="cb7-588"><a href="#cb7-588" aria-label="588"></a></span>
-<span id="cb7-589"><a href="#cb7-589" aria-label="589"></a>【直接実行したときの動作テスト】</span>
-<span id="cb7-590"><a href="#cb7-590" aria-label="590"></a></span>
-<span id="cb7-591"><a href="#cb7-591" aria-label="591"></a><span class="in">`ball_catch_env.py`</span> をそのまま実行したときに、以下の3つを順番に実行するテストコードも含めてください：</span>
-<span id="cb7-592"><a href="#cb7-592" aria-label="592"></a></span>
-<span id="cb7-593"><a href="#cb7-593" aria-label="593"></a><span class="ss">1. </span>Gymnasium 公式の <span class="in">`check_env()`</span> による規格チェック。</span>
-<span id="cb7-594"><a href="#cb7-594" aria-label="594"></a><span class="ss">2. </span>描画なし（<span class="in">`render_mode=None`</span>）でランダム方策（<span class="in">`env.action_space.sample()`</span>）を 100 エピソード実行し、すべてのステップで状態が <span class="in">`observation_space`</span> の範囲内に収まっていることを確認したうえで、平均総報酬・平均維持ステップ数・平均キャッチ数・クリア率を表示する。</span>
-<span id="cb7-595"><a href="#cb7-595" aria-label="595"></a><span class="ss">3. </span><span class="in">`render_mode="human"`</span> でランダム方策エージェントの動きを Pygame ウィンドウ上で 2 エピソード実演する（<span class="in">`ESC`</span> キーまたはウィンドウの閉じるボタンで途中終了可）。</span>
-<span id="cb7-596"><a href="#cb7-596" aria-label="596"></a></span>
-<span id="cb7-597"><a href="#cb7-597" aria-label="597"></a>作成後、実際にプログラムを実行してエラーや警告が出ないことを確認してください。</span>
-<span id="cb7-598"><a href="#cb7-598" aria-label="598"></a>:::</span>
+<span id="cb7-568"><a href="#cb7-568" aria-label="568"></a><span class="ss">- </span>**`action_space`**：<span class="in">`spaces.Discrete(3)`</span>（<span class="in">`0`</span>：左移動、<span class="in">`1`</span>：静止、<span class="in">`2`</span>：右移動）</span>
+<span id="cb7-569"><a href="#cb7-569" aria-label="569"></a><span class="ss">- </span>**`observation_space`**：5次元の連続値 `spaces.Box`（`float32`）。次回以降に DQN などのニューラルネットワークで安定して学習できるよう、ピクセル座標や速度を次の範囲に**正規化（スケーリング）**して渡します：</span>
+<span id="cb7-570"><a href="#cb7-570" aria-label="570"></a><span class="ss">  - </span>パッド左端の横位置：<span class="in">`[0.0, 1.0]`</span>、ボールの座標 $(x, y)$：<span class="in">`[0.0, 1.0]`</span>、ボールの横速度 $v_x$：<span class="in">`[-1.0, 1.0]`</span>、ボールの縦速度 $v_y$：<span class="in">`[0.0, 1.0]`</span></span>
+<span id="cb7-571"><a href="#cb7-571" aria-label="571"></a><span class="ss">- </span>**`reset(seed=None)`**：<span class="in">`BallCatchGame.reset()`</span> で初期状態に戻し、正規化した初期状態 <span class="in">`obs`</span> と補助情報 <span class="in">`info`</span> を返す。</span>
+<span id="cb7-572"><a href="#cb7-572" aria-label="572"></a><span class="ss">- </span>**`step(action)`**：<span class="in">`BallCatchGame.step(int(action))`</span> を1ステップ実行し、次の状態・報酬（キャッチ $+1.0$／ミス $-1.0$／それ以外 $0.0$）・<span class="in">`terminated`</span>（10個キャッチのクリア、またはライフ0のゲームオーバー）・<span class="in">`truncated`</span>（最大 2,000 ステップ到達）・<span class="in">`info`</span> の5つを返す。</span>
+<span id="cb7-573"><a href="#cb7-573" aria-label="573"></a><span class="ss">- </span>**`render()` / `close()`**：<span class="in">`render_mode="human"`</span> が指定されたときだけ Pygame ウィンドウを開いて <span class="in">`BallCatchGame.draw(...)`</span> で描画する（<span class="in">`render_mode=None`</span> のときはウィンドウを開かずに高速実行できる）。</span>
+<span id="cb7-574"><a href="#cb7-574" aria-label="574"></a></span>
+<span id="cb7-575"><a href="#cb7-575" aria-label="575"></a><span class="fu">#### エージェントへの指示（プロンプト例）</span></span>
+<span id="cb7-576"><a href="#cb7-576" aria-label="576"></a></span>
+<span id="cb7-577"><a href="#cb7-577" aria-label="577"></a>Antigravity のチャット欄に、第10回の <span class="in">`ball_catch_game.py`</span> があるフォルダを開いた状態で次のように指示します。</span>
+<span id="cb7-578"><a href="#cb7-578" aria-label="578"></a></span>
+<span id="cb7-579"><a href="#cb7-579" aria-label="579"></a>::: {.callout-tip icon=true}</span>
+<span id="cb7-580"><a href="#cb7-580" aria-label="580"></a><span class="fu">### プロンプト入力例</span></span>
+<span id="cb7-581"><a href="#cb7-581" aria-label="581"></a>前回作成した <span class="in">`ball_catch_game.py`</span> をもとに、Gymnasium の標準環境クラス <span class="in">`BallCatchEnv(gymnasium.Env)`</span> を実装した <span class="in">`ball_catch_env.py`</span> を作成してください。ゲームロジックや描画は元の <span class="in">`BallCatchGame`</span> クラスを再利用してください。</span>
+<span id="cb7-582"><a href="#cb7-582" aria-label="582"></a></span>
+<span id="cb7-583"><a href="#cb7-583" aria-label="583"></a>【環境の仕様】</span>
+<span id="cb7-584"><a href="#cb7-584" aria-label="584"></a></span>
+<span id="cb7-585"><a href="#cb7-585" aria-label="585"></a><span class="ss">- </span><span class="in">`action_space`</span>: <span class="in">`spaces.Discrete(3)`</span>（<span class="in">`0`</span>: 左移動、<span class="in">`1`</span>: 静止、<span class="in">`2`</span>: 右移動）</span>
+<span id="cb7-586"><a href="#cb7-586" aria-label="586"></a><span class="ss">- </span><span class="in">`observation_space`</span>: 5次元の <span class="in">`spaces.Box`</span>（<span class="in">`dtype=np.float32`</span>）。ニューラルネットワークで学習しやすいよう、以下の値を正規化して格納してください（値が範囲外に出ないようクリップも行う）：</span>
+<span id="cb7-587"><a href="#cb7-587" aria-label="587"></a><span class="ss">  1. </span>パッド左端の横位置（<span class="in">`0.0`</span>〜<span class="in">`1.0`</span>）</span>
+<span id="cb7-588"><a href="#cb7-588" aria-label="588"></a><span class="ss">  2. </span>ボールの X 座標（<span class="in">`0.0`</span>〜<span class="in">`1.0`</span>）</span>
+<span id="cb7-589"><a href="#cb7-589" aria-label="589"></a><span class="ss">  3. </span>ボールの Y 座標（<span class="in">`0.0`</span>〜<span class="in">`1.0`</span>）</span>
+<span id="cb7-590"><a href="#cb7-590" aria-label="590"></a><span class="ss">  4. </span>ボールの横速度 $v_x$（<span class="in">`-1.0`</span>〜<span class="in">`1.0`</span>）</span>
+<span id="cb7-591"><a href="#cb7-591" aria-label="591"></a><span class="ss">  5. </span>ボールの縦速度 $v_y$（<span class="in">`0.0`</span>〜<span class="in">`1.0`</span>）</span>
+<span id="cb7-592"><a href="#cb7-592" aria-label="592"></a><span class="ss">- </span><span class="in">`reset(seed=None, options=None)`</span>: 乱数シードを反映してゲームを初期化し、<span class="in">`(obs, info)`</span> を返してください。</span>
+<span id="cb7-593"><a href="#cb7-593" aria-label="593"></a><span class="ss">- </span><span class="in">`step(action)`</span>: ゲームを1ステップ進め、<span class="in">`(obs, reward, terminated, truncated, info)`</span> を返してください。スコア10到達またはライフ0で <span class="in">`terminated = True`</span>、最大ステップ数（既定 2,000）に達したら <span class="in">`truncated = True`</span> にしてください。</span>
+<span id="cb7-594"><a href="#cb7-594" aria-label="594"></a><span class="ss">- </span><span class="in">`render()`</span> と <span class="in">`close()`</span>: <span class="in">`render_mode="human"`</span> のときだけ Pygame ウィンドウを開いて描画し、<span class="in">`render_mode=None`</span> のときは描画なしで高速に動かせるようにしてください。</span>
+<span id="cb7-595"><a href="#cb7-595" aria-label="595"></a></span>
+<span id="cb7-596"><a href="#cb7-596" aria-label="596"></a>【直接実行したときの動作テスト】</span>
+<span id="cb7-597"><a href="#cb7-597" aria-label="597"></a></span>
+<span id="cb7-598"><a href="#cb7-598" aria-label="598"></a><span class="in">`ball_catch_env.py`</span> をそのまま実行したときに、以下の3つを順番に実行するテストコードも含めてください：</span>
 <span id="cb7-599"><a href="#cb7-599" aria-label="599"></a></span>
-<span id="cb7-600"><a href="#cb7-600" aria-label="600"></a><span class="fu">#### 生成されたプログラムのダウンロードと動作確認</span></span>
-<span id="cb7-601"><a href="#cb7-601" aria-label="601"></a></span>
-<span id="cb7-602"><a href="#cb7-602" aria-label="602"></a>上記のプロンプトによって作成された Gymnasium 環境とテストプログラムは、以下からダウンロードできます。**第10回の [`ball_catch_game.py`](ball_catch_game.py){download="ball_catch_game.py"} と同じフォルダに保存して**実行してください。</span>
+<span id="cb7-600"><a href="#cb7-600" aria-label="600"></a><span class="ss">1. </span>Gymnasium 公式の <span class="in">`check_env()`</span> による規格チェック。</span>
+<span id="cb7-601"><a href="#cb7-601" aria-label="601"></a><span class="ss">2. </span>描画なし（<span class="in">`render_mode=None`</span>）でランダム方策（<span class="in">`env.action_space.sample()`</span>）を 100 エピソード実行し、すべてのステップで状態が <span class="in">`observation_space`</span> の範囲内に収まっていることを確認したうえで、平均総報酬・平均維持ステップ数・平均キャッチ数・クリア率を表示する。</span>
+<span id="cb7-602"><a href="#cb7-602" aria-label="602"></a><span class="ss">3. </span><span class="in">`render_mode="human"`</span> でランダム方策エージェントの動きを Pygame ウィンドウ上で 2 エピソード実演する（<span class="in">`ESC`</span> キーまたはウィンドウの閉じるボタンで途中終了可）。</span>
 <span id="cb7-603"><a href="#cb7-603" aria-label="603"></a></span>
-<span id="cb7-604"><a href="#cb7-604" aria-label="604"></a><span class="ss">- </span>📥 **[`ball_catch_env.py` をダウンロードする](ball_catch_env.py){download="ball_catch_env.py"}**</span>
-<span id="cb7-605"><a href="#cb7-605" aria-label="605"></a></span>
-<span id="cb7-606"><a href="#cb7-606" aria-label="606"></a>ターミナルで以下を実行します：</span>
-<span id="cb7-607"><a href="#cb7-607" aria-label="607"></a></span>
-<span id="cb7-608"><a href="#cb7-608" aria-label="608"></a><span class="ss">- </span>**Windows の場合**:</span>
-<span id="cb7-609"><a href="#cb7-609" aria-label="609"></a>  <span class="in">```bash</span></span>
-<span id="cb7-610"><a href="#cb7-610" aria-label="610"></a>  <span class="ex">python</span> ball_catch_env.py</span>
-<span id="cb7-611"><a href="#cb7-611" aria-label="611"></a>  <span class="in">```</span></span>
-<span id="cb7-612"><a href="#cb7-612" aria-label="612"></a><span class="ss">- </span>**macOS の場合**:</span>
-<span id="cb7-613"><a href="#cb7-613" aria-label="613"></a>  <span class="in">```bash</span></span>
-<span id="cb7-614"><a href="#cb7-614" aria-label="614"></a>  <span class="ex">python3</span> ball_catch_env.py</span>
-<span id="cb7-615"><a href="#cb7-615" aria-label="615"></a>  <span class="in">```</span></span>
-<span id="cb7-616"><a href="#cb7-616" aria-label="616"></a></span>
-<span id="cb7-617"><a href="#cb7-617" aria-label="617"></a>実行すると、まず <span class="in">`check_env()`</span> による規格チェックと 100 エピソードのランダム方策テストが一瞬で完了し、ターミナルに以下のようなベースライン結果が表示されたあと、ランダムAIがプレイする Pygame ウィンドウが起動します：</span>
-<span id="cb7-618"><a href="#cb7-618" aria-label="618"></a></span>
-<span id="cb7-619"><a href="#cb7-619" aria-label="619"></a><span class="in">```text</span></span>
-<span id="cb7-620"><a href="#cb7-620" aria-label="620"></a><span class="in">================================================================</span></span>
-<span id="cb7-621"><a href="#cb7-621" aria-label="621"></a><span class="in">  BallCatchEnv 動作テスト（Gymnasium 環境化の確認）</span></span>
-<span id="cb7-622"><a href="#cb7-622" aria-label="622"></a><span class="in">================================================================</span></span>
-<span id="cb7-623"><a href="#cb7-623" aria-label="623"></a><span class="in">action_space      : Discrete(3)</span></span>
-<span id="cb7-624"><a href="#cb7-624" aria-label="624"></a><span class="in">observation_space : Box([ 0.  0.  0. -1.  0.], 1.0, (5,), float32)</span></span>
-<span id="cb7-625"><a href="#cb7-625" aria-label="625"></a><span class="in">[OK] Gymnasium check_env() をエラーなしで通過しました！</span></span>
-<span id="cb7-626"><a href="#cb7-626" aria-label="626"></a></span>
-<span id="cb7-627"><a href="#cb7-627" aria-label="627"></a><span class="in">--- ランダム方策による 100 エピソードテスト結果 ---</span></span>
-<span id="cb7-628"><a href="#cb7-628" aria-label="628"></a><span class="in">  完走エピソード数   : 100 / 100 回（エラーなし）</span></span>
-<span id="cb7-629"><a href="#cb7-629" aria-label="629"></a><span class="in">  平均総報酬         : -2.04</span></span>
-<span id="cb7-630"><a href="#cb7-630" aria-label="630"></a><span class="in">  平均維持ステップ数 : 354.4 ステップ</span></span>
-<span id="cb7-631"><a href="#cb7-631" aria-label="631"></a><span class="in">  平均キャッチ数     : 0.96 個 / 10 個</span></span>
-<span id="cb7-632"><a href="#cb7-632" aria-label="632"></a><span class="in">  クリア回数（率）   : 0 回 (0.0%)</span></span>
-<span id="cb7-633"><a href="#cb7-633" aria-label="633"></a><span class="in">----------------------------------------------------------------</span></span>
-<span id="cb7-634"><a href="#cb7-634" aria-label="634"></a><span class="in">```</span></span>
-<span id="cb7-635"><a href="#cb7-635" aria-label="635"></a></span>
-<span id="cb7-636"><a href="#cb7-636" aria-label="636"></a>ランダムにパッドを動かすだけでは、10個キャッチのクリア（満点 $+10.0$）どころか、平均 **約 1 個** しか取れずにライフ 3 を失って **平均総報酬 約 $-2.0$（クリア率 0%）** で終わることが分かります。この数値が、次回（第12回）に強化学習で育てたAIの強さを測る「基準（ベースライン）」になります。</span>
-<span id="cb7-637"><a href="#cb7-637" aria-label="637"></a></span>
-<span id="cb7-638"><a href="#cb7-638" aria-label="638"></a>自分のミニプロジェクトでも、この例を参考にして、前回作成したオリジナルゲームのプロトタイプを <span class="in">`gymnasium.Env`</span> クラスに変換し、<span class="in">`check_env()`</span> とランダム方策 100 エピソードのテストを通過させておきましょう。</span>
-<span id="cb7-639"><a href="#cb7-639" aria-label="639"></a></span>
-<span id="cb7-640"><a href="#cb7-640" aria-label="640"></a>::: {.callout-note icon=false}</span>
-<span id="cb7-641"><a href="#cb7-641" aria-label="641"></a><span class="fu">### 練習問題 11-03：自作環境のインターフェース確認</span></span>
-<span id="cb7-642"><a href="#cb7-642" aria-label="642"></a>あなたが作成した自作ゲームの <span class="in">`Env`</span> クラスについて、次の点を確認して答えてみましょう。</span>
-<span id="cb7-643"><a href="#cb7-643" aria-label="643"></a></span>
-<span id="cb7-644"><a href="#cb7-644" aria-label="644"></a><span class="ss">1. </span><span class="in">`action_space`</span> と <span class="in">`observation_space`</span> はそれぞれどのような型・サイズに設定されていますか？</span>
-<span id="cb7-645"><a href="#cb7-645" aria-label="645"></a><span class="ss">2. </span>ランダム方策のエージェントで100エピソード実行したとき、1エピソードあたりの平均報酬や平均ステップ数はいくらになりましたか？（この数値が、次回AIを学習させたときにどれだけ賢くなったかを測る「基準（ベースライン）」になります！）</span>
-<span id="cb7-646"><a href="#cb7-646" aria-label="646"></a>:::</span>
-<span id="cb7-647"><a href="#cb7-647" aria-label="647"></a></span>
-<span id="cb7-648"><a href="#cb7-648" aria-label="648"></a>---</span>
-<span id="cb7-649"><a href="#cb7-649" aria-label="649"></a></span>
-<span id="cb7-650"><a href="#cb7-650" aria-label="650"></a><span class="fu">## まとめ</span></span>
-<span id="cb7-651"><a href="#cb7-651" aria-label="651"></a></span>
-<span id="cb7-652"><a href="#cb7-652" aria-label="652"></a><span class="ss">- </span>**DQN（Deep Q-Network）**: Qテーブルの代わりにニューラルネットワークを使って状態から各行動のQ値を予測する手法。連続状態をそのまま入力でき、似た状態へ知識を応用する**汎化能力**を持つ。</span>
-<span id="cb7-653"><a href="#cb7-653" aria-label="653"></a><span class="ss">- </span>**経験再生とターゲットネットワーク**: 過去の経験を溜めてランダムに取り出すことで時系列相関による学習の偏りを防ぐ「経験再生」と、目標計算用のネットワークを一定期間固定する「ターゲットネットワーク」により、ニューラルネットワークの学習を安定させる。</span>
-<span id="cb7-654"><a href="#cb7-654" aria-label="654"></a><span class="ss">- </span>**ミニプロジェクトの環境化**: 自作ゲームを <span class="in">`gymnasium.Env`</span> の規格（<span class="in">`reset`</span>, <span class="in">`step`</span> 等）に統一することで、あらゆる強化学習アルゴリズムをそのまま適用できる実験環境が完成する。</span></code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb7-604"><a href="#cb7-604" aria-label="604"></a>作成後、実際にプログラムを実行してエラーや警告が出ないことを確認してください。</span>
+<span id="cb7-605"><a href="#cb7-605" aria-label="605"></a>:::</span>
+<span id="cb7-606"><a href="#cb7-606" aria-label="606"></a></span>
+<span id="cb7-607"><a href="#cb7-607" aria-label="607"></a><span class="fu">#### 生成されたプログラムのダウンロードと動作確認</span></span>
+<span id="cb7-608"><a href="#cb7-608" aria-label="608"></a></span>
+<span id="cb7-609"><a href="#cb7-609" aria-label="609"></a>上記のプロンプトによって作成された Gymnasium 環境とテストプログラムは、以下からダウンロードできます。**第10回の [`ball_catch_game.py`](ball_catch_game.py){download="ball_catch_game.py"} と同じフォルダに保存して**実行してください。</span>
+<span id="cb7-610"><a href="#cb7-610" aria-label="610"></a></span>
+<span id="cb7-611"><a href="#cb7-611" aria-label="611"></a><span class="ss">- </span>📥 **[`ball_catch_env.py` をダウンロードする](ball_catch_env.py){download="ball_catch_env.py"}**</span>
+<span id="cb7-612"><a href="#cb7-612" aria-label="612"></a></span>
+<span id="cb7-613"><a href="#cb7-613" aria-label="613"></a>ターミナルで以下を実行します：</span>
+<span id="cb7-614"><a href="#cb7-614" aria-label="614"></a></span>
+<span id="cb7-615"><a href="#cb7-615" aria-label="615"></a><span class="ss">- </span>**Windows の場合**:</span>
+<span id="cb7-616"><a href="#cb7-616" aria-label="616"></a>  <span class="in">```bash</span></span>
+<span id="cb7-617"><a href="#cb7-617" aria-label="617"></a>  <span class="ex">python</span> ball_catch_env.py</span>
+<span id="cb7-618"><a href="#cb7-618" aria-label="618"></a>  <span class="in">```</span></span>
+<span id="cb7-619"><a href="#cb7-619" aria-label="619"></a><span class="ss">- </span>**macOS の場合**:</span>
+<span id="cb7-620"><a href="#cb7-620" aria-label="620"></a>  <span class="in">```bash</span></span>
+<span id="cb7-621"><a href="#cb7-621" aria-label="621"></a>  <span class="ex">python3</span> ball_catch_env.py</span>
+<span id="cb7-622"><a href="#cb7-622" aria-label="622"></a>  <span class="in">```</span></span>
+<span id="cb7-623"><a href="#cb7-623" aria-label="623"></a></span>
+<span id="cb7-624"><a href="#cb7-624" aria-label="624"></a>実行すると、まず <span class="in">`check_env()`</span> による規格チェックと 100 エピソードのランダム方策テストが一瞬で完了し、ターミナルに以下のようなベースライン結果が表示されたあと、ランダムAIがプレイする Pygame ウィンドウが起動します：</span>
+<span id="cb7-625"><a href="#cb7-625" aria-label="625"></a></span>
+<span id="cb7-626"><a href="#cb7-626" aria-label="626"></a><span class="in">```text</span></span>
+<span id="cb7-627"><a href="#cb7-627" aria-label="627"></a><span class="in">================================================================</span></span>
+<span id="cb7-628"><a href="#cb7-628" aria-label="628"></a><span class="in">  BallCatchEnv 動作テスト（Gymnasium 環境化の確認）</span></span>
+<span id="cb7-629"><a href="#cb7-629" aria-label="629"></a><span class="in">================================================================</span></span>
+<span id="cb7-630"><a href="#cb7-630" aria-label="630"></a><span class="in">action_space      : Discrete(3)</span></span>
+<span id="cb7-631"><a href="#cb7-631" aria-label="631"></a><span class="in">observation_space : Box([ 0.  0.  0. -1.  0.], 1.0, (5,), float32)</span></span>
+<span id="cb7-632"><a href="#cb7-632" aria-label="632"></a><span class="in">[OK] Gymnasium check_env() をエラーなしで通過しました！</span></span>
+<span id="cb7-633"><a href="#cb7-633" aria-label="633"></a></span>
+<span id="cb7-634"><a href="#cb7-634" aria-label="634"></a><span class="in">--- ランダム方策による 100 エピソードテスト結果 ---</span></span>
+<span id="cb7-635"><a href="#cb7-635" aria-label="635"></a><span class="in">  完走エピソード数   : 100 / 100 回（エラーなし）</span></span>
+<span id="cb7-636"><a href="#cb7-636" aria-label="636"></a><span class="in">  平均総報酬         : -2.04</span></span>
+<span id="cb7-637"><a href="#cb7-637" aria-label="637"></a><span class="in">  平均維持ステップ数 : 354.4 ステップ</span></span>
+<span id="cb7-638"><a href="#cb7-638" aria-label="638"></a><span class="in">  平均キャッチ数     : 0.96 個 / 10 個</span></span>
+<span id="cb7-639"><a href="#cb7-639" aria-label="639"></a><span class="in">  クリア回数（率）   : 0 回 (0.0%)</span></span>
+<span id="cb7-640"><a href="#cb7-640" aria-label="640"></a><span class="in">----------------------------------------------------------------</span></span>
+<span id="cb7-641"><a href="#cb7-641" aria-label="641"></a><span class="in">```</span></span>
+<span id="cb7-642"><a href="#cb7-642" aria-label="642"></a></span>
+<span id="cb7-643"><a href="#cb7-643" aria-label="643"></a>ランダムにパッドを動かすだけでは、10個キャッチのクリア（満点 $+10.0$）どころか、平均 **約 1 個** しか取れずにライフ 3 を失って **平均総報酬 約 $-2.0$（クリア率 0%）** で終わることが分かります。この数値が、次回（第12回）に強化学習で育てたAIの強さを測る「基準（ベースライン）」になります。</span>
+<span id="cb7-644"><a href="#cb7-644" aria-label="644"></a></span>
+<span id="cb7-645"><a href="#cb7-645" aria-label="645"></a>自分のミニプロジェクトでも、この例を参考にして、前回作成したオリジナルゲームのプロトタイプを <span class="in">`gymnasium.Env`</span> クラスに変換し、<span class="in">`check_env()`</span> とランダム方策 100 エピソードのテストを通過させておきましょう。</span>
+<span id="cb7-646"><a href="#cb7-646" aria-label="646"></a></span>
+<span id="cb7-647"><a href="#cb7-647" aria-label="647"></a>::: {.callout-note icon=false}</span>
+<span id="cb7-648"><a href="#cb7-648" aria-label="648"></a><span class="fu">### 練習問題 11-03：自作環境のインターフェース確認</span></span>
+<span id="cb7-649"><a href="#cb7-649" aria-label="649"></a>あなたが作成した自作ゲームの <span class="in">`Env`</span> クラスについて、次の点を確認して答えてみましょう。</span>
+<span id="cb7-650"><a href="#cb7-650" aria-label="650"></a></span>
+<span id="cb7-651"><a href="#cb7-651" aria-label="651"></a><span class="ss">1. </span><span class="in">`action_space`</span> と <span class="in">`observation_space`</span> はそれぞれどのような型・サイズに設定されていますか？</span>
+<span id="cb7-652"><a href="#cb7-652" aria-label="652"></a><span class="ss">2. </span>ランダム方策のエージェントで100エピソード実行したとき、1エピソードあたりの平均報酬や平均ステップ数はいくらになりましたか？（この数値が、次回AIを学習させたときにどれだけ賢くなったかを測る「基準（ベースライン）」になります！）</span>
+<span id="cb7-653"><a href="#cb7-653" aria-label="653"></a>:::</span>
+<span id="cb7-654"><a href="#cb7-654" aria-label="654"></a></span>
+<span id="cb7-655"><a href="#cb7-655" aria-label="655"></a>---</span>
+<span id="cb7-656"><a href="#cb7-656" aria-label="656"></a></span>
+<span id="cb7-657"><a href="#cb7-657" aria-label="657"></a><span class="fu">## まとめ</span></span>
+<span id="cb7-658"><a href="#cb7-658" aria-label="658"></a></span>
+<span id="cb7-659"><a href="#cb7-659" aria-label="659"></a><span class="ss">- </span>**DQN（Deep Q-Network）**: Qテーブルの代わりにニューラルネットワークを使って状態から各行動のQ値を予測する手法。連続状態をそのまま入力でき、似た状態へ知識を応用する**汎化能力**を持つ。</span>
+<span id="cb7-660"><a href="#cb7-660" aria-label="660"></a><span class="ss">- </span>**経験再生とターゲットネットワーク**: 過去の経験を溜めてランダムに取り出すことで時系列相関による学習の偏りを防ぐ「経験再生」と、目標計算用のネットワークを一定期間固定する「ターゲットネットワーク」により、ニューラルネットワークの学習を安定させる。</span>
+<span id="cb7-661"><a href="#cb7-661" aria-label="661"></a><span class="ss">- </span>**ミニプロジェクトの環境化**: 自作ゲームを <span class="in">`gymnasium.Env`</span> の規格（<span class="in">`reset`</span>, <span class="in">`step`</span> 等）に統一することで、あらゆる強化学習アルゴリズムをそのまま適用できる実験環境が完成する。</span></code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 
